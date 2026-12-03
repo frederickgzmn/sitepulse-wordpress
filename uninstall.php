@@ -44,6 +44,8 @@ delete_option('sitepulse_remote_connection');
 delete_option('sitepulse_admin_access');
 delete_option('sitepulse_top_api_history');
 delete_option('sitepulse_top_hooks_history');
+delete_option('sitepulse_sql_monitor_enabled');
+delete_option('sitepulse_pro_sql_queries');
 
 // Remove all user meta
 delete_metadata( 'user', 0, 'sitepulse_trackers_disabled_notice_dismissed', '', true );
@@ -65,5 +67,10 @@ delete_transient('sitepulse_remote_recovery_lock');
 delete_transient('sitepulse_remote_late_check_in');
 delete_transient('sitepulse_admin_access_lock');
 delete_transient('sitepulse_history_recorded');
+delete_transient('sitepulse_sql_dropin_retry');
+
+// Remove the query collector from wp-content/db.php, only when that file is SitePulse's own
+require_once __DIR__ . '/class/query_collector.php';
+Sitepulse_Query_Collector::remove_dropin();
 
 
