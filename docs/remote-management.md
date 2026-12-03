@@ -66,11 +66,15 @@ The plugin shows the reason in its connection box and check-in status: for `inva
 
 `POST /api/website/website-request` refuses to re-key a domain that is already registered unless the request carries the domain's current license (`website_ownership_required`, 403): otherwise anyone naming a domain could take over its record. A site that lost its license (a reinstalled plugin, a restored database, a cloned site carrying another domain's key) proves instead that the request comes from the domain itself:
 
-1. The plugin generates a one-time token (32 to 128 characters of `A-Z a-z 0-9 _ -`), keeps it for 15 minutes and sends it as `registration_proof` with the request.
+1. The plugin generates a one-time token (32 to 128 characters of `A-Z a-z 0-9 _ -`), keeps it until the request returns (15 minutes at most) and sends it as `registration_proof` with the request.
 2. While it keeps the token, the plugin answers `GET https://<site>/?sitepulse_registration_proof=1` with the token's lower-case hexadecimal SHA-256 digest alone as `text/plain`; without a token it answers as for any other page.
 3. The API resolves the host the site sent (and the same host without `www.`), refuses private or unresolved addresses, fetches that URL over HTTPS pinned to the resolved address without following redirects, and compares the body with the digest of the token it received. On a match the request is treated as the site's own: the domain is re-keyed and `new_license` is returned as for any registration; the abuse-prevention schedule of a known domain still applies. Otherwise the 403 above is returned and nothing changes.
 
 The response of `/?sitepulse_registration_proof=1` is public but useless to anyone else: it is a digest, so a bystander who reads it while a registration is in flight cannot send the token it was made from, and only the request that carries that token re-keys the domain. A development API with `REMOTE_MANAGEMENT_WAKE_PRIVATE_HOSTS=true` also checks private hosts, over HTTPS without certificate verification and then plain HTTP.
+
+The plugin sends a proof with every registration it makes without a license, and once more when a request that carried a license but no proof is refused with `website_ownership_required` (403) or `pro_endpoint_required` (409). A refusal of a request that carried a proof is not retried.
+
+The same proof moves a site off the discontinued SitePulse Pro plugin. A domain whose record is a SitePulse Pro site is refused by this endpoint with `pro_endpoint_required` (409), because a free registration must not overwrite a Pro site's license. With a verified proof and no Freemius key (`sk_...`) the record becomes a free site, keeping its history, and the request goes on as any registration.
 
 ### API → site
 

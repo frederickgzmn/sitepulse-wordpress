@@ -113,6 +113,9 @@ SitePulse is designed with privacy in mind and **does NOT collect**:
 - ❌ Customer or visitor information
 - ❌ Any personally identifiable information (PII)
 
+### 🪪 Registering the Site
+The first time Cloud Services run, the site registers with api.sitepulse.me and receives a license key. When the site registers without a key (a new install, a reinstalled plugin, a restored database, or a site that used the discontinued SitePulse Pro plugin), api.sitepulse.me opens the site's home address once with `?sitepulse_registration_proof=1` to check that the request came from the site. The site answers with a one-time code for that registration alone, and with nothing else.
+
 ### 🔁 Remote Management
 While Cloud Services (PageSpeed & AI Reports) are on, the site checks in with api.sitepulse.me every hour, and every 5 minutes while remote management is on. A check-in sends the SitePulse and WordPress versions, which backup plugin is active, whether remote management is blocked on the site, how WP-Cron runs there: the address of wp-cron.php, whether WP-Cron is turned off and how long scheduled tasks have been waiting, and whether the site's own server can reach its wp-admin, as the plugin's hourly check found it: the HTTP status of wp-admin and the login page, how long they took, when it checked and, when they failed, why (a timeout, a connection error, an HTTP status or a PHP fatal error, with the first line of the error message, up to 200 characters).
 
@@ -201,6 +204,9 @@ Yes. Page Analysis works on any front-end address, including WooCommerce product
 
 = Is this a "Lite" version with limited features? =
 No. This is the Core version of SitePulse, a fully functional, unlimited performance monitor, and the features you see here will stay free forever. SitePulse Pro is the paid dashboard for managing many sites from one place.
+
+= I use the SitePulse Pro plugin. What happens to it? =
+The SitePulse Pro plugin is discontinued: SitePulse Pro is now the dashboard at sitepulse.me, and it works with this plugin. Deactivate and delete SitePulse Pro, activate SitePulse, then choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard. SitePulse registers the site again by itself, and your dashboard plan does not change.
 
 = How do I start a SitePulse Pro trial? =
 Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=pro-trial), then choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard. The Founders plan needs no card.

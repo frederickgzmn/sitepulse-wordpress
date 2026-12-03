@@ -436,7 +436,7 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->answer(array('connectable' => false, 'reason' => 'pro_site', 'has_key' => false, 'connections' => 'none'));
         $this->checkedIn();
         $this->press('status');
-        $this->assertStringContainsString('This site has a SitePulse Pro license, so it already appears in the account that owns the license.', $this->render());
+        $this->assertStringContainsString('SitePulse still knows this site by a SitePulse Pro license, and the SitePulse Pro plugin is discontinued. SitePulse registers the site again by itself with its next site report; after that, get a connection key here to connect it to your dashboard.', $this->render());
 
         update_option('sitepulse_settings', array('external_api_enabled' => false));
         $this->assertStringContainsString('Turn on Cloud Services so this site can connect to your SitePulse dashboard.', $this->render());

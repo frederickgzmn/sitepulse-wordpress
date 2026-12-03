@@ -32,7 +32,9 @@ final class LifecycleTest extends Sitepulse_Test_Case {
     public function test_pro_plugin_prevents_free_loader_initialization_and_displays_notice(): void {
         $result = $this->runLifecycle(array('mode' => 'pro'));
         $this->assertFalse($result['loader_initialized']);
-        $this->assertStringContainsString('SitePulse Pro is already active', $result['notice']);
+        $this->assertStringContainsString('The SitePulse Pro plugin is discontinued, and SitePulse stays off while it is active.', $result['notice']);
+        $this->assertStringContainsString('deactivate and delete SitePulse Pro to go on with SitePulse.', $result['notice']);
+        $this->assertStringContainsString('<a href="https://example.test/wp-admin/plugins.php">Open Plugins</a>', $result['notice']);
     }
 
     public function test_activation_enables_trackers_and_deactivation_removes_cron_tasks(): void {

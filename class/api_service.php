@@ -68,6 +68,22 @@ class Sitepulse_Api_Service {
 	private const LAST_REQUEST_OPTION_KEY = 'sitepulse_last_api_request';
 
 	/**
+	 * Transient that keeps the one-time token of a registration in flight, and the query argument
+	 * the SitePulse API opens on the site to see its digest (docs/remote-management.md,
+	 * "Registering again without the license").
+	 *
+	 * @var string
+	 */
+	const REGISTRATION_PROOF_KEY = 'sitepulse_registration_proof';
+
+	/**
+	 * Seconds a registration token is kept when its request never answers: 15 minutes.
+	 *
+	 * @var int
+	 */
+	const REGISTRATION_PROOF_TTL = 900;
+
+	/**
 	 * Base URL of the SitePulse API, without a trailing slash: SITEPULSE_API_BASE when it is an
 	 * http(s) URL, otherwise api.sitepulse.me.
 	 *
@@ -183,6 +199,9 @@ class Sitepulse_Api_Service {
 			// Include license_key in payload if available
 			if ( ! empty( $license_key ) ) {
 				$payload['license_key'] = $license_key;
+			} else {
+				// A site without its license proves that the registration comes from the site itself.
+				$payload['registration_proof'] = self::start_registration_proof();
 			}
 
 			// Check payload size to prevent issues
@@ -201,6 +220,17 @@ class Sitepulse_Api_Service {
 
 			// Send request to API
 			$response = self::make_api_request( $payload );
+
+			// The API knows this domain under another license, or as a site of the discontinued
+			// SitePulse Pro plugin: it registers the site again once the site proves the request is its own.
+			if ( ! isset( $payload['registration_proof'] ) && ! empty( $response['proof_required'] ) ) {
+				$payload['registration_proof'] = self::start_registration_proof();
+				$response                      = self::make_api_request( $payload );
+			}
+
+			// The token was for this registration alone: stop answering for it.
+			delete_transient( self::REGISTRATION_PROOF_KEY );
+			unset( $response['proof_required'] );
 
 			// Fallback scheduling uses this timestamp to avoid duplicate successful sends.
 			if ( ! empty( $response['success'] ) ) {
@@ -338,10 +368,13 @@ class Sitepulse_Api_Service {
 
 		// Check if request was successful
 		if ( $response_code !== 200 ) {
+			$refusal = json_decode( $response_body, true );
+
 			return array(
 				'success' => false,
-				'message' => self::refusal_message( $response_code, json_decode( $response_body, true ) ),
+				'message' => self::refusal_message( $response_code, $refusal ),
 				'license_key' => null,
+				'proof_required' => self::is_proof_required( $refusal ),
 			);
 		}
 
@@ -461,7 +494,7 @@ class Sitepulse_Api_Service {
 			return __( 'This site has reached today\'s limit of free SitePulse requests. Please try again tomorrow.', 'sitepulse' );
 		}
 		if ( 409 === $code ) {
-			return __( 'This site has a SitePulse Pro license. Activate the SitePulse Pro plugin to use it.', 'sitepulse' );
+			return __( 'This site is still registered under the discontinued SitePulse Pro plugin. SitePulse registers it again by itself with its next site report, as soon as it can open the site\'s home page from the internet. Please try again after that.', 'sitepulse' );
 		}
 		if ( $code >= 500 ) {
 			return sprintf(
@@ -488,6 +521,71 @@ class Sitepulse_Api_Service {
 				__( 'SitePulse refused the request (HTTP %d).', 'sitepulse' ),
 				$code
 			);
+	}
+
+	/**
+	 * Whether the API refused a registration that the site's own proof would let through: the
+	 * domain is registered under another license, or as a site of the discontinued SitePulse Pro plugin.
+	 *
+	 * @param mixed $decoded The decoded refusal.
+	 * @return bool
+	 */
+	private static function is_proof_required( $decoded ) {
+		return is_array( $decoded )
+			&& isset( $decoded['error'] )
+			&& in_array( $decoded['error'], array( 'website_ownership_required', 'pro_endpoint_required' ), true );
+	}
+
+	/**
+	 * Start proving that a registration comes from this site: keep a one-time token and return
+	 * it. While it is kept, serve_registration_proof() answers the API's check with its digest.
+	 *
+	 * @return string The token to send as registration_proof.
+	 */
+	private static function start_registration_proof() {
+		$token = bin2hex( random_bytes( 32 ) );
+		set_transient( self::REGISTRATION_PROOF_KEY, $token, self::REGISTRATION_PROOF_TTL );
+
+		return $token;
+	}
+
+	/**
+	 * What the SitePulse API must find on the site for the registration in flight: the SHA-256
+	 * digest of the kept token. The digest, not the token, so that reading this page while a
+	 * registration is in flight gives a bystander nothing to send.
+	 *
+	 * @return string The digest, or an empty string when the request does not ask for it or no token is kept.
+	 */
+	public static function registration_proof_digest() {
+		if ( ! isset( $_GET[ self::REGISTRATION_PROOF_KEY ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a public check that changes nothing.
+			return '';
+		}
+
+		$token = get_transient( self::REGISTRATION_PROOF_KEY );
+		if ( ! is_string( $token ) || 1 !== preg_match( '/\A[A-Za-z0-9_-]{32,128}\z/', $token ) ) {
+			return '';
+		}
+
+		return hash( 'sha256', $token );
+	}
+
+	/**
+	 * Answer the SitePulse API's check of a registration in flight with the token's digest alone,
+	 * as plain text. Without a registration in flight the request goes on as for any other page.
+	 */
+	public static function serve_registration_proof() {
+		$digest = self::registration_proof_digest();
+		if ( '' === $digest ) {
+			return;
+		}
+
+		if ( ! headers_sent() ) {
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0' );
+		}
+
+		echo $digest; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a hexadecimal digest.
+		exit;
 	}
 
 	/**
