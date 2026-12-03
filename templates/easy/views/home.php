@@ -921,46 +921,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="sp-grid sp-grid-2 sp-mb-16">
 		<!-- Troubleshooting -->
 		<?php
-		if ( class_exists( 'Sitepulse_Pro_Plugin_Troubleshoot' ) ) :
-			$troubleshoot           = Sitepulse_Pro_Plugin_Troubleshoot::get_instance();
-			$is_troubleshoot_active = $troubleshoot->is_active();
-			$disabled_plugins       = $troubleshoot->get_disabled_plugins();
+		if ( Sitepulse_Plugin_Troubleshoot::is_supported() ) :
+			$sp_troubleshoot_off = count( Sitepulse_Plugin_Troubleshoot::disabled_plugins() );
 		?>
 		<div class="sp-card">
 			<div class="sp-card-header">
 				<div>
 					<h3 class="sp-card-title">
 						<span class="dashicons dashicons-admin-plugins"></span>
-						<?php echo esc_html__( 'Plugin Conflict Checker', 'sitepulse-pro' ); ?>
-						<span class="sp-badge sp-badge-accent"><?php echo esc_html__( 'PRO', 'sitepulse-pro' ); ?></span>
+						<?php echo esc_html__( 'Plugin Conflict Checker', 'sitepulse' ); ?>
 					</h3>
-					<p class="sp-card-subtitle"><?php echo esc_html__( 'Safely test which plugins might be causing problems', 'sitepulse-pro' ); ?></p>
+					<p class="sp-card-subtitle"><?php echo esc_html__( 'Safely test which plugins might be causing problems', 'sitepulse' ); ?></p>
 				</div>
-				<span class="sp-badge <?php echo $is_troubleshoot_active ? 'sp-badge-solid-danger' : 'sp-badge-neutral'; ?>">
-					<?php echo $is_troubleshoot_active ? esc_html__( 'ACTIVE', 'sitepulse-pro' ) : esc_html__( 'Inactive', 'sitepulse-pro' ); ?>
+				<span class="sp-badge <?php echo $sp_troubleshoot_off ? 'sp-badge-solid-danger' : 'sp-badge-neutral'; ?>">
+					<?php echo $sp_troubleshoot_off ? esc_html__( 'On', 'sitepulse' ) : esc_html__( 'Off', 'sitepulse' ); ?>
 				</span>
 			</div>
 			<div class="sp-card-body">
-				<?php if ( $is_troubleshoot_active ) : ?>
+				<?php if ( $sp_troubleshoot_off ) : ?>
 					<div class="sp-alert sp-alert-danger sp-mb-16">
 						<span class="dashicons dashicons-warning"></span>
 						<div>
-							<strong><?php echo esc_html__( 'Testing Mode Active', 'sitepulse-pro' ); ?></strong>
-							<p class="sp-text-xs" style="margin:2px 0 0;"><?php echo esc_html__( 'Some plugins are turned off temporarily for testing — only you are affected.', 'sitepulse-pro' ); ?></p>
+							<strong><?php echo esc_html__( 'Troubleshooting is on for you', 'sitepulse' ); ?></strong>
+							<p class="sp-text-xs" style="margin:2px 0 0;"><?php echo esc_html__( 'Some plugins are turned off for your browser only. Everyone else gets the full site.', 'sitepulse' ); ?></p>
 						</div>
 					</div>
 					<div class="sp-flex sp-items-center sp-justify-between">
-						<span class="sp-text-sm sp-fw-500"><?php echo count( $disabled_plugins ); ?> <?php echo esc_html__( 'Plugins Filtered', 'sitepulse-pro' ); ?></span>
-						<button type="button" class="sp-btn sp-btn-outline sp-btn-sm sp-troubleshoot-disable">
-							<?php echo esc_html__( 'Exit Mode', 'sitepulse-pro' ); ?>
-						</button>
+						<span class="sp-text-sm sp-fw-500">
+							<?php
+							/* translators: %d: number of plugins */
+							echo esc_html( sprintf( _n( '%d plugin turned off', '%d plugins turned off', $sp_troubleshoot_off, 'sitepulse' ), $sp_troubleshoot_off ) );
+							?>
+						</span>
+						<a class="sp-btn sp-btn-outline sp-btn-sm sp-troubleshoot-exit" href="<?php echo esc_url( Sitepulse_Plugin_Troubleshoot::action_url( 'exit' ) ); ?>">
+							<?php echo esc_html__( 'Exit troubleshooting', 'sitepulse' ); ?>
+						</a>
 					</div>
 				<?php else : ?>
 					<div class="sp-empty" style="padding:16px;">
 						<div class="sp-empty-icon"><span class="dashicons dashicons-admin-plugins" style="color:var(--sp-neutral);"></span></div>
-						<p class="sp-empty-title" style="font-size:14px;"><?php echo esc_html__( 'Plugin Conflict Testing', 'sitepulse-pro' ); ?></p>
-						<p class="sp-empty-desc" style="margin-bottom:12px;"><?php echo esc_html__( 'Safely test which plugins might be causing problems without affecting your visitors.', 'sitepulse-pro' ); ?></p>
-						<p class="sp-text-xs sp-text-muted"><?php echo esc_html__( 'Start testing from the toolbar at the top of your site.', 'sitepulse-pro' ); ?></p>
+						<p class="sp-empty-title" style="font-size:14px;"><?php echo esc_html__( 'Plugin Conflict Testing', 'sitepulse' ); ?></p>
+						<p class="sp-empty-desc" style="margin-bottom:12px;"><?php echo esc_html__( 'Turn plugins off for yourself only to find the one behind a problem, without affecting your visitors.', 'sitepulse' ); ?></p>
+						<a class="sp-btn sp-btn-outline sp-btn-sm" href="<?php echo esc_url( Sitepulse_Plugin_Troubleshoot::view_url() ); ?>"><?php echo esc_html__( 'Open troubleshooting', 'sitepulse' ); ?></a>
 					</div>
 				<?php endif; ?>
 			</div>

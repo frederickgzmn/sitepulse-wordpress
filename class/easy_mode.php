@@ -337,6 +337,12 @@ class Sitepulse_Easy_Mode {
 				'url'   => $base_url . '&sp_view=history',
 			),
 			array(
+				'slug'  => 'troubleshoot',
+				'label' => __( 'Troubleshooting', 'sitepulse' ),
+				'icon'  => 'dashicons-admin-tools',
+				'url'   => $base_url . '&sp_view=troubleshoot',
+			),
+			array(
 				'slug'  => 'insights',
 				'label' => __( 'PageSpeed', 'sitepulse' ),
 				'icon'  => 'dashicons-chart-area',
@@ -380,7 +386,7 @@ class Sitepulse_Easy_Mode {
 		$sp_view = isset( $_GET['sp_view'] ) ? sanitize_text_field( wp_unslash( $_GET['sp_view'] ) ) : '';
 
 		// Dashboard sub-views via query param (Primary Routing)
-		if ( in_array( $sp_view, array( 'performance', 'security', 'system', 'resource-load', 'insights', 'api-monitor', 'history', 'settings' ), true ) ) {
+		if ( in_array( $sp_view, array( 'performance', 'security', 'system', 'resource-load', 'insights', 'api-monitor', 'history', 'troubleshoot', 'settings' ), true ) ) {
 			return $sp_view;
 		}
 

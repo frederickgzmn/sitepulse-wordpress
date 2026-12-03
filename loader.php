@@ -229,6 +229,8 @@ require_once SITEPULSE_CLASS_PATH . 'remote_management.php';
 require_once SITEPULSE_CLASS_PATH . 'admin_access.php';
 // The slowest hooks and external requests of each day, for 30 days.
 require_once SITEPULSE_CLASS_PATH . 'performance_history.php';
+// Turn plugins off for one administrator's own browser session, to find the one behind a problem.
+require_once SITEPULSE_CLASS_PATH . 'plugin_troubleshoot.php';
 
 class Sitepulse_Loader {
 	/**
@@ -288,6 +290,9 @@ class Sitepulse_Loader {
 
 		// Once an hour, note the day's slowest hooks and external requests
 		Sitepulse_Performance_History::init();
+
+		// Plugin troubleshooting for the administrator's own session
+		Sitepulse_Plugin_Troubleshoot::init();
 
 		// Initialize Easy Mode (toggleable dashboard experience)
 		if ( class_exists( 'Sitepulse_Easy_Mode' ) ) {

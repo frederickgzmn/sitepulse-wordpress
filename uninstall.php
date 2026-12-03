@@ -45,6 +45,11 @@ delete_option('sitepulse_admin_access');
 delete_option('sitepulse_top_api_history');
 delete_option('sitepulse_top_hooks_history');
 
+// Remove the troubleshooting helper file from the must-use plugins folder (only the one SitePulse wrote),
+// with its record (sitepulse_troubleshoot_mu) and the sessions (sitepulse_troubleshoot_sessions)
+require_once __DIR__ . '/class/plugin_troubleshoot.php';
+Sitepulse_Plugin_Troubleshoot::remove_helper();
+
 // Remove all user meta
 delete_metadata( 'user', 0, 'sitepulse_trackers_disabled_notice_dismissed', '', true );
 delete_metadata( 'user', 0, 'sitepulse_onboarding_notice_dismissed', '', true );

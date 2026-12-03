@@ -30,6 +30,7 @@ Activate it, and within seconds you will see which plugins are heavy, which exte
 - 🎣 **WordPress Hook Analyzer** – See execution times for every hook to pinpoint slow callbacks
 - ⏱️ **Detailed Timing Data** – Get millisecond-level timing information for debugging and optimization
 - 🏆 **Performance Rankings** – Sort plugins and hooks by execution time to focus on what matters most
+- 🧪 **Plugin Troubleshooting** – Turn plugins off for your own browser session only, to find the one behind a problem, while your visitors keep getting the full site
 
 **API & External Service Monitoring**
 - 🌐 **API Request Tracker** – Monitor all external API calls (payments, analytics, social media, etc.) with response times
@@ -188,6 +189,9 @@ The last 24 hours. Speed warnings, Plugin Activity, scores and AI diagnostics ar
 
 = Can I pause SitePulse instead of deactivating it? =
 Yes. Choose **Pause monitoring** in the SitePulse toolbar menu (or "Pause instead of deactivating" when you deactivate). SitePulse stops measuring page loads, so it adds no profiling overhead, and keeps your settings and history. Choose **Resume monitoring** when you need it again.
+
+= How does plugin troubleshooting work, and does it write files outside SitePulse's folder? =
+On **SitePulse → Troubleshooting** you tick the plugins you suspect and they stop loading for your browser only: they stay active for everyone else and nothing is deactivated. It ends when you exit (the toolbar shows the way out on every page), when you log out or close your browser, and by itself after 12 hours. WordPress chooses the plugins to load before it loads any of them, so this needs one small helper file in the must-use plugins folder (`wp-content/mu-plugins/sitepulse-troubleshoot.php`). SitePulse writes it only when you press **Install the helper file** on that page, which first shows where it goes, and removes it when you press **Remove the helper file**, when you deactivate SitePulse and when you delete it. It never replaces or deletes a file it did not write. If the site stops working for you while a plugin is off, add `?sitepulse_troubleshoot_pause=1` to your wp-admin address: every plugin loads for that one page, so you can exit. Troubleshooting is for single sites, not multisite networks.
 
 = Does SitePulse use external services? =
 Yes, but only for optional enhanced features. SitePulse can communicate with api.sitepulse.me to provide PageSpeed reports and AI diagnostics. The core monitoring features work 100% locally without any external connection. Only performance metrics (plugin names, load times, memory usage) are sent — never personal data or user content.

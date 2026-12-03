@@ -317,23 +317,25 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
         $this->assertStringContainsString('sp-score-poor', $this->render('backend/dashboard.php', array('has_valid_pagespeed' => true, 'ps_data' => self::pagespeed(), 'ps_performance_score' => 25)));
     }
 
-    public static function troubleshootStates(): array { return array('active' => array(true), 'inactive' => array(false)); }
+    public static function troubleshootStates(): array { return array('plugins off for this administrator' => array(true), 'no session' => array(false)); }
 
     /** @dataProvider troubleshootStates */
-    public function test_easy_home_shows_external_pro_troubleshooter_state($active): void {
-        // The separately distributed Pro plugin is an external boundary here.
-        $pro = new class {
-            public static $active;
-            public static function get_instance() { return new self(); }
-            public function is_active() { return self::$active; }
-            public function get_disabled_plugins() { return array('sample/plugin.php', 'other/plugin.php'); }
-        };
-        $pro::$active = $active;
-        class_alias(get_class($pro), 'Sitepulse_Pro_Plugin_Troubleshoot');
+    public function test_easy_home_shows_whether_plugins_are_turned_off_for_this_administrator($on): void {
+        if ($on) {
+            $_COOKIE['sitepulse_troubleshoot'] = str_repeat('a', 40);
+            update_option('sitepulse_troubleshoot_sessions', array(hash('sha256', str_repeat('a', 40)) => array('user' => 1, 'plugins' => array('sample/plugin.php', 'other/plugin.php'), 'expires' => time() + 3600)));
+        }
         $html = $this->render('easy/views/home.php');
         $this->assertStringContainsString('Plugin Conflict Checker', $html);
-        $this->assertStringContainsString($active ? 'Testing Mode Active' : 'Plugin Conflict Testing', $html);
-        $this->assertSame($active, strpos($html, 'sp-troubleshoot-disable') !== false);
+        if ($on) {
+            $this->assertStringContainsString('Troubleshooting is on for you', $html);
+            $this->assertStringContainsString('2 plugins turned off', $html);
+            $this->assertStringContainsString('class="sp-btn sp-btn-outline sp-btn-sm sp-troubleshoot-exit" href="https://example.test/wp-admin/admin-post.php?action=sitepulse_troubleshoot&amp;do=exit&amp;_wp_http_referer=%2F&amp;_wpnonce=nonce-sitepulse_troubleshoot"', $html);
+        } else {
+            $this->assertStringContainsString('Plugin Conflict Testing', $html);
+            $this->assertStringContainsString('href="https://example.test/wp-admin/admin.php?page=wpsp_sitepulse&amp;sp_view=troubleshoot">Open troubleshooting</a>', $html);
+            $this->assertStringNotContainsString('sp-troubleshoot-exit', $html);
+        }
     }
 
     public function test_classic_query_failure_is_not_reported_as_a_clean_scan(): void {
