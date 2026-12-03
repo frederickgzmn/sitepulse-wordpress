@@ -23,6 +23,7 @@ Activate it, and within seconds you will see which plugins are heavy, which exte
 - 📊 **Health Score System** – Get a composite health score based on load time, TTFB, error rates, plugin count, memory usage, and CPU utilization
 - 🔎 **Page Analysis** – Paste any address (a product, post, archive, your shop or search results) and see exactly which plugins, theme code and external requests slow that page down, with plain-English fixes. Start it from the toolbar on any page with "Analyze this page".
 - 📈 **Trend Analysis** – Track performance metrics over time to spot issues before they become critical
+- 🗓️ **30-Day History** – The slowest hooks and external requests of each day, kept on your site for 30 days, with two days side by side to see what an update changed
 
 **🔍Identify Heavy Plugins Instantly**
 - 🔍 **Slow Plugin Profiler** – Instantly detect which plugins are bottlenecks and how much time they consume

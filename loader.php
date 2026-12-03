@@ -227,6 +227,8 @@ require_once SITEPULSE_CLASS_PATH . 'remote_recovery.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_management.php';
 // Whether the site's own server can reach its wp-admin.
 require_once SITEPULSE_CLASS_PATH . 'admin_access.php';
+// The slowest hooks and external requests of each day, for 30 days.
+require_once SITEPULSE_CLASS_PATH . 'performance_history.php';
 
 class Sitepulse_Loader {
 	/**
@@ -283,6 +285,9 @@ class Sitepulse_Loader {
 
 		// Hourly check that the site's own server can reach its wp-admin
 		Sitepulse_Admin_Access::init();
+
+		// Once an hour, note the day's slowest hooks and external requests
+		Sitepulse_Performance_History::init();
 
 		// Initialize Easy Mode (toggleable dashboard experience)
 		if ( class_exists( 'Sitepulse_Easy_Mode' ) ) {
