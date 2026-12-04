@@ -46,6 +46,7 @@ delete_option('sitepulse_top_api_history');
 delete_option('sitepulse_top_hooks_history');
 delete_option('sitepulse_sql_monitor_enabled');
 delete_option('sitepulse_pro_sql_queries');
+delete_option('sitepulse_pro_plugin_blocklist');
 
 // Remove the troubleshooting helper file from the must-use plugins folder (only the one SitePulse wrote),
 // with its record (sitepulse_troubleshoot_mu) and the sessions (sitepulse_troubleshoot_sessions)
