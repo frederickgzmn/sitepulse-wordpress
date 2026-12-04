@@ -27,7 +27,7 @@ $dr_ssl_ok      = is_ssl();
 $dr_score       = isset( $overall_score ) ? (int) $overall_score : 0;
 
 // SSL loopback health (certificate CN mismatch detection)
-$dr_ssl_health      = class_exists( 'Sitepulse_SSL_Health' ) ? Sitepulse_SSL_Health::get_cached_result() : false;
+$dr_ssl_health      = Sitepulse_SSL_Health::get_cached_result();
 $dr_ssl_loopback_ok = $dr_ssl_health ? ! empty( $dr_ssl_health['loopback_ok'] ) : true;
 $dr_ssl_cn_mismatch = $dr_ssl_health && ! empty( $dr_ssl_health['cn_mismatch'] );
 $dr_ssl_external_ok = $dr_ssl_health ? ! empty( $dr_ssl_health['external_ok'] ) : true;
@@ -133,23 +133,25 @@ if ( ! $dr_ssl_ok ) {
 	];
 }
 
-// SSL loopback certificate mismatch (cPanel/AWS NAT issue)
+// The server is given another host's certificate when the site connects to itself. WordPress's
+// own scheduled tasks do not verify that certificate, so this is not what stops them.
 if ( $dr_ssl_cn_mismatch ) {
 	$dr_prescriptions[] = [
-		'severity' => 'critical',
+		'severity' => 'moderate',
 		'organ'    => __( 'Internal Connections', 'sitepulse' ),
 		'symptom'  => sprintf(
-			__( 'Your server uses the wrong security certificate (%1$s) for internal connections — this silently breaks scheduled tasks like backups, updates, and emails', 'sitepulse' ),
+			/* translators: %1$s: host name of a certificate */
+			__( 'Your server uses the wrong security certificate (%1$s) when the site connects to itself — features that need this, such as some backups, caches and payment callbacks, can fail without saying why', 'sitepulse' ),
 			esc_html( $dr_ssl_health['loopback_cert_cn'] ?? '' )
 		),
-		'rx'       => __( 'This is a server configuration issue. Contact your hosting provider and tell them: "The server\'s internal DNS is serving the wrong SSL certificate on loopback requests. The domain needs to be added to /etc/hosts pointing to the server\'s private IP address."', 'sitepulse' ),
+		'rx'       => __( 'This is a server configuration issue. Contact your hosting provider and tell them: "Requests the site sends to its own address are answered with the wrong SSL certificate. The domain needs to lead to this site on the server itself, for example in /etc/hosts."', 'sitepulse' ),
 	];
 } elseif ( ! $dr_ssl_loopback_ok && $dr_ssl_health ) {
 	$dr_prescriptions[] = [
-		'severity' => 'critical',
+		'severity' => 'moderate',
 		'organ'    => __( 'Internal Connections', 'sitepulse' ),
-		'symptom'  => __( 'Your server can\'t connect to itself securely — scheduled tasks like backups and updates are not running', 'sitepulse' ),
-		'rx'       => __( 'Contact your hosting provider and mention that internal SSL loopback requests are failing. They may need to fix the server\'s SSL configuration or /etc/hosts file.', 'sitepulse' ),
+		'symptom'  => __( 'Your server can\'t connect to itself securely — features that need this, such as some backups, caches and payment callbacks, can fail without saying why', 'sitepulse' ),
+		'rx'       => __( 'This is expected with a self-signed certificate. Otherwise contact your hosting provider and mention that secure requests from the site to its own address fail: they may need to fix the certificate the server uses for this site.', 'sitepulse' ),
 	];
 }
 
@@ -159,7 +161,7 @@ if ( ! $dr_ssl_external_ok && $dr_ssl_health ) {
 		'severity' => 'critical',
 		'organ'    => __( 'Outbound Security', 'sitepulse' ),
 		'symptom'  => __( 'Your server can\'t make secure connections to external services — plugin updates, payments, and API calls may fail', 'sitepulse' ),
-		'rx'       => __( 'Contact your hosting provider and ask them to update the server\'s CA certificate bundle. This is needed for secure outbound connections.', 'sitepulse' ),
+		'rx'       => __( 'Contact your hosting provider: the server could not verify the certificate of api.wordpress.org. Common causes are an outdated WordPress, outdated OpenSSL or cURL on the server, or a proxy that replaces certificates.', 'sitepulse' ),
 	];
 }
 
@@ -496,6 +498,7 @@ switch ( $dr_view ) {
 			$dr_page_recs[] = [
 				'icon' => '🔐',
 				'text' => sprintf(
+					/* translators: 1: host name of the certificate the server is given, 2: host name of the site */
 					__( 'SSL mismatch: server sees "%1$s" instead of "%2$s". Ask hosting to fix /etc/hosts.', 'sitepulse' ),
 					esc_html( $dr_ssl_health['loopback_cert_cn'] ?? '' ),
 					esc_html( $dr_ssl_health['expected_domain'] ?? '' )
@@ -504,7 +507,7 @@ switch ( $dr_view ) {
 		} elseif ( ! $dr_ssl_loopback_ok && $dr_ssl_health ) {
 			$dr_page_recs[] = [
 				'icon' => '🔐',
-				'text' => __( 'SSL loopback failing — cron and internal requests are broken.', 'sitepulse' ),
+				'text' => __( 'SSL loopback failing — secure requests from the site to itself are refused.', 'sitepulse' ),
 			];
 		}
 		if ( ! $dr_ssl_external_ok && $dr_ssl_health ) {

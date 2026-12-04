@@ -209,7 +209,7 @@ $sp_security_vuln_queued_at = isset( $vulnerability_scan_queued_at ) ? $vulnerab
 	</div>
 
 	<!-- Error Log -->
-	<div class="sp-card">
+	<div class="sp-card" id="sitepulse-error-log">
 		<div class="sp-card-header">
 			<div>
 				<h3 class="sp-card-title"><span class="dashicons dashicons-warning"></span> <?php echo esc_html__( 'Error Log', 'sitepulse' ); ?></h3>

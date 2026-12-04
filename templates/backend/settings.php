@@ -311,7 +311,8 @@ if ( ! defined( 'ABSPATH' ) ) {
                                 </div>
                             </div>
                             <?php Sitepulse_Admin_Access::render(); ?>
-                            <div class="sp-detail-item">
+                            <?php Sitepulse_SSL_Health::render(); ?>
+                            <div class="sp-detail-item" id="sitepulse-error-log">
                                 <div class="sp-detail-main">
                                     <div class="sp-detail-info">
                                         <div class="sp-detail-title"><?php echo esc_html__( 'Error Log & List below', 'sitepulse' ); ?></div>

@@ -6,6 +6,7 @@
  * - "Analyze this page" for any front-end URL
  * - pause / resume monitoring
  * - whether the site's own server can reach its wp-admin
+ * - the last PHP errors of the site
  */
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 class Sitepulse_Frontend {
@@ -118,6 +119,67 @@ class Sitepulse_Frontend {
                 'class' => 'wshp-wp-admin wshp-wp-admin-' . $access['tone'],
                 'title' => $access['detail'],
             ],
+        ]);
+
+        self::error_nodes( $wp_admin_bar );
+    }
+
+    /**
+     * The errors PHP reported lately, under the SitePulse menu: how many there are and the last
+     * three. Nothing is added while the error log is empty.
+     *
+     * @param WP_Admin_Bar $wp_admin_bar The toolbar.
+     */
+    private static function error_nodes( $wp_admin_bar ) {
+        $errors = Sitepulse_Error_Handler::recent_errors();
+        if ( ! $errors ) {
+            return;
+        }
+
+        $recent = array_slice( $errors, 0, 3 );
+        $fatal  = (bool) array_filter( array_column( $recent, 'is_fatal' ) );
+        // The page that lists them: Security on the Simple dashboard, the settings on the Advanced one.
+        $href   = admin_url( Sitepulse_Easy_Mode::is_enabled() ? 'admin.php?page=wpsp_sitepulse&sp_view=security#sitepulse-error-log' : 'admin.php?page=wpsp_sitepulse_settings#sitepulse-error-log' );
+
+        $wp_admin_bar->add_node([
+            'id'     => SITEPULSE_PREFIX . '_errors',
+            'title'  => esc_html__( 'Recent errors', 'sitepulse' ) . ' <span class="wshp-error-count' . ( $fatal ? ' wshp-error-count-fatal' : '' ) . '">' . count( $errors ) . '</span>',
+            'parent' => SITEPULSE_PREFIX,
+            'href'   => $href,
+            'meta'   => [
+                'title' => __( 'What PHP reported on this site: fatal errors of the last 2 days, other errors of the last hour', 'sitepulse' ),
+            ],
+        ]);
+
+        foreach ( $recent as $index => $error ) {
+            $message = trim( (string) $error['message'] );
+            // Entries of earlier versions have a date only.
+            $logged  = (int) ( $error['timestamp'] ? $error['timestamp'] : strtotime( (string) $error['date'] ) );
+
+            $wp_admin_bar->add_node([
+                'id'     => SITEPULSE_PREFIX . '_error_' . $index,
+                'title'  => esc_html( sprintf(
+                    /* translators: 1: kind of PHP error, 2: human-readable time difference, 3: start of the error message */
+                    __( '%1$s · %2$s ago · %3$s', 'sitepulse' ),
+                    $error['type'],
+                    human_time_diff( $logged, current_time( 'timestamp' ) ),
+                    mb_strlen( $message ) > 60 ? mb_substr( $message, 0, 59 ) . '…' : $message
+                ) ),
+                'parent' => SITEPULSE_PREFIX . '_errors',
+                'href'   => $href,
+                'meta'   => [
+                    'class' => $error['is_fatal'] ? 'wshp-error wshp-error-fatal' : 'wshp-error',
+                    'title' => mb_substr( $message, 0, 300 ),
+                ],
+            ]);
+        }
+
+        $wp_admin_bar->add_node([
+            'id'     => SITEPULSE_PREFIX . '_errors_all',
+            'title'  => __( 'View all errors', 'sitepulse' ),
+            'parent' => SITEPULSE_PREFIX . '_errors',
+            'href'   => $href,
+            'meta'   => false,
         ]);
     }
 

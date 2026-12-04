@@ -90,6 +90,8 @@ $sp_status_info    = isset( $status_info ) ? $status_info : ( $sp_settings_inst 
 
 <?php Sitepulse_Admin_Access::render( 'easy' ); ?>
 
+<?php Sitepulse_SSL_Health::render( 'easy' ); ?>
+
 </div><!-- /sp-zone--infra -->
 
 <!-- ═══════════════════════════════════════════════════════════════════════

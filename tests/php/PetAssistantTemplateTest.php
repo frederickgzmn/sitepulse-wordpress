@@ -58,9 +58,8 @@ final class PetAssistantTemplateTest extends Sitepulse_Test_Case {
     }
     public static function tlsFailures(): array { return array(array(true, 'SSL mismatch:'), array(false, 'SSL loopback failing')); }
     /** @dataProvider tlsFailures */
-    public function test_optional_ssl_integration_explains_internal_and_external_failures($mismatch, $expected): void {
-        require __DIR__ . '/fixtures/ssl-health-boundary.php';
-        Sitepulse_SSL_Health::$result = array('loopback_ok' => false, 'external_ok' => false, 'cn_mismatch' => $mismatch, 'loopback_cert_cn' => 'wrong.example.test', 'expected_domain' => 'example.test');
+    public function test_certificate_check_results_explain_internal_and_external_failures($mismatch, $expected): void {
+        set_transient('sitepulse_ssl_health', array('loopback_ok' => false, 'external_ok' => false, 'cn_mismatch' => $mismatch, 'loopback_cert_cn' => 'wrong.example.test', 'expected_domain' => 'example.test'));
         $html = $this->render(array('easy_view' => 'system'));
         $this->assertStringContainsString($expected, $html);
         $this->assertStringContainsString('Outbound SSL failing', $html);

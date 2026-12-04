@@ -643,6 +643,21 @@ class Sitepulse_Error_Handler {
 	}
 
 	/**
+	 * The stored errors that are still within their retention period, newest first. Nothing is
+	 * saved: this is for the toolbar, which is built on every page an administrator opens.
+	 *
+	 * @return array[] Error entries, each with every field of ERROR_DEFAULTS.
+	 */
+	public static function recent_errors() {
+		$error_log = get_option( self::ERROR_LOG_OPTION_KEY );
+		if ( ! is_array( $error_log ) || ! isset( $error_log['errors'] ) || ! is_array( $error_log['errors'] ) ) {
+			return array();
+		}
+
+		return array_reverse( self::cleanup_old_errors( $error_log )['errors'] );
+	}
+
+	/**
 	 * Get error log statistics for status info
 	 *
 	 * @return array Error log statistics

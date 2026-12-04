@@ -75,4 +75,68 @@ final class FrontendAdminBarTest extends Sitepulse_Test_Case {
         define('SITEPULSE_SITELOAD_START', microtime(true) - 2); $GLOBALS['timestart'] = microtime(true) - 50;
         $this->assertGreaterThanOrEqual(2000, Sitepulse_Frontend::get_current_load_time()); $this->assertLessThan(3000, Sitepulse_Frontend::get_current_load_time());
     }
+    /** Store error log entries; times are seconds before now. */
+    private function logErrors(array $errors): int {
+        $now = current_time('timestamp');
+        update_option('sitepulse_error_log', array('errors' => array_map(static function ($error) use ($now) {
+            if (isset($error['ago'])) { $error['timestamp'] = $now - $error['ago']; unset($error['ago']); }
+            return $error;
+        }, $errors), 'total_count' => count($errors), 'last_error_date' => null), false);
+        return $now;
+    }
+    public function test_the_menu_lists_the_last_three_errors_newest_first(): void {
+        $now = $this->logErrors(array(
+            array('type' => 'Warning', 'message' => 'Kept for an hour only', 'ago' => 7200, 'is_fatal' => false),
+            array('type' => 'Fatal Error', 'message' => 'Fourth from the end', 'ago' => 86400, 'is_fatal' => true),
+            array('type' => 'Warning', 'message' => str_repeat('a', 70), 'ago' => 1800, 'is_fatal' => false),
+            array('type' => 'Notice', 'message' => ' <b>Undefined</b> index ', 'ago' => 600, 'is_fatal' => false),
+            array('type' => 'Deprecated', 'message' => 'Stored with a date only', 'date' => gmdate('Y-m-d H:i:s', current_time('timestamp') - 120)),
+        ));
+        $GLOBALS['timestart'] = null; $bar = new Sitepulse_Test_Admin_Bar(); Sitepulse_Frontend::admin_bar_node($bar);
+
+        $this->assertSame(array('wpsp', 'wpsp_dashboard', 'wpsp_analyze_page', 'wpsp_monitoring', 'wpsp_wp_admin', 'wpsp_errors', 'wpsp_error_0', 'wpsp_error_1', 'wpsp_error_2', 'wpsp_errors_all'), array_keys($bar->nodes));
+        $list = 'https://example.test/wp-admin/admin.php?page=wpsp_sitepulse&sp_view=security#sitepulse-error-log';
+        $this->assertSame('Recent errors <span class="wshp-error-count">4</span>', $bar->nodes['wpsp_errors']['title'], 'Every error still kept is counted; a fatal error that is not among the last three does not colour the count.');
+        $this->assertSame('wpsp', $bar->nodes['wpsp_errors']['parent']); $this->assertSame($list, $bar->nodes['wpsp_errors']['href']);
+        $this->assertSame('Deprecated · 2 mins ago · Stored with a date only', $bar->nodes['wpsp_error_0']['title']);
+        $this->assertSame('Notice · 10 mins ago · &lt;b&gt;Undefined&lt;/b&gt; index', $bar->nodes['wpsp_error_1']['title']);
+        $this->assertSame(array('class' => 'wshp-error', 'title' => '<b>Undefined</b> index'), $bar->nodes['wpsp_error_1']['meta'], 'WordPress escapes the tooltip.');
+        $this->assertSame('Warning · 30 mins ago · ' . str_repeat('a', 59) . '…', $bar->nodes['wpsp_error_2']['title']);
+        $this->assertSame(str_repeat('a', 70), $bar->nodes['wpsp_error_2']['meta']['title']);
+        foreach (array('wpsp_error_0', 'wpsp_error_1', 'wpsp_error_2', 'wpsp_errors_all') as $id) { $this->assertSame('wpsp_errors', $bar->nodes[$id]['parent']); $this->assertSame($list, $bar->nodes[$id]['href']); }
+        $this->assertSame('View all errors', $bar->nodes['wpsp_errors_all']['title']);
+        $this->assertCount(5, get_option('sitepulse_error_log')['errors'], 'Building the toolbar saves nothing.');
+        $this->assertSame($now - 600, Sitepulse_Error_Handler::recent_errors()[1]['timestamp']);
+    }
+    public function test_a_fatal_error_among_the_last_three_is_marked_and_links_to_the_settings_on_the_advanced_dashboard(): void {
+        $this->logErrors(array(array('type' => 'Fatal Error', 'message' => 'Call to undefined function demo()', 'ago' => 300, 'is_fatal' => true)));
+        update_user_meta(1, 'sitepulse_easy_mode', '0');
+        $GLOBALS['timestart'] = null; $bar = new Sitepulse_Test_Admin_Bar(); Sitepulse_Frontend::admin_bar_node($bar);
+
+        $this->assertSame('Recent errors <span class="wshp-error-count wshp-error-count-fatal">1</span>', $bar->nodes['wpsp_errors']['title']);
+        $this->assertSame('Fatal Error · 5 mins ago · Call to undefined function demo()', $bar->nodes['wpsp_error_0']['title']);
+        $this->assertSame('wshp-error wshp-error-fatal', $bar->nodes['wpsp_error_0']['meta']['class']);
+        $this->assertSame('https://example.test/wp-admin/admin.php?page=wpsp_sitepulse_settings#sitepulse-error-log', $bar->nodes['wpsp_error_0']['href']);
+    }
+    /** @dataProvider errorLogsWithoutErrors */
+    public function test_the_menu_has_no_error_lines_without_errors($stored): void {
+        update_option('sitepulse_error_log', $stored, false);
+        $GLOBALS['timestart'] = null; $bar = new Sitepulse_Test_Admin_Bar(); Sitepulse_Frontend::admin_bar_node($bar);
+
+        $this->assertSame(array('wpsp', 'wpsp_dashboard', 'wpsp_analyze_page', 'wpsp_monitoring', 'wpsp_wp_admin'), array_keys($bar->nodes));
+        $this->assertSame($stored, get_option('sitepulse_error_log'));
+    }
+    public static function errorLogsWithoutErrors(): array {
+        return array(
+            'an empty log' => array(array('errors' => array(), 'total_count' => 3, 'last_error_date' => null)),
+            'errors that are too old' => array(array('errors' => array(array('type' => 'Warning', 'message' => 'Old', 'timestamp' => 1, 'is_fatal' => false)), 'total_count' => 1, 'last_error_date' => null)),
+            'a value that is not a log' => array('legacy-corruption'),
+            'a log without a list' => array(array('total_count' => 2)),
+            'a list that is not a list' => array(array('errors' => 'legacy-corruption', 'total_count' => 0, 'last_error_date' => null)),
+        );
+    }
+    public function test_the_pages_the_error_lines_link_to_have_their_anchor(): void {
+        $this->assertStringContainsString('<div class="sp-card" id="sitepulse-error-log">', file_get_contents(SITEPULSE_PATH . 'templates/easy/views/security.php'));
+        $this->assertStringContainsString('<div class="sp-detail-item" id="sitepulse-error-log">', file_get_contents(SITEPULSE_PATH . 'templates/backend/settings.php'));
+    }
 }

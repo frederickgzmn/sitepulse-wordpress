@@ -227,6 +227,7 @@ require_once SITEPULSE_CLASS_PATH . 'remote_recovery.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_management.php';
 // Whether the site's own server can reach its wp-admin.
 require_once SITEPULSE_CLASS_PATH . 'admin_access.php';
+require_once SITEPULSE_CLASS_PATH . 'ssl_health.php';
 // The slowest hooks and external requests of each day, for 30 days.
 require_once SITEPULSE_CLASS_PATH . 'performance_history.php';
 // Turn plugins off for one administrator's own browser session, to find the one behind a problem.
@@ -289,6 +290,9 @@ class Sitepulse_Loader {
 
 		// Hourly check that the site's own server can reach its wp-admin
 		Sitepulse_Admin_Access::init();
+
+		// Whether this server accepts the certificate of the site's own address, checked after an administrator's page
+		Sitepulse_SSL_Health::init();
 
 		// Once an hour, note the day's slowest hooks and external requests
 		Sitepulse_Performance_History::init();

@@ -71,6 +71,8 @@ delete_transient('sitepulse_remote_update_lock');
 delete_transient('sitepulse_remote_recovery_lock');
 delete_transient('sitepulse_remote_late_check_in');
 delete_transient('sitepulse_admin_access_lock');
+delete_transient('sitepulse_ssl_health');
+delete_transient('sitepulse_ssl_health_lock');
 delete_transient('sitepulse_history_recorded');
 delete_transient('sitepulse_sql_dropin_retry');
 

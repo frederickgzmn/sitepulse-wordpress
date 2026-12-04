@@ -294,6 +294,37 @@
     font-weight: 600;
 }
 
+/* Recent PHP errors: how many, and the last three */
+#wp-admin-bar-wpsp .wshp-error-count {
+    display: inline-block;
+    min-width: 6px;
+    height: 16px;
+    line-height: 16px;
+    font-size: 10px;
+    padding: 0 5px;
+    margin-left: 6px;
+    border-radius: 8px;
+    background: #f59e0b;
+    color: #1f1300;
+    font-weight: 700;
+    text-align: center;
+}
+
+#wp-admin-bar-wpsp .wshp-error-count-fatal {
+    background: #dc3545;
+    color: #fff;
+}
+
+#wp-admin-bar-wpsp .wshp-error > .ab-item {
+    max-width: 460px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#wp-admin-bar-wpsp .wshp-error-fatal > .ab-item {
+    color: #ff8b8b !important;
+}
+
 /* "Analyze this page" stands out as the main action */
 #wp-admin-bar-wpsp .wshp-analyze > .ab-item {
     color: #8fe9ff !important;
