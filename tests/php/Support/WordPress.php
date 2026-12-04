@@ -393,6 +393,8 @@ function get_file_data($file, $default_headers, $context = '') {
 function update_site_option($key, $value) { Sitepulse_Test_WP::$site_options[$key] = $value; return true; }
 function trailingslashit($value) { return untrailingslashit($value) . '/'; }
 function wp_delete_file($file) { if (is_file($file)) { unlink($file); } }
+/** WordPress forgets the compiled copy of a file SitePulse wrote or removed: noted with the cache deletes, and on its own. */
+function wp_opcache_invalidate($filepath, $force = false) { Sitepulse_Test_WP::$cache_deletes[] = array($filepath, "opcache"); $GLOBALS["sitepulse_test_opcache_invalidated"][] = $filepath; return true; }
 function wp_timezone_string() { return Sitepulse_Test_WP::$timezone_string; }
 function wp_rand($min = 0, $max = 0) { return random_int($min, $max ?: 2147483647); }
 function wp_clean_plugins_cache($clear_update_cache = true) { Sitepulse_Test_WP::$cache_deletes[] = array('plugins', 'plugins'); }

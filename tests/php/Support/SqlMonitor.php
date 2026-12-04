@@ -1,8 +1,5 @@
 <?php
-/** Boundaries of the Database Queries monitor: WordPress's opcode-cache reset and a database object that carries the collector. */
-if (!function_exists('wp_opcache_invalidate')) {
-    function wp_opcache_invalidate($filepath, $force = false) { Sitepulse_Test_WP::$cache_deletes[] = array($filepath, 'opcache'); return true; }
-}
+/** Boundary of the Database Queries monitor: a database object that carries the collector. The opcode-cache reset is in WordPress.php. */
 
 /** What $wpdb is while a query collector is loaded: it hands back the record the test gives it. */
 final class Sitepulse_Test_Query_Capture_DB {

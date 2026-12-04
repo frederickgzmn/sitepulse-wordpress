@@ -40,6 +40,7 @@ if ($input['mode'] === 'uninstall') {
     define('ABSPATH', SITEPULSE_TEST_WP_ROOT . '/');
     define('WP_CONTENT_DIR', SITEPULSE_TEST_WP_ROOT . '/wp-content');
     define('WP_PLUGIN_DIR', WP_CONTENT_DIR . '/plugins');
+    define('WPMU_PLUGIN_DIR', WP_CONTENT_DIR . '/mu-plugins');
     define('WP_UNINSTALL_PLUGIN', 'sitepulse/loader.php');
     mkdir(WP_CONTENT_DIR, 0777, true);
     require $root . '/tests/php/Support/WordPress.php';

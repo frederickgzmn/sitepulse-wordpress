@@ -1,6 +1,5 @@
 <?php
-/** Boundaries of plugin troubleshooting: the must-use plugins folder, the opcode cache and the toolbar. */
-function wp_opcache_invalidate($filepath, $force = false) { $GLOBALS['sitepulse_test_opcache_invalidated'][] = $filepath; return true; }
+/** Boundaries of plugin troubleshooting: the must-use plugins folder and the toolbar. The opcode-cache reset is in WordPress.php. */
 
 /** WordPress's direct filesystem over the disposable site, with the ways a server can fail to take a file. */
 final class Sitepulse_Test_Troubleshoot_Filesystem {
