@@ -234,6 +234,8 @@ require_once SITEPULSE_CLASS_PATH . 'performance_history.php';
 require_once SITEPULSE_CLASS_PATH . 'plugin_troubleshoot.php';
 // Slow and repeated database queries, while an administrator has turned the monitor on.
 require_once SITEPULSE_CLASS_PATH . 'sql_monitor.php';
+// Plugins an administrator does not allow to be installed on this site.
+require_once SITEPULSE_CLASS_PATH . 'plugin_blocklist.php';
 
 class Sitepulse_Loader {
 	/**
@@ -302,6 +304,9 @@ class Sitepulse_Loader {
 
 		// Database Queries monitor: off until an administrator turns it on
 		Sitepulse_Sql_Monitor::init();
+
+		// Plugin blocklist: WordPress refuses to install the plugins an administrator listed
+		Sitepulse_Plugin_Blocklist::init();
 
 		// Initialize Easy Mode (toggleable dashboard experience)
 		if ( class_exists( 'Sitepulse_Easy_Mode' ) ) {

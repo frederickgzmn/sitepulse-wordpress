@@ -1,0 +1,28 @@
+/**
+ * SitePulse plugin blocklist: the cards of blocked plugins on the Add Plugins screen.
+ *
+ * The card's outline and the message on it are added by assets/js/plugin-blocklist.js; the disabled
+ * "Blocked" button is printed by WordPress in place of Install Now.
+ */
+
+.plugin-card.sitepulse-blocked {
+	border-color: #d63638;
+	box-shadow: 0 0 0 1px #d63638;
+}
+
+.plugin-card.sitepulse-blocked .plugin-card-top {
+	background: rgba(214, 54, 56, 0.04);
+}
+
+/* A paragraph below the plugin's description: more specific than WordPress's rules for those. */
+.plugin-card.sitepulse-blocked .sitepulse-blocked-label {
+	display: inline-block;
+	margin: 8px 0 0;
+	padding: 3px 10px;
+	background: #d63638;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+	border-radius: 3px;
+}
