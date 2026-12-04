@@ -304,7 +304,7 @@ final class SqlMonitorTest extends Sitepulse_Test_Case {
         $this->assertCount(1, $this->recorded());
     }
 
-    public function test_deactivating_sitepulse_removes_the_collector_and_keeps_the_choice(): void {
+    public function test_deactivating_sitepulse_removes_the_collector_and_turns_query_monitoring_off(): void {
         Sitepulse_Sql_Monitor::enable();
         Sitepulse_Sql_Monitor::init();
         $database = $this->capture();
@@ -314,10 +314,10 @@ final class SqlMonitorTest extends Sitepulse_Test_Case {
         $this->assertFileDoesNotExist($this->path());
         $this->assertSame(1, $database->stopped);
         $this->assertFalse(has_action('shutdown', array('Sitepulse_Sql_Monitor', 'analyze_and_capture')), 'The page load that deactivates SitePulse is not recorded.');
-        // The choice is kept: an administrator's next page after activating SitePulse again brings the collector back.
-        $this->assertTrue(Sitepulse_Query_Collector::is_enabled());
-        $this->assertTrue(Sitepulse_Query_Collector::maybe_sync_dropin());
-        $this->assertSame($this->collector(), file_get_contents($this->path()));
+        // Activating SitePulse again writes no file by itself: an administrator turns query monitoring on again.
+        $this->assertFalse(Sitepulse_Query_Collector::is_enabled());
+        $this->assertNull(Sitepulse_Query_Collector::maybe_sync_dropin());
+        $this->assertFileDoesNotExist($this->path());
     }
 
     public function test_the_collector_is_put_back_when_an_administrator_opens_wp_admin(): void {
@@ -852,7 +852,8 @@ final class SqlMonitorTest extends Sitepulse_Test_Case {
         $this->assertStringContainsString('a copy of the file inc/drop-ins/db.php of the SitePulse plugin', $html);
         $this->assertStringContainsString('Your database and wp-config.php are not changed.', $html);
         $this->assertStringContainsString('SitePulse removes the file when you turn query monitoring off, and when you deactivate or delete SitePulse.', $html);
-        $this->assertStringContainsString('it puts it back when it is missing, for example after you activate SitePulse again, and replaces it when an update of SitePulse brings a newer one.', $html);
+        $this->assertStringContainsString('it puts it back when it is missing and replaces it when an update of SitePulse brings a newer one.', $html);
+        $this->assertStringContainsString('Deactivating SitePulse turns query monitoring off, so after you activate SitePulse again nothing is written until you turn it on here.', $html);
         $this->assertStringContainsString('If another plugin already uses wp-content/db.php, SitePulse leaves that file alone', $html);
         // What is recorded, and where it stays.
         $this->assertStringContainsString('only wp-admin pages opened by an administrator, and Page Analysis runs', $html);

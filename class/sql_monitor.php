@@ -167,14 +167,15 @@ class Sitepulse_Sql_Monitor {
 	}
 
 	/**
-	 * SitePulse is being deactivated: stop recording, keep nothing of this page load and remove SitePulse's query collector.
+	 * SitePulse is being deactivated: keep nothing of this page load and turn query monitoring off,
+	 * which stops recording and removes SitePulse's query collector.
 	 *
-	 * The administrator's choice is kept, so the collector comes back when SitePulse is activated again.
+	 * Activating SitePulse again writes no file by itself: an administrator turns query monitoring
+	 * on again, on the page that says what is written.
 	 */
 	public static function on_deactivation() {
 		remove_action( 'shutdown', array( __CLASS__, 'analyze_and_capture' ), 999 );
-		Sitepulse_Query_Collector::stop();
-		Sitepulse_Query_Collector::remove_dropin();
+		self::disable();
 	}
 
 	/**
