@@ -43,6 +43,8 @@ Activate it, and within seconds you will see which plugins are heavy, which exte
 - 📋 **Comprehensive Error Logs** – Track all PHP errors, warnings, and notices with automatic cleanup
 - 🔄 **Recovery Mode Access** – Safe access to fix critical issues without being locked out of your site
 - 💾 **Error Statistics** – View error trends and identify recurring issues
+- 🧯 **Recent Errors in the Toolbar** – The last three PHP errors, one click away on every page while you are logged in as an administrator
+- 🔐 **Secure Connections Check** – Tells you when your server is given the wrong SSL certificate for its own site, a hosting fault visitors never see, and when it cannot verify the certificates of outside services
 
 **Server & Resource Management**
 - 💾 **Memory Usage Monitoring** – Track server memory consumption and identify memory hogs
@@ -140,6 +142,9 @@ While remote management is on, the dashboard can also:
 Remote management runs in WP-Cron, which WordPress only runs when the site gets visitors unless a server cron job runs it. So while remote management is on, api.sitepulse.me requests the site's wp-cron.php, at most once a minute, when the dashboard has work waiting for the site or the site has stopped checking in. That request sends no data; with `?sitepulse_check_in=1` the site checks in during that run instead of at its next scheduled check-in.
 
 Requests are signed with the site's SitePulse license, or with a key the dashboard rotates for remote management; the license key itself is never sent. Remote management never sends backup files, passwords, storage credentials or site content, and SitePulse never installs code from api.sitepulse.me. Turn on "Block remote management" in SitePulse's settings to stop it on this site at any time, whatever the dashboard says.
+
+### 🔐 Secure Connections Check
+To tell whether your server can verify the SSL certificates of outside servers, SitePulse asks **api.wordpress.org** (WordPress.org, the server WordPress itself asks for updates) for the headers of one page. It does so after an administrator opens a wp-admin page, at most every 6 hours, or when you press Check now on Site Information. SitePulse adds no data to that request: it carries what every request from WordPress carries, the WordPress version and the site's address. In the same check the server asks your own site for the headers of its home page. The result is kept on your site and is not sent to SitePulse. WordPress.org privacy policy: https://wordpress.org/about/privacy/
 
 ### ⏰ Data Transmission Schedule
 - You can view what data will be sent in the SitePulse dashboard before transmission
