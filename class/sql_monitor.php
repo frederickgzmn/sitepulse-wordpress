@@ -159,7 +159,10 @@ class Sitepulse_Sql_Monitor {
 	 * @return bool False when SitePulse's file is still in the wp-content folder.
 	 */
 	public static function disable() {
-		update_option( Sitepulse_Query_Collector::ENABLED_OPTION, 0 );
+		// A monitor that was never on has no choice to store: deactivating SitePulse then leaves no option behind.
+		if ( Sitepulse_Query_Collector::is_enabled() ) {
+			update_option( Sitepulse_Query_Collector::ENABLED_OPTION, 0 );
+		}
 		delete_transient( Sitepulse_Query_Collector::RETRY_TRANSIENT );
 		Sitepulse_Query_Collector::stop();
 

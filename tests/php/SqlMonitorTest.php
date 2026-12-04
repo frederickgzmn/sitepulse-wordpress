@@ -320,6 +320,15 @@ final class SqlMonitorTest extends Sitepulse_Test_Case {
         $this->assertFileDoesNotExist($this->path());
     }
 
+    public function test_deactivating_sitepulse_stores_nothing_when_query_monitoring_was_never_on(): void {
+        Sitepulse_Sql_Monitor::init();
+
+        do_action('deactivate_sitepulse/loader.php');
+
+        $this->assertArrayNotHasKey('sitepulse_sql_monitor_enabled', Sitepulse_Test_WP::$options);
+        $this->assertFileDoesNotExist($this->path());
+    }
+
     public function test_the_collector_is_put_back_when_an_administrator_opens_wp_admin(): void {
         $this->assertNull(Sitepulse_Query_Collector::maybe_sync_dropin(), 'The monitor is off.');
         $this->assertFileDoesNotExist($this->path());
