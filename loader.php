@@ -231,6 +231,8 @@ require_once SITEPULSE_CLASS_PATH . 'admin_access.php';
 require_once SITEPULSE_CLASS_PATH . 'performance_history.php';
 // Turn plugins off for one administrator's own browser session, to find the one behind a problem.
 require_once SITEPULSE_CLASS_PATH . 'plugin_troubleshoot.php';
+// Slow and repeated database queries, while an administrator has turned the monitor on.
+require_once SITEPULSE_CLASS_PATH . 'sql_monitor.php';
 
 class Sitepulse_Loader {
 	/**
@@ -293,6 +295,9 @@ class Sitepulse_Loader {
 
 		// Plugin troubleshooting for the administrator's own session
 		Sitepulse_Plugin_Troubleshoot::init();
+
+		// Database Queries monitor: off until an administrator turns it on
+		Sitepulse_Sql_Monitor::init();
 
 		// Initialize Easy Mode (toggleable dashboard experience)
 		if ( class_exists( 'Sitepulse_Easy_Mode' ) ) {

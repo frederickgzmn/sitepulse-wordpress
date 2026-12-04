@@ -888,6 +888,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 						<p class="sp-empty-title"><?php echo esc_html__( 'No slow queries detected', 'sitepulse' ); ?></p>
 					</div>
 				<?php endif; ?>
+				<div class="sp-card-footer">
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpsp_sitepulse&sp_view=sql-monitor' ) ); ?>" class="sp-btn sp-btn-ghost sp-btn-sm">
+						<?php echo esc_html__( 'Database Queries: slow and repeated queries, page load by page load', 'sitepulse' ); ?> →
+					</a>
+				</div>
 			</div>
 			<div id="sp-autoload-section" style="display:none;">
 				<div id="sp-autoload-loading" class="d-none text-center" style="padding:32px 20px;">
