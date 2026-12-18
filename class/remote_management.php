@@ -67,7 +67,7 @@ class Sitepulse_Remote_Management {
 	const REFUSALS = array( 'malformed_headers', 'request_expired', 'invalid_signature', 'request_replayed', 'site_blocked' );
 
 	/** What this version runs beyond the base commands, reported at check-in: the API offers safe updates only to sites that report safe_update. */
-	const FEATURES = array( 'safe_update' );
+	const FEATURES = array( 'safe_update', 'whitelabel' );
 
 	/** Seconds until the first check-in once the site can connect. */
 	const FIRST_CHECK_IN_DELAY = 60;
