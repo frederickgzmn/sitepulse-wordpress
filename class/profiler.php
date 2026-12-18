@@ -109,11 +109,15 @@ if (!class_exists('Sitepulse_Profiler')) {
          * cover only the last 24 hours, and code that did not run in that time is left
          * out. Each row also gives the page loads it ran on (loads) and its own time
          * per page load in milliseconds (load_ms), the figure rankings and warnings use.
+         *
+         * The rows are a list (0, 1, 2, ...), not keyed by the hashes they are stored
+         * under: the API and the dashboard read them from JSON, where a keyed array is
+         * an object and not the list their charts and tables expect.
          */
         public static function get_recent_stats(): array {
             $now    = microtime( true );
             $recent = array_filter( array_map( static fn( $stat ) => self::recent_stat( $stat, $now ), self::get_stored_stats() ) );
-            uasort( $recent, static fn( $a, $b ) => $b['load_ms'] <=> $a['load_ms'] );
+            usort( $recent, static fn( $a, $b ) => $b['load_ms'] <=> $a['load_ms'] );
             return $recent;
         }
 

@@ -51,9 +51,11 @@ final class ApiServiceTest extends Sitepulse_Test_Case {
         $this->assertSame(30, $request['args']['timeout']);
         $payload = $this->payload();
         // Only activity of the last 24 hours is reported, with figures that cover that time.
-        $this->assertSame(array('init'), array_keys($payload['resources']));
-        $this->assertEquals(250.0, $payload['resources']['init']['load_ms']);
-        $this->assertArrayNotHasKey('window_ms', $payload['resources']['init']);
+        $this->assertSame(array('init'), array_column($payload['resources'], 'key'));
+        // The dashboard's charts read a JSON array: the stored hash keys would make it an object.
+        $this->assertStringContainsString('"resources":[{', Sitepulse_Test_WP::$http_requests[0]['args']['body']);
+        $this->assertEquals(250.0, $payload['resources'][0]['load_ms']);
+        $this->assertArrayNotHasKey('window_ms', $payload['resources'][0]);
         $this->assertSame(array_map(static function ($i) { return 'https://api.test/' . $i; }, range(5, 14)), array_column($payload['api_requests'], 'url'));
         $this->assertSame('existing-license', $payload['license_key']);
         $this->assertSame('192.0.2.25', $payload['ip_address']);
@@ -217,7 +219,8 @@ final class ApiServiceTest extends Sitepulse_Test_Case {
         $this->assertStringNotContainsString('://', $payload['domain']);
         $this->assertSame(array_map(static function ($i) { return 'https://api.test/' . $i; }, range(6, 25)), array_column($payload['metrics']['api_requests'], 'url'));
         // The diagnosis is about current behavior: code that stopped running is left out.
-        $this->assertSame(array('init'), array_keys($payload['metrics']['hooks']));
+        $this->assertSame(array(0), array_keys($payload['metrics']['hooks']));
+        $this->assertSame(array('init'), array_column($payload['metrics']['hooks'], 'key'));
         $this->assertSame(array(array('name' => 'XSS', 'version' => 'high')), $payload['metrics']['vulnerabilities']);
         $this->assertSame('pending', get_option('sitepulse_ai_diagnostic_status'));
         $this->assertSame('report-42', get_option('sitepulse_ai_diagnostic_report_id'));

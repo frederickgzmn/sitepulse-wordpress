@@ -17,8 +17,9 @@ final class ApiCoverageTest extends Sitepulse_Test_Case {
         $this->assertTrue(Sitepulse_Api_Service::send_website_data()['success']);
         $payload = $this->payload();
         $this->assertCount(50, $payload['resources']);
-        $this->assertSame('row-59', array_key_first($payload['resources']));
-        $this->assertSame('row-10', array_key_last($payload['resources']));
+        $this->assertSame(range(0, 49), array_keys($payload['resources']), 'A list in JSON, not an object keyed by the stored hashes.');
+        $this->assertSame('row-59', $payload['resources'][0]['key']);
+        $this->assertSame('row-10', $payload['resources'][49]['key']);
         $this->assertCount(0, $payload['api_requests']);
     }
 

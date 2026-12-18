@@ -57,7 +57,7 @@ final class RecentActivityTest extends Sitepulse_Test_Case {
         $this->assertSame(0.0, $recent['avg_ms']); $this->assertSame(1, $recent['calls']); $this->assertSame(240.0, $recent['load_ms']);
     }
 
-    public function test_site_wide_activity_lists_recent_code_slowest_first_with_stored_keys(): void {
+    public function test_site_wide_activity_lists_recent_code_slowest_first_as_a_json_list(): void {
         update_option('sitepulse_profiler_stats', array(
             'fast' => sitepulse_test_recent_stat(array('key' => 'fast'), 5.0),
             'retired' => sitepulse_test_recent_stat(array('key' => 'retired'), 4000.0, 3, 3 * DAY_IN_SECONDS),
@@ -66,9 +66,12 @@ final class RecentActivityTest extends Sitepulse_Test_Case {
             'corrupt' => 'not-an-array',
         ));
         $recent = Sitepulse_Profiler::get_recent_stats();
-        $this->assertSame(array('slow', 'fast'), array_keys($recent));
-        $this->assertSame(array(1200.0, 2, 2400.0), array($recent['slow']['load_ms'], $recent['slow']['loads'], $recent['slow']['total_ms']));
-        $this->assertArrayNotHasKey('window_ms', $recent['fast']);
+        // A list, so the API and the dashboard's charts read it from JSON as an array and not as an object.
+        $this->assertSame(array(0, 1), array_keys($recent));
+        $this->assertSame(array('slow', 'fast'), array_column($recent, 'key'));
+        $this->assertStringStartsWith('[{', (string) wp_json_encode($recent));
+        $this->assertSame(array(1200.0, 2, 2400.0), array($recent[0]['load_ms'], $recent[0]['loads'], $recent[0]['total_ms']));
+        $this->assertArrayNotHasKey('window_ms', $recent[1]);
     }
 
     public function test_only_http_requests_of_the_last_24_hours_are_recent(): void {
