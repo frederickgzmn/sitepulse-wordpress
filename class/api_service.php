@@ -423,18 +423,9 @@ class Sitepulse_Api_Service {
 			update_option( self::AI_DIAGNOSTIC_REPORT_OPTION_KEY, $ai_diagnostic_report, false );
 		}
 
-		// Extract and store or clear whitelabel data
+		// Store or clear whitelabel data; a response without it clears, so branding the API stops sending does not stay.
 		if ( class_exists( 'Sitepulse_Whitelabel_Service' ) ) {
-			if ( isset( $decoded_response['whitelabel'] ) && is_array( $decoded_response['whitelabel'] ) ) {
-				if ( ! empty( $decoded_response['whitelabel']['enabled'] ) ) {
-					Sitepulse_Whitelabel_Service::store_whitelabel_data( $decoded_response['whitelabel'] );
-				} else {
-					Sitepulse_Whitelabel_Service::clear_whitelabel_data();
-				}
-			} else {
-				// Prevent stale whitelabel branding when API stops sending it.
-				Sitepulse_Whitelabel_Service::clear_whitelabel_data();
-			}
+			Sitepulse_Whitelabel_Service::apply_api_whitelabel( $decoded_response['whitelabel'] ?? null );
 		}
 
 		return array(

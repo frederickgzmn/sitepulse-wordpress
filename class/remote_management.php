@@ -340,6 +340,11 @@ class Sitepulse_Remote_Management {
 		$preferred                   = $remote['backup_provider'] ?? null;
 		$state['preferred_provider'] = in_array( $preferred, array( 'updraftplus', 'backwpup' ), true ) ? $preferred : null;
 		self::save_state( $state );
+		// Branding saved in the dashboard applies from this check-in on. An API that does not
+		// send it here (no `whitelabel` key) leaves the stored branding as it is.
+		if ( array_key_exists( 'whitelabel', $response ) ) {
+			Sitepulse_Whitelabel_Service::apply_api_whitelabel( $response['whitelabel'] );
+		}
 		$client = self::rotate_key( $client, $remote['new_key'] ?? null );
 		$provider = Sitepulse_Remote_Backups::provider();
 

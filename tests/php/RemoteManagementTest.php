@@ -117,6 +117,50 @@ final class RemoteManagementTest extends Sitepulse_Test_Case {
         $this->assertSame(array(), $this->messages());
     }
 
+    /** @dataProvider checkInBranding */
+    public function test_check_in_applies_the_branding_saved_in_the_dashboard(array $answer, array $remote, string $name): void {
+        $remote['active'] ? $this->manage() : $this->connect();
+        Sitepulse_Whitelabel_Service::store_whitelabel_data(array('enabled' => true, 'plugin_name' => 'Old Branding'));
+        $this->queue(sitepulse_test_remote_response(array('success' => true, 'remote_management' => $remote, 'commands' => array()) + $answer));
+
+        Sitepulse_Remote_Management::check_in();
+
+        $this->assertSame($name, Sitepulse_Whitelabel_Service::get_plugin_name());
+        $this->assertSame('SitePulse' !== $name, Sitepulse_Whitelabel_Service::is_whitelabel_enabled());
+        $this->assertSame('', Sitepulse_Remote_Management::state()['last_error'], 'The check-in itself went through.');
+    }
+
+    public static function checkInBranding(): array {
+        $new = array('enabled' => true, 'plugin_name' => '<b>Agency Monitor</b>', 'company_name' => 'Agency', 'logo_url' => 'javascript:alert(1)', 'accent_color' => '#112233');
+        return array(
+            'new branding' => array(array('whitelabel' => $new), self::IDLE, 'Agency Monitor'),
+            'new branding on a managed site' => array(array('whitelabel' => $new), self::ACTIVE, 'Agency Monitor'),
+            'turned off' => array(array('whitelabel' => array('enabled' => false, 'plugin_name' => 'Agency Monitor')), self::IDLE, 'SitePulse'),
+            'none' => array(array('whitelabel' => false), self::IDLE, 'SitePulse'),
+            'null' => array(array('whitelabel' => null), self::IDLE, 'SitePulse'),
+            'not settings' => array(array('whitelabel' => 'Agency Monitor'), self::IDLE, 'SitePulse'),
+            'an API that does not send it' => array(array(), self::IDLE, 'Old Branding'),
+            'an API that does not send it, managed site' => array(array(), self::ACTIVE, 'Old Branding'),
+        );
+    }
+
+    public function test_branding_from_a_check_in_is_sanitized_and_a_failed_check_in_keeps_it(): void {
+        $this->connect();
+        $this->queue(sitepulse_test_remote_response(array('success' => true, 'remote_management' => self::IDLE, 'whitelabel' => array('enabled' => 1, 'plugin_name' => "<script>x</script>Agency\nMonitor", 'logo_url' => 'javascript:alert(1)', 'accent_color' => 'red;display:none', 'unexpected' => 'drop'))));
+        Sitepulse_Remote_Management::check_in();
+        $stored = get_option('sitepulse_whitelabel');
+        $this->assertSame(array('enabled', 'company_name', 'plugin_name', 'logo_url', 'accent_color', 'updated_at'), array_keys($stored));
+        $this->assertStringNotContainsString('<', $stored['plugin_name']);
+        $this->assertSame('', $stored['logo_url']);
+        $this->assertEmpty($stored['accent_color']);
+
+        // An answer that is not the API's (unsigned) changes nothing, even when it carries branding.
+        $this->queue(Sitepulse_Test_WP::response(array('success' => true, 'whitelabel' => false)));
+        Sitepulse_Remote_Management::check_in();
+        $this->assertSame($stored, get_option('sitepulse_whitelabel'));
+        $this->assertSame('bad_signature', Sitepulse_Remote_Management::state()['last_error']);
+    }
+
     public function test_check_in_reports_whether_the_server_can_reach_wp_admin(): void {
         $this->connect();
         $recent = array('reachable' => false, 'status' => 503, 'login_status' => 200, 'ms' => 184, 'error' => 'http_503', 'checked_at' => gmdate('Y-m-d\TH:i:s\Z', time() - 600));

@@ -52,6 +52,26 @@ class Sitepulse_Whitelabel_Service {
 	}
 
 	/**
+	 * Apply the branding an API response carries: store it while it is enabled, and clear what
+	 * is stored otherwise, so a site never keeps branding the dashboard turned off or removed.
+	 *
+	 * Every response that carries branding goes through here (the website data request and the
+	 * remote management check-in), so both follow one rule.
+	 *
+	 * @param mixed $whitelabel The response's `whitelabel` value: the settings, or false/null when there are none.
+	 * @return bool Whether branding is stored afterwards.
+	 */
+	public static function apply_api_whitelabel( $whitelabel ) {
+		if ( is_array( $whitelabel ) && ! empty( $whitelabel['enabled'] ) ) {
+			self::store_whitelabel_data( $whitelabel );
+			return true;
+		}
+
+		self::clear_whitelabel_data();
+		return false;
+	}
+
+	/**
 	 * Get all whitelabel data
 	 *
 	 * @return array Whitelabel data or defaults

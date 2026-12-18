@@ -7,6 +7,23 @@ final class BrandingAnalyticsTest extends Sitepulse_Test_Case {
         $this->assertArrayNotHasKey('unexpected', get_option('sitepulse_whitelabel'));
         Sitepulse_Whitelabel_Service::clear_whitelabel_data(); $this->assertSame('SitePulse', Sitepulse_Whitelabel_Service::get_plugin_name()); $this->assertSame('', Sitepulse_Whitelabel_Service::get_accent_color()); $this->assertStringEndsWith('/sitepulse_34x34.svg', Sitepulse_Whitelabel_Service::get_logo_url('menu'));
     }
+    /** @dataProvider apiBranding */
+    public function test_branding_from_an_api_response_is_stored_while_enabled_and_cleared_otherwise($whitelabel, bool $stored): void {
+        Sitepulse_Whitelabel_Service::store_whitelabel_data(array('enabled' => true, 'plugin_name' => 'Old Branding'));
+        $this->assertSame($stored, Sitepulse_Whitelabel_Service::apply_api_whitelabel($whitelabel));
+        $this->assertSame($stored ? 'Agency Monitor' : 'SitePulse', Sitepulse_Whitelabel_Service::get_plugin_name());
+        $this->assertSame($stored, false !== get_option('sitepulse_whitelabel'), 'Branding that is off is removed, not kept disabled.');
+    }
+    public static function apiBranding(): array {
+        return array(
+            'enabled settings' => array(array('enabled' => true, 'plugin_name' => '<b>Agency Monitor</b>', 'unexpected' => 'drop'), true),
+            'disabled settings' => array(array('enabled' => false, 'plugin_name' => 'Agency Monitor'), false),
+            'settings without the switch' => array(array('plugin_name' => 'Agency Monitor'), false),
+            'none' => array(false, false),
+            'null' => array(null, false),
+            'not settings' => array('Agency Monitor', false),
+        );
+    }
     /** @dataProvider invalidBranding */
     public function test_incomplete_or_disabled_branding_uses_default_name_and_logo($data): void {
         Sitepulse_Whitelabel_Service::store_whitelabel_data($data);
