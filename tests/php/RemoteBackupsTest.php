@@ -183,17 +183,136 @@ final class RemoteBackupsTest extends Sitepulse_Test_Case {
 
         Sitepulse_Test_Backups::$jobs = array(1 => array('lastrun' => 1760472000, 'logfile' => '/logs/missing.html'), 2 => array('lastrun' => 1760400000, 'logfile' => '/logs/older.html'), 3 => array('lastrun' => 1760300000));
         Sitepulse_Test_Backups::$log_headers = array('/logs/older.html' => array('errors' => '3'));
-        $this->assertSame(array('time' => '2025-10-14T20:00:00Z', 'ok' => null, 'errors' => null, 'warnings' => null), Sitepulse_Remote_Backups::status()['last'], 'The newest run counts even when its log is unreadable.');
+        $this->assertSame(array('time' => '2025-10-14T20:00:00Z', 'ok' => null, 'errors' => null, 'warnings' => null, 'reason' => 'log_unreadable'), Sitepulse_Remote_Backups::status()['last'], 'The newest run counts even when its log is unreadable: its result is unknown, not failed.');
 
         Sitepulse_Test_Backups::$jobs = array(1 => array('lastrun' => 1760472000, 'logfile' => ''));
-        $this->assertNull(Sitepulse_Remote_Backups::status()['last']['ok'], 'A job without a log has no known result.');
+        $last = Sitepulse_Remote_Backups::status()['last'];
+        $this->assertNull($last['ok'], 'A job without a log has no known result.');
+        $this->assertSame('log_unreadable', $last['reason']);
+        $this->assertArrayNotHasKey('message', $last);
     }
 
     public function test_backwpup_last_reports_errors_from_the_log_header(): void {
         Sitepulse_Test_Backups::$backwpup_version = '5.7.8';
         Sitepulse_Test_Backups::$jobs = array(1 => array('lastrun' => 1760472000, 'logfile' => '/logs/1.html'));
         Sitepulse_Test_Backups::$log_headers = array('/logs/1.html' => array('errors' => 2));
-        $this->assertSame(array('time' => '2025-10-14T20:00:00Z', 'ok' => false, 'errors' => 2, 'warnings' => 0), Sitepulse_Remote_Backups::status()['last']);
+        $this->assertSame(array('time' => '2025-10-14T20:00:00Z', 'ok' => false, 'errors' => 2, 'warnings' => 0), Sitepulse_Remote_Backups::status()['last'], 'No reason is known without the log file, and a known result carries no "reason".');
+    }
+
+    /** A BackWPup log as BackWPup_Job::log() writes it: one line per message, an error or a warning in its own colour. */
+    private function backwpupLog(string $name, array $lines, bool $compressed = false): string {
+        $html = '<html><head><meta name="backwpup_errors" content="2" /></head><body>' . PHP_EOL;
+        foreach ($lines as $line) {
+            $colours = array('error' => '#ff6766', 'warning' => '#ffc766');
+            $text = esc_html($line[1]);
+            $html .= '<span datetime="2025-10-14T20:00:00+00:00" >[2025-10-14 20:00:00 UTC]</span> ' . (isset($colours[$line[0]]) ? '<span style="background-color:' . $colours[$line[0]] . ';color:black;padding:0 2px;">' . $text . '</span>' : $text) . '<br />' . PHP_EOL;
+        }
+        $file = WP_CONTENT_DIR . '/uploads/backwpup-logs/' . $name;
+        if (!is_dir(dirname($file))) { mkdir(dirname($file), 0777, true); }
+        file_put_contents($file, $compressed ? gzencode($html) : $html);
+        return $file;
+    }
+
+    private function backwpupLast(string $logfile, array $header = array('errors' => '2')): array {
+        Sitepulse_Test_Backups::$backwpup_version = '5.7.8';
+        Sitepulse_Test_Backups::$jobs = array(1 => array('type' => array('DBDUMP'), 'lastrun' => 1760472000, 'logfile' => $logfile));
+        Sitepulse_Test_Backups::$log_headers = array($logfile => $header);
+        return Sitepulse_Remote_Backups::status()['last'];
+    }
+
+    public function test_a_failed_backwpup_job_says_why_with_the_last_error_of_its_log(): void {
+        $lines = array(
+            array('info', '[INFO] BackWPup 5.7.8'),
+            array('error', 'ERROR: Cannot create the archive'),
+            array('warning', 'WARNING: File "big.zip" is not readable'),
+            array('error', "ERROR: S3 Service API: <b>Access Denied</b> for \"bucket\"\twith a tab"),
+            array('info', 'Job has ended with errors in 12 seconds.'),
+        );
+
+        $last = $this->backwpupLast($this->backwpupLog('failed.html', $lines));
+        $this->assertSame(array('time' => '2025-10-14T20:00:00Z', 'ok' => false, 'errors' => 2, 'warnings' => 0, 'message' => 'ERROR: S3 Service API: Access Denied for "bucket" with a tab'), $last, 'Plain text on one line: BackWPup escaped the markup, which is removed.');
+
+        // The same from a log BackWPup compressed.
+        $this->assertSame('ERROR: Cannot create the archive', $this->backwpupLast($this->backwpupLog('failed.html.gz', array_slice($lines, 0, 3), true))['message']);
+
+        // A long reason is cut at 300 characters, also when they are not single bytes.
+        $message = $this->backwpupLast($this->backwpupLog('long.html', array(array('error', str_repeat('é', 400)))))['message'];
+        $this->assertSame(str_repeat('é', 300), $message);
+    }
+
+    public function test_a_backwpup_result_carries_a_reason_only_when_it_failed_and_the_log_tells(): void {
+        $failed = array(array('error', 'ERROR: Disk full'));
+        $log = $this->backwpupLog('job.html', $failed);
+
+        $this->assertArrayNotHasKey('message', $this->backwpupLast($log, array('errors' => '0', 'backupfilesize' => '10')), 'A backup that worked has no reason, whatever its log holds.');
+        $this->assertArrayNotHasKey('message', $this->backwpupLast($log, array('errors' => '0', 'backupfilesize' => '0')), 'A job that ended without its archive logged no error to give.');
+        $this->assertArrayNotHasKey('message', $this->backwpupLast($log, array('errors' => '')), 'An unknown result is not a failure.');
+        $this->assertArrayNotHasKey('message', $this->backwpupLast($this->backwpupLog('warnings.html', array(array('warning', 'WARNING: Slow'), array('info', 'Done')))), 'A warning is not why a job failed.');
+        $this->assertArrayNotHasKey('message', $this->backwpupLast(dirname($log)), 'A folder is not a log.');
+        $this->assertArrayNotHasKey('message', $this->backwpupLast(dirname($log) . '/gone.html'));
+
+        // Only the end of a long log is read; a long compressed log is left alone.
+        $padding = array_fill(0, 3000, array('info', str_repeat('x', 100)));
+        $this->assertArrayNotHasKey('message', $this->backwpupLast($this->backwpupLog('early.html', array_merge($failed, $padding))), 'The error is further back than what is read.');
+        $this->assertSame('ERROR: Disk full', $this->backwpupLast($this->backwpupLog('late.html', array_merge($padding, $failed)))['message']);
+        $big = $this->backwpupLog('big.html.gz', $failed, true);
+        file_put_contents($big, random_bytes(Sitepulse_Remote_Backups::BACKWPUP_LOG_BYTES + 1));
+        $this->assertArrayNotHasKey('message', $this->backwpupLast($big));
+    }
+
+    public function test_updraftplus_gives_the_first_error_of_a_failed_backup_as_its_reason(): void {
+        Sitepulse_Test_Backups::updraftplus();
+        $last = static function (array $errors, int $success = 0) {
+            update_option('updraft_last_backup', array('backup_time' => 1760493600, 'success' => $success, 'errors' => $errors, 'backup_nonce' => 'donenonce'));
+            return Sitepulse_Remote_Backups::status()['last'];
+        };
+
+        $this->assertSame(
+            array('time' => '2025-10-15T02:00:00Z', 'ok' => false, 'errors' => 3, 'warnings' => 1, 'message' => 'Dropbox error: quota & exceeded'),
+            $last(array(array('level' => 'warning', 'message' => 'Large file'), array('nested'), array('level' => 'error', 'message' => "<b>Dropbox</b> error:\n quota &amp; exceeded"), 'Second error')),
+            'The first error with a text, as plain text on one line; a warning is not a reason.'
+        );
+        $this->assertSame('Could not connect', $last(array(new WP_Error('connect', 'Could not connect'), 'Later'))['message']);
+        $this->assertSame(str_repeat('a', 300), $last(array(str_repeat('a', 500)))['message']);
+        $this->assertArrayNotHasKey('message', $last(array(array('level' => 'warning', 'message' => 'Large file'), array('level' => 'error'), '', new stdClass())), 'No error with a text was recorded.');
+        $this->assertArrayNotHasKey('message', $last(array()));
+        $this->assertSame(array('time' => '2025-10-15T02:00:00Z', 'ok' => true, 'errors' => 1, 'warnings' => 0), $last(array('Upload slow'), 1), 'A backup that worked has no reason.');
+    }
+
+    public function test_an_updraftplus_backup_that_still_runs_is_not_the_failed_last_backup_of_the_inventory(): void {
+        Sitepulse_Test_Backups::updraftplus();
+        $record = array('backup_time' => 1760493600, 'success' => 0, 'errors' => array('Upload timed out'), 'backup_nonce' => 'runningnonce');
+        update_option('updraft_last_backup', $record);
+        Sitepulse_Test_WP::$cron = array(1760544000 => array('updraft_backup_resume' => array('k' => array('args' => array(1, 'runningnonce')))), 'version' => 2);
+        Sitepulse_Test_WP::$site_options = array('updraft_jobdata_runningnonce' => array('jobstatus' => 'clouduploading', 'label' => 'SitePulse'));
+
+        // UpdraftPlus saved the record of a run that hit an error, and resumes the backup later.
+        $status = Sitepulse_Remote_Backups::status();
+        $this->assertSame(array('name' => 'SitePulse', 'progress' => 67, 'stage' => 'clouduploading'), $status['running']);
+        $this->assertNull($status['last'], 'A backup that still runs has not failed.');
+
+        // The record of another backup, which is over, is reported while this one runs.
+        update_option('updraft_last_backup', array('backup_nonce' => 'earliernonce') + $record);
+        $this->assertSame(array('time' => '2025-10-15T02:00:00Z', 'ok' => false, 'errors' => 1, 'warnings' => 0, 'message' => 'Upload timed out'), Sitepulse_Remote_Backups::status()['last']);
+        // So is a successful record: a backup that worked is finished, whatever is still scheduled.
+        update_option('updraft_last_backup', array('success' => 1, 'errors' => array()) + $record);
+        $this->assertTrue(Sitepulse_Remote_Backups::status()['last']['ok']);
+        // Records of older UpdraftPlus versions name no backup.
+        update_option('updraft_last_backup', array_diff_key($record, array('backup_nonce' => 1)));
+        $this->assertFalse(Sitepulse_Remote_Backups::status()['last']['ok']);
+        update_option('updraft_last_backup', 'corrupt');
+        $this->assertNull(Sitepulse_Remote_Backups::status()['last']);
+
+        // The backup gave up: UpdraftPlus finished the job, and its last run is the result.
+        update_option('updraft_last_backup', $record);
+        Sitepulse_Test_WP::$site_options['updraft_jobdata_runningnonce']['jobstatus'] = 'finished';
+        $status = Sitepulse_Remote_Backups::status();
+        $this->assertNull($status['running']);
+        $this->assertSame(array('time' => '2025-10-15T02:00:00Z', 'ok' => false, 'errors' => 1, 'warnings' => 0, 'message' => 'Upload timed out'), $status['last']);
+        // Or it no longer has a resumption scheduled.
+        Sitepulse_Test_WP::$site_options['updraft_jobdata_runningnonce']['jobstatus'] = 'clouduploading';
+        Sitepulse_Test_WP::$cron = array('version' => 2);
+        $this->assertFalse(Sitepulse_Remote_Backups::status()['last']['ok']);
     }
 
     public function test_recent_backwpup_archives_are_limited_to_the_newest_ten(): void {
@@ -233,15 +352,23 @@ final class RemoteBackupsTest extends Sitepulse_Test_Case {
         $this->assertSame($last, apply_filters('updraftplus_save_last_backup', $last), 'UpdraftPlus saves the record unchanged.');
         $this->assertSame('not a record', apply_filters('updraftplus_save_last_backup', 'not a record'));
         $this->assertSame(array('backup_time' => 1), apply_filters('updraftplus_save_last_backup', array('backup_time' => 1)));
-        $job = new BackWPup_Job(); $job->errors = 0; $job->warnings = 1; $job->backup_filesize = 2048;
+        $log = $this->backwpupLog('event.html', array(array('error', 'ERROR: Disk full')));
+        $job = new BackWPup_Job(); $job->errors = 0; $job->warnings = 1; $job->backup_filesize = 2048; $job->logfile = $log;
+        do_action('backwpup_end_job', array('jobid' => 1), 'archive.tar', $job);
+        // A failed job says why, from its log; a job object without a log (not BackWPup's own) gives none.
+        $job->errors = 1;
+        do_action('backwpup_end_job', array('jobid' => 1), 'archive.tar', $job);
+        unset($job->logfile);
         do_action('backwpup_end_job', array('jobid' => 1), 'archive.tar', $job);
 
         $events = $this->events();
-        $this->assertCount(3, $events);
-        $this->assertSame(array('backup.completed', 'backup.completed', 'backup.completed'), array_column($events, 'type'));
-        $this->assertSame(array('provider' => 'updraftplus', 'ok' => false, 'errors' => 1, 'warnings' => 1, 'size' => 30, 'time' => '2025-10-15T02:00:00Z'), $events[0]['data']);
-        $this->assertSame(array('provider' => 'updraftplus', 'ok' => false, 'errors' => 0, 'warnings' => 0, 'size' => 0, 'time' => '1970-01-01T00:00:01Z'), $events[1]['data']);
-        $this->assertSame(array('provider' => 'backwpup', 'ok' => true, 'errors' => 0, 'warnings' => 1, 'size' => 2048), array_diff_key($events[2]['data'], array('time' => 1)));
+        $this->assertCount(5, $events);
+        $this->assertSame(array_fill(0, 5, 'backup.completed'), array_column($events, 'type'));
+        $this->assertSame(array('provider' => 'updraftplus', 'ok' => false, 'errors' => 1, 'warnings' => 1, 'size' => 30, 'time' => '2025-10-15T02:00:00Z', 'message' => 'Upload failed'), $events[0]['data']);
+        $this->assertSame(array('provider' => 'updraftplus', 'ok' => false, 'errors' => 0, 'warnings' => 0, 'size' => 0, 'time' => '1970-01-01T00:00:01Z'), $events[1]['data'], 'No reason without a recorded error.');
+        $this->assertSame(array('provider' => 'backwpup', 'ok' => true, 'errors' => 0, 'warnings' => 1, 'size' => 2048), array_diff_key($events[2]['data'], array('time' => 1)), 'A backup that worked has no reason.');
+        $this->assertSame(array('provider' => 'backwpup', 'ok' => false, 'errors' => 1, 'warnings' => 1, 'size' => 2048, 'message' => 'ERROR: Disk full'), array_diff_key($events[3]['data'], array('time' => 1)));
+        $this->assertSame(array('provider' => 'backwpup', 'ok' => false, 'errors' => 1, 'warnings' => 1, 'size' => 2048), array_diff_key($events[4]['data'], array('time' => 1)));
         $this->assertEqualsWithDelta(time(), strtotime($events[2]['data']['time']), 2);
         $this->assertTrue(Sitepulse_Remote_Management::state()['inventory_due'], 'A new backup refreshes the inventory.');
     }

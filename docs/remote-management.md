@@ -134,6 +134,8 @@ Called every `check_in_seconds` (5 minutes while active, hourly otherwise). The 
 
 `enabled` is the dashboard switch; `active` also requires no local block (the site has checked in, with this request). `backup_provider` is the backup plugin picked in the dashboard (`updraftplus`, `backwpup`) or `null`. Commands are only returned while `active` is true. A delivered command moves from `queued` to `sent`.
 
+The response may also carry `whitelabel`, the site's branding as `POST /api/website/website-request` answers it: the settings (`{ "enabled": true, "company_name", "plugin_name", "logo_url", "accent_color" }`), or `false` when the account has none or turned it off. A plugin that applies it at check-in (the releases after 1.5.2) stores the settings while `enabled` is true and removes its stored branding for any other value, whether or not the dashboard manages the site, so branding saved in the dashboard reaches the site at its next check-in (the API wakes the site after a save) instead of with the next website data request, up to 6 hours later. Without the key, the plugin leaves its branding as it is; older plugins ignore the key.
+
 While a key rotation is pending (see "Key rotation"), `remote_management` also holds `new_key`, the site's next signing key (32 to 128 characters). It is sent whether or not remote management is active.
 
 ### `POST /api/website/remote/key`
@@ -194,7 +196,7 @@ Sent when remote management becomes active, every `inventory_seconds`, after any
 | `schedules[].keep` | Backups the plugin keeps; for BackWPup the folder destination's limit, `null` when unknown. |
 | `schedules[].destinations`, `recent[].destinations` | Storage methods, lowercase (`googledrive`, `s3`, `dropbox`, ...). UpdraftPlus lists only remote storage, so an empty list means the backups stay on this server; BackWPup lists `folder` for this server. |
 | `running` | `null` when no backup is running. `progress` (percent) is `null` for UpdraftPlus; `stage` is the plugin's own step name. |
-| `last` | The newest finished backup, or `null`; a running backup is not finished. For BackWPup, `ok`, `errors` and `warnings` are `null` when its log cannot be read, and a job that ended without the archive it was to make (one that was aborted: BackWPup logs that as a warning, not an error) is not `ok`. |
+| `last` | The newest finished backup, or `null`; a running backup is not finished. UpdraftPlus saves its record of a backup after each of its runs, also one that hit an error and will be resumed: while that backup still runs it is reported in `running`, and `last` is `null` rather than a failed backup. For BackWPup, `ok`, `errors` and `warnings` are `null` and `reason` is `log_unreadable` when its log cannot be read (the result is unknown, not failed), and a job that ended without the archive it was to make (one that was aborted: BackWPup logs that as a warning, not an error) is not `ok`. A backup that failed (`ok` is `false`) also has `message` when the backup plugin recorded why: UpdraftPlus's first error, or the last error in the BackWPup job's log; plain text, at most 300 characters. Plugins up to 1.5.2 send neither `reason` nor `message`. |
 | `next` | The next scheduled backup of any schedule, or `null`. |
 | `recent` | The 10 newest backups. A BackWPup storage lists every archive it holds, whichever job made it: each archive is listed once, under the job that made it (BackWPup names archives after their job), or under the first job that lists it when no job can claim it. |
 
@@ -216,7 +218,7 @@ Up to 50 events per request, oldest first. Event `id`s are UUIDs; the API ignore
 | `update.completed` | `kind` (`plugin`, `theme`, `core`, `translation`), `initiator` (`user`, `auto`, `sitepulse`), `items` with `id`, `from`, `to`, `ok` |
 | `plugin.activated`, `plugin.deactivated` | `file`, `name`, `version` |
 | `theme.switched` | `stylesheet`, `name`, `version`, `previous` |
-| `backup.completed` | `provider`, `ok` (for BackWPup, also `false` when the job ended without the archive it was to make), `errors`, `warnings`, `size`, `time` |
+| `backup.completed` | `provider`, `ok` (for BackWPup, also `false` when the job ended without the archive it was to make), `errors`, `warnings`, `size`, `time`, and for a failed backup `message` when the backup plugin recorded why (as in the inventory's `last`) |
 | `backup_provider.changed` | `provider` (object or `null`) |
 | `update.impact` | `kind`, `id`, `name`, `from`, `to`, `updated_at`, `before` and `after` (`{ "day", "ms", "loads" }`, `after` `null` when `reason` is `missed`), `measured`, `reason` |
 | `performance.daily` | `day`, `ms`, `loads`, `top` (up to 5 `{ "kind", "id", "ms" }`) |

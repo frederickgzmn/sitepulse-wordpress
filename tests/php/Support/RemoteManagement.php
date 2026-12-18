@@ -160,6 +160,8 @@ final class BackWPup_Cron {
 }
 class BackWPup_Job {
     public $job = array(); public $step_percent = 1; public $step_working = 'CREATE'; public $errors = 0; public $warnings = 0; public $backup_filesize = 0;
+    /** The job's log; empty when BackWPup could not write one. */
+    public $logfile = '';
     public static function get_working_data() { return Sitepulse_Test_Backups::$working; }
     /** BackWPup returns empty header fields for a log it cannot read. */
     public static function read_logheader($logfile) { return Sitepulse_Test_Backups::$log_headers[$logfile] ?? array('errors' => '', 'warnings' => ''); }

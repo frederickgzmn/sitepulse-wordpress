@@ -98,6 +98,12 @@ class Sitepulse_Remote_Backups {
 	/** Seconds to wait for BackWPup to start its job, as long as BackWPup's own "Run now" waits. */
 	const BACKWPUP_START_SECONDS = 10;
 
+	/** Longest reason of a failed backup sent to the dashboard, in characters. */
+	const MESSAGE_LENGTH = 300;
+
+	/** How much of the end of a BackWPup log is read for the reason of a failed job, in bytes. */
+	const BACKWPUP_LOG_BYTES = 262144;
+
 	/**
 	 * Report finished backups.
 	 */
@@ -220,13 +226,16 @@ class Sitepulse_Remote_Backups {
 			$problems = self::updraftplus_problems( $last_backup['errors'] ?? array() );
 			Sitepulse_Remote_Management::record_event(
 				'backup.completed',
-				array(
-					'provider' => 'updraftplus',
-					'ok'       => ! empty( $last_backup['success'] ),
-					'errors'   => $problems['errors'],
-					'warnings' => $problems['warnings'],
-					'size'     => self::updraftplus_size( (array) ( $last_backup['backup_array'] ?? array() ) ),
-					'time'     => self::time( $last_backup['backup_time'] ?? time() ),
+				self::with_message(
+					array(
+						'provider' => 'updraftplus',
+						'ok'       => ! empty( $last_backup['success'] ),
+						'errors'   => $problems['errors'],
+						'warnings' => $problems['warnings'],
+						'size'     => self::updraftplus_size( (array) ( $last_backup['backup_array'] ?? array() ) ),
+						'time'     => self::time( $last_backup['backup_time'] ?? time() ),
+					),
+					self::updraftplus_message( $last_backup['errors'] ?? array() )
 				)
 			);
 		}
@@ -260,17 +269,53 @@ class Sitepulse_Remote_Backups {
 	 */
 	public static function backwpup_finished( $job, $backup_file, $job_object ) {
 		$size = (int) $job_object->backup_filesize;
+		$ok   = 0 === (int) $job_object->errors && self::backwpup_archived( (array) $job, $size );
 		Sitepulse_Remote_Management::record_event(
 			'backup.completed',
-			array(
-				'provider' => 'backwpup',
-				'ok'       => 0 === (int) $job_object->errors && self::backwpup_archived( (array) $job, $size ),
-				'errors'   => (int) $job_object->errors,
-				'warnings' => (int) $job_object->warnings,
-				'size'     => $size,
-				'time'     => self::time( time() ),
+			self::with_message(
+				array(
+					'provider' => 'backwpup',
+					'ok'       => $ok,
+					'errors'   => (int) $job_object->errors,
+					'warnings' => (int) $job_object->warnings,
+					'size'     => $size,
+					'time'     => self::time( time() ),
+				),
+				// The log is read only for a job that failed.
+				$ok ? '' : self::backwpup_log_error( $job_object->logfile ?? '' )
 			)
 		);
+	}
+
+	/**
+	 * Add why a backup failed to its result: only a backup that is known to have failed
+	 * (`ok` is false) carries a `message`, and only when the backup plugin recorded one.
+	 *
+	 * @param array  $result  A backup's result, with `ok`.
+	 * @param string $message The reason, as message() returns it; empty when unknown.
+	 * @return array The result, with `message` when there is one to give.
+	 */
+	private static function with_message( array $result, $message ) {
+		if ( false === $result['ok'] && '' !== $message ) {
+			$result['message'] = $message;
+		}
+
+		return $result;
+	}
+
+	/**
+	 * A backup plugin's error text made safe to send and show: plain text on one line, without
+	 * markup, at most MESSAGE_LENGTH characters.
+	 *
+	 * @param mixed $text The backup plugin's own text.
+	 * @return string Empty when it is not text.
+	 */
+	private static function message( $text ) {
+		if ( ! is_scalar( $text ) ) {
+			return '';
+		}
+
+		return mb_substr( sanitize_text_field( html_entity_decode( (string) $text, ENT_QUOTES, 'UTF-8' ) ), 0, self::MESSAGE_LENGTH );
 	}
 
 	/**
@@ -354,7 +399,7 @@ class Sitepulse_Remote_Backups {
 				),
 			),
 			'running'   => self::updraftplus_running(),
-			'last'      => self::updraftplus_last( UpdraftPlus_Options::get_updraft_option( 'updraft_last_backup', array() ) ),
+			'last'      => self::updraftplus_last_finished( UpdraftPlus_Options::get_updraft_option( 'updraft_last_backup', array() ) ),
 			'next'      => $next ? self::time( min( $next ) ) : null,
 			'recent'    => self::updraftplus_recent(),
 		);
@@ -589,6 +634,21 @@ class Sitepulse_Remote_Backups {
 	}
 
 	/**
+	 * The last backup for the inventory. UpdraftPlus saves its record after each run of a
+	 * backup, also after a run that hit an error and will be resumed: until that backup is over
+	 * the record is of an unfinished backup, reported as `running`, not as a failed `last`.
+	 *
+	 * @param mixed $last UpdraftPlus's record of its last backup.
+	 * @return array|null Null when no backup finished yet, or the record is of a backup that still runs.
+	 */
+	private static function updraftplus_last_finished( $last ) {
+		$nonce   = is_array( $last ) ? ( $last['backup_nonce'] ?? null ) : null;
+		$running = is_string( $nonce ) && '' !== $nonce && empty( $last['success'] ) && isset( self::updraftplus_jobs()[ $nonce ] );
+
+		return $running ? null : self::updraftplus_last( $last );
+	}
+
+	/**
 	 * @param mixed $last UpdraftPlus's record of its last backup.
 	 * @return array|null
 	 */
@@ -598,11 +658,14 @@ class Sitepulse_Remote_Backups {
 		}
 
 		$problems = self::updraftplus_problems( $last['errors'] ?? array() );
-		return array(
-			'time'     => self::time( $last['backup_time'] ),
-			'ok'       => ! empty( $last['success'] ),
-			'errors'   => $problems['errors'],
-			'warnings' => $problems['warnings'],
+		return self::with_message(
+			array(
+				'time'     => self::time( $last['backup_time'] ),
+				'ok'       => ! empty( $last['success'] ),
+				'errors'   => $problems['errors'],
+				'warnings' => $problems['warnings'],
+			),
+			self::updraftplus_message( $last['errors'] ?? array() )
 		);
 	}
 
@@ -689,6 +752,29 @@ class Sitepulse_Remote_Backups {
 		}
 
 		return $counts;
+	}
+
+	/**
+	 * Why an UpdraftPlus backup failed: the first error it recorded. UpdraftPlus records an error
+	 * as its text, as a WP_Error, or as an array with a `message`; a warning is not a reason.
+	 *
+	 * @param mixed $errors Problems UpdraftPlus recorded.
+	 * @return string Empty when it recorded no error with a text.
+	 */
+	private static function updraftplus_message( $errors ) {
+		foreach ( (array) $errors as $error ) {
+			if ( is_array( $error ) ) {
+				$error = 'warning' === ( $error['level'] ?? '' ) ? '' : ( $error['message'] ?? '' );
+			} elseif ( is_wp_error( $error ) ) {
+				$error = $error->get_error_message();
+			}
+			$message = self::message( $error );
+			if ( '' !== $message ) {
+				return $message;
+			}
+		}
+
+		return '';
 	}
 
 	/**
@@ -854,12 +940,46 @@ class Sitepulse_Remote_Backups {
 		// The result is in the header of the job's log.
 		$header = '' === $last['logfile'] ? array() : (array) BackWPup_Job::read_logheader( $last['logfile'] );
 		$known  = is_numeric( $header['errors'] ?? null );
-		return array(
+		$result = array(
 			'time'     => self::time( $last['ran'] ),
 			'ok'       => $known ? 0 === (int) $header['errors'] && self::backwpup_archived( $last['job'], (int) ( $header['backupfilesize'] ?? 0 ) ) : null,
 			'errors'   => $known ? (int) $header['errors'] : null,
 			'warnings' => $known ? (int) ( $header['warnings'] ?? 0 ) : null,
 		);
+		if ( ! $known ) {
+			// The job ran, but how it ended is not known: not a failed backup.
+			$result['reason'] = 'log_unreadable';
+		}
+
+		// The log is read only for a job that failed with errors.
+		return self::with_message( $result, $known && (int) $header['errors'] > 0 ? self::backwpup_log_error( $last['logfile'] ) : '' );
+	}
+
+	/**
+	 * Why a BackWPup job failed: the last error in its log. BackWPup writes one line for each
+	 * message and marks an error with its background colour (the "ERROR:" before the text is
+	 * translated); a warning has another colour. Only the end of a long log is read.
+	 *
+	 * @param mixed $logfile The job's log file.
+	 * @return string Empty when the log cannot be read here or holds no error.
+	 */
+	private static function backwpup_log_error( $logfile ) {
+		if ( ! is_string( $logfile ) || '' === $logfile || ! is_file( $logfile ) || ! is_readable( $logfile ) ) {
+			return '';
+		}
+
+		$size = (int) filesize( $logfile );
+		if ( '.gz' === substr( $logfile, -3 ) ) {
+			// A compressed log cannot be read from its end: a long one is left alone.
+			$log = function_exists( 'gzopen' ) && $size <= self::BACKWPUP_LOG_BYTES ? (string) file_get_contents( 'compress.zlib://' . $logfile ) : '';
+		} else {
+			$log = (string) file_get_contents( $logfile, false, null, max( 0, $size - self::BACKWPUP_LOG_BYTES ) );
+		}
+		if ( ! preg_match_all( '/<span style="background-color:(?:#ff6766|red)\b[^"]*">(.*?)<\/span><br/is', $log, $found ) ) {
+			return '';
+		}
+
+		return self::message( end( $found[1] ) );
 	}
 
 	/**
