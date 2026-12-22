@@ -122,13 +122,87 @@ test('pet opens on request, closes outside, and nudges without opening itself', 
   assert.equal($('#sp-pet-panel').css('display'), 'none');
 });
 
-test('failed classic-mode switch restores its button for another attempt', async t => {
-  const { $, network } = await setup(t, '<button class="sp-sidebar-toggle-classic">Switch to Classic</button>');
-  $('.sp-sidebar-toggle-classic').trigger('click');
-  assert.equal($('.sp-sidebar-toggle-classic').prop('disabled'), true);
+// The notes at the top of the dashboard, as templates/easy/layout.php renders them.
+const notes = `
+  <div class="sp-alert sp-note sp-blocking-reset-note"><strong>Email Blocking was switched off</strong><a class="sp-btn" href="#settings">Settings</a><button type="button" class="sp-btn sp-note-dismiss" data-rest="sitepulse/v1/blocking_note/dismiss">Got it</button></div>
+  <div class="sp-alert sp-note sp-advanced-retired-note"><strong>The Advanced view has been retired</strong><button type="button" class="sp-btn sp-note-dismiss" data-action="sitepulse_toggle_easy_mode">Got it</button></div>
+  <div class="sp-alert sp-note sp-wizard-reminder">Run the <a href="#wizard">setup wizard</a><button type="button" class="sp-btn sp-note-dismiss" data-rest="sitepulse/v1/onboarding_notice/dismiss">Dismiss</button></div>
+  <p id="content">Dashboard</p>`;
+const shown = ($, note) => $(note).css('display') !== 'none';
+
+test('dismissing the note about the retired Advanced view hides it and tells the server to forget the choice', async t => {
+  const { $, network, navigation } = await setup(t, notes);
+  $('.sp-advanced-retired-note .sp-note-dismiss').trigger('click');
+  assert.equal(shown($, '.sp-advanced-retired-note'), false);
+  assert.equal(network.ajax.length, 1);
+  assert.equal(network.ajax[0].url, 'https://sitepulse.test/wp-admin/admin-ajax.php');
+  assert.equal(network.ajax[0].method, 'POST');
   assert.deepEqual(Object.fromEntries(new URLSearchParams(network.ajax[0].body)), { action: 'sitepulse_toggle_easy_mode', nonce: 'nonce-easy' });
-  network.ajax[0].respond({ success: false }, 500);
+  network.ajax[0].respond({ success: true, data: { enabled: true } });
+  assert.equal(shown($, '.sp-advanced-retired-note'), false);
+  assert.equal(shown($, '.sp-wizard-reminder') && shown($, '.sp-blocking-reset-note'), true, 'the other notes stay');
+  assert.equal($('#content').text(), 'Dashboard', 'the page stays as it is');
+  assert.equal(navigation.attempts, 0);
+});
+
+for (const [name, note, route] of [
+  ['the setup wizard reminder', '.sp-wizard-reminder', 'onboarding_notice/dismiss'],
+  ['the note about switched-off blocking', '.sp-blocking-reset-note', 'blocking_note/dismiss']
+]) {
+  test(`dismissing ${name} hides it and saves the dismissal through its REST route`, async t => {
+    const { $, network, navigation } = await setup(t, notes);
+    $(`${note} .sp-note-dismiss`).trigger('click');
+    assert.equal(shown($, note), false);
+    assert.equal(network.ajax.length, 1);
+    assert.equal(network.ajax[0].url, `https://sitepulse.test/wp-json/sitepulse/v1/${route}`);
+    assert.equal(network.ajax[0].method, 'POST');
+    assert.equal(network.ajax[0].headers['X-WP-Nonce'], 'nonce-easy');
+    assert.deepEqual(JSON.parse(network.ajax[0].body), { _wpnonce: 'nonce-easy' });
+    network.ajax[0].respond({ success: true });
+    assert.equal(shown($, note), false);
+    assert.equal($('.sp-note').filter((_, el) => $(el).css('display') !== 'none').length, 2, 'the other notes stay');
+    assert.equal(navigation.attempts, 0);
+  });
+}
+
+for (const note of ['.sp-advanced-retired-note', '.sp-wizard-reminder', '.sp-blocking-reset-note']) {
+  test(`${note} comes back when the server could not forget it`, async t => {
+    const { $, network } = await setup(t, notes);
+    $(`${note} .sp-note-dismiss`).trigger('click');
+    assert.equal(shown($, note), false);
+    network.ajax[0].respond({ code: 'invalid_nonce' }, 403);
+    assert.equal(shown($, note), true);
+  });
+}
+
+test('a link inside a note is an ordinary link: it dismisses nothing', async t => {
+  const { $, network } = await setup(t, notes);
+  $('.sp-blocking-reset-note a').trigger('click');
+  assert.equal(network.ajax.length, 0);
+  assert.equal(shown($, '.sp-blocking-reset-note'), true);
+});
+
+test('"Show all" reveals the rows a long table kept back, in its own table only, and removes itself', async t => {
+  const table = name => `<div class="sp-card" id="${name}"><div class="sp-table-responsive"><table class="sp-table"><tbody><tr><td>1</td></tr><tr hidden><td>2</td></tr><tr hidden><td>3</td></tr></tbody></table></div>
+    <div class="sp-show-all-rows-bar"><button type="button" class="sp-btn sp-show-all-rows">Show all 3</button></div></div>`;
+  const { $, network } = await setup(t, table('first') + table('second'));
+  assert.equal($('#first tr[hidden]').length, 2);
+  $('#first .sp-show-all-rows').trigger('click');
+  assert.equal($('#first tr[hidden]').length, 0);
+  assert.equal($('#first tr').length, 3);
+  assert.equal($('#first .sp-show-all-rows-bar').length, 0);
+  assert.equal($('#second tr[hidden]').length, 2, 'another table keeps its rows back');
+  assert.equal($('#second .sp-show-all-rows').length, 1);
+  assert.equal(network.ajax.length, 0);
+});
+
+test('nothing switches to the retired Advanced view any more', async t => {
+  // The button of a page that was open during the update is plain markup for this script.
+  const { $, network } = await setup(t, '<button class="sp-sidebar-toggle-classic sp-toggle-easy-mode">Advanced View</button>');
+  $('.sp-sidebar-toggle-classic').trigger('click');
+  assert.equal(network.ajax.length, 0);
   assert.equal($('.sp-sidebar-toggle-classic').prop('disabled'), false);
+  assert.equal($('.sp-sidebar-toggle-classic').text(), 'Advanced View');
 });
 
 test('wizard restart cancels cleanly and restores the action on REST failure', async t => {

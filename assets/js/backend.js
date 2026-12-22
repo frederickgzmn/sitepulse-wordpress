@@ -9,81 +9,6 @@
 // ---------------------------- Heat Monitor.
 jQuery(function ($) {
     /**
-     * Get color based on score
-     */
-    function getScoreColor(score) {
-        if (score >= 95) {
-            return '#00ff88'; // Bright vibrant green
-        } else if (score >= 90) {
-            return '#00ff88'; // Bright vibrant green
-        } else if (score >= 85) {
-            return '#00ff88'; // Bright vibrant green
-        } else if (score >= 80) {
-            return '#00e676'; // Bright green-teal
-        } else if (score >= 75) {
-            return '#5a7ce8'; // Teal-purple
-        } else if (score >= 70) {
-            return '#6c5ce7'; // Purple (accent-2)
-        } else if (score >= 65) {
-            return '#6c5ce7'; // Purple (accent-2)
-        } else if (score >= 60) {
-            return '#d49a5a'; // Purple-orange
-        } else if (score >= 55) {
-            return '#ffb86b'; // Orange (accent-3)
-        } else if (score >= 50) {
-            return '#ff8a5c'; // Orange-red
-        } else if (score >= 45) {
-            return '#ff6b6b'; // Red-orange
-        } else if (score >= 40) {
-            return '#ff5555'; // Red
-        } else if (score >= 35) {
-            return '#ff4444'; // Red
-        } else if (score >= 30) {
-            return '#e63939'; // Dark red
-        } else if (score >= 25) {
-            return '#cc2e2e'; // Very dark red
-        } else if (score >= 20) {
-            return '#b32424'; // Darkest red
-        } else if (score >= 15) {
-            return '#991a1a'; // Almost black red
-        } else if (score >= 10) {
-            return '#801010'; // Very dark
-        } else if (score >= 5) {
-            return '#660808'; // Almost black
-        } else {
-            return '#4d0606'; // Black red
-        }
-    }
-
-    /**
-     * Update circular progress for a specific element
-     */
-    function updateCircularProgressForElement($metric, score) {
-        const angle = (score / 100) * 360;
-        const color = getScoreColor(score);
-
-        // Set CSS custom properties
-        $metric.css({
-            '--progress-angle': angle + 'deg',
-            '--progress-color': color
-        });
-    }
-
-    /**
-     * Update circular progress indicators based on data-score attribute
-     */
-    function updateCircularProgress() {
-        $('.sp-pagespeed-metric[data-score]').each(function () {
-            const $metric = $(this);
-            const score = parseInt($metric.attr('data-score')) || 0;
-            updateCircularProgressForElement($metric, score);
-        });
-    }
-
-    // Initialize on page load
-    updateCircularProgress();
-
-    /**
      * Toggle theme/plugins load active state on server.
      * wpslowhttp: string, active: boolean
      */
@@ -97,33 +22,6 @@ jQuery(function ($) {
             },
             body: JSON.stringify({ wpslowhttp, _wpnonce: SitePulse.nonce })
         });
-
-        if (!res.ok) {
-            const err = await res.json().catch(() => null);
-            throw new Error('Request failed: ' + (err?.message || res.status));
-        }
-
-        return res.json();
-    }
-
-    async function enableSaveQueries() {
-        const url = SitePulse.rest_url.replace(/\/$/, '') + '/sitepulse/v1/save_queries/enable';
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-WP-Nonce': SitePulse.nonce
-            },
-            body: JSON.stringify({ _wpnonce: SitePulse.nonce })
-        });
-
-        if (res.ok) {
-            showAlert('SAVEQUERIES has been enabled. Please reload the page.', 'success', 2000);
-
-            setTimeout(() => {
-                window.location.reload();
-            }, 2000);
-        }
 
         if (!res.ok) {
             const err = await res.json().catch(() => null);
@@ -177,46 +75,6 @@ jQuery(function ($) {
         return res.json();
     }
 
-    // Possible clear load events
-    async function setClearLoadEvents() {
-        const url = SitePulse.rest_url.replace(/\/$/, '') + '/sitepulse/v1/clear_load_events/clear';
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-WP-Nonce': SitePulse.nonce
-            },
-            body: JSON.stringify({ _wpnonce: SitePulse.nonce })
-        });
-
-        if (!res.ok) {
-            const err = await res.json().catch(() => null);
-            throw new Error('Request failed: ' + (err?.message || res.status));
-        }
-
-        return res.json();
-    }
-
-    // Possible clear cURL API events
-    async function setClearCurlApiEvents() {
-        const url = SitePulse.rest_url.replace(/\/$/, '') + '/sitepulse/v1/clear_curl_api_events/clear';
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-WP-Nonce': SitePulse.nonce
-            },
-            body: JSON.stringify({ _wpnonce: SitePulse.nonce })
-        });
-
-        if (!res.ok) {
-            const err = await res.json().catch(() => null);
-            throw new Error('Request failed: ' + (err?.message || res.status));
-        }
-
-        return res.json();
-    }
-
     // var spike_heatmonitor = 0;
 
     // Memory Checker.
@@ -251,25 +109,11 @@ jQuery(function ($) {
             $('#sp_js_memory').text(data.memory.formatted);
             $('#sp_js_memory').attr('class', 'badge status-badge status-badge-compact ' + data.memory.percent_class);
 
-            // Update memory progress bar (both regular and compact)
+            // Update memory progress bar
             if (data.memory && typeof data.memory.percent === 'string') {
                 let percentValue = parseFloat(data.memory.percent.replace('%', ''));
                 if (!isNaN(percentValue)) {
-                    $('#sp_js_memory_progress, .status-progress-bar-compact').css('width', percentValue + '%');
-
-                    // Calculate memory score (inverse: lower usage = higher score, matching PHP calculation)
-                    // 0% RAM usage = 100 score, 100% RAM usage = 0 score
-                    let memoryScore = Math.max(0, Math.min(100, Math.round(100 - percentValue)));
-
-                    // Update memory score display
-                    $('#sp-memory-score').text(memoryScore);
-
-                    // Update data-score attribute on the metric element
-                    const $memoryMetric = $('#sp-memory-metric');
-                    $memoryMetric.attr('data-score', memoryScore);
-
-                    // Update circular progress specifically for memory metric
-                    updateCircularProgressForElement($memoryMetric, memoryScore);
+                    $('#sp_js_memory_progress').css('width', percentValue + '%');
 
                     // Set spike_heatmonitor based on memory.percent (0 = less spike, 6 = max)
                     if (percentValue > 10) {
@@ -302,40 +146,9 @@ jQuery(function ($) {
         // Each 10 seconds
     }, 10000);
 
-    $('.sp_profiler_clear_events, .sp_curl_and_profiler_clear_events').on('click', async function () {
-        try {
-            const result = await setClearLoadEvents();
-
-            showAlert('Performance data cleared.', 'success', 2000);
-
-            setTimeout(() => {
-                document.location.reload();
-            }, 2000);
-        } catch (err) {
-            // Optionally handle error, e.g. show error message
-            console.error('Failed to update Clear Load Events:', err);
-        }
-    });
-
-    $('.sp_curl_api_clear_events, .sp_curl_and_profiler_clear_events').on('click', async function () {
-        try {
-            const result = await setClearCurlApiEvents();
-
-            showAlert('Cleared Curl API Events.', 'success', 2000);
-
-            setTimeout(() => {
-                document.location.reload();
-            }, 2000);
-
-        } catch (err) {
-            // Optionally handle error, e.g. show error message
-            console.error('Failed to update Clear cURL API Events:', err);
-        }
-    });
-
     // Send AJAX request when clicking .sp_profiler
     $('.sp_profiler').on('click', async function () {
-        // Read the switch that was clicked; the classic and Simple dashboards use different IDs.
+        // Read the switch that was clicked: the dashboard has more than one.
         const $toggle = $(this);
         const enabled = $toggle.is(':checked');
 
@@ -353,67 +166,9 @@ jQuery(function ($) {
         }
     });
 
-    $('.fix_enable_savequeries').on('click', async function () {
-        if (confirm('Are you sure you want to enable SAVEQUERIES?')) {
-            try {
-                await enableSaveQueries();
-            } catch (err) {
-                console.error('Failed to enable SAVEQUERIES:', err);
-                showAlert('Could not enable SAVEQUERIES: ' + err.message, 'danger', 3000);
-            }
-        }
-    });
-
-    $('.sp-new-experience-cta').on('click', async function () {
-        const $button = $(this);
-
-        if ($button.hasClass('is-loading')) {
-            return;
-        }
-
-        const ajaxUrl = String($button.data('ajax-url') || '');
-        const nonce = String($button.data('nonce') || SitePulse.nonce || '');
-
-        if (!ajaxUrl || !nonce) {
-            showAlert('Could not switch to the simple view.', 'danger', 2500);
-            return;
-        }
-
-        try {
-            $button.addClass('is-loading').prop('disabled', true);
-
-            const body = new URLSearchParams({
-                action: 'sitepulse_toggle_easy_mode',
-                nonce: nonce
-            });
-
-            const response = await fetch(ajaxUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-                },
-                body: body.toString()
-            });
-
-            const responseData = await response.json().catch(() => ({}));
-            if (!response.ok || (responseData && responseData.success === false)) {
-                throw new Error(responseData?.data?.message || responseData?.message || String(response.status));
-            }
-
-            showAlert('Simple view enabled. Reloading...', 'success', 1200);
-            setTimeout(() => {
-                window.location.reload();
-            }, 1200);
-        } catch (err) {
-            console.error('Failed to switch to new experience:', err);
-            showAlert('Could not switch to the simple view. Please try again.', 'danger', 2500);
-            $button.removeClass('is-loading').prop('disabled', false);
-        }
-    });
-
     // Send AJAX request when clicking .sp_http_load
     $('.sp_http_load').on('click', async function () {
-        // Read the switch that was clicked; the classic and Simple dashboards use different IDs.
+        // Read the switch that was clicked: the dashboard has more than one.
         const $toggle = $(this);
         const enabled = $toggle.is(':checked');
 
@@ -604,7 +359,7 @@ jQuery(function ($) {
             if (percentMatch) {
                 const percentValue = parseFloat(percentMatch[1]);
                 if (!isNaN(percentValue)) {
-                    $('#sp_js_memory_progress, .status-progress-bar-compact').css('width', percentValue + '%');
+                    $('#sp_js_memory_progress').css('width', percentValue + '%');
                 }
             }
         }
@@ -613,64 +368,8 @@ jQuery(function ($) {
     // Initialize on page load
     initializeMemoryProgress();
 
-    // Handle collapsible sections toggle icons
-    $('.sp-widget-header').on('click', function () {
-        const $icon = $(this).find('.sp-toggle-btn .dashicons');
-        const target = $(this).data('bs-target');
-        const $collapse = $(target);
-
-        // Wait for Bootstrap collapse animation
-        setTimeout(() => {
-            if ($collapse.hasClass('show')) {
-                $icon.css('transform', 'rotate(0deg)');
-            } else {
-                $icon.css('transform', 'rotate(-90deg)');
-            }
-        }, 100);
-    });
-
     // Optional custom event support
     window.addEventListener('sitepulse:refresh', () => refreshPulse(true));
-
-    // Toggle email blocking mode visibility
-    function toggleEmailModeRow() {
-        if ($('#sitepulse_email_blocking_enabled').is(':checked')) {
-            $('#email_blocking_mode_row').show();
-        } else {
-            $('#email_blocking_mode_row').hide();
-        }
-    }
-
-    // Initial state
-    toggleEmailModeRow();
-
-    // On change event
-    $('#sitepulse_email_blocking_enabled').on('change', function () {
-        toggleEmailModeRow();
-    });
-
-    // Add confirmation for dangerous operations
-    $('#sitepulse_cron_disabled').on('change', function () {
-        if ($(this).is(':checked')) {
-            if (!confirm(SitePulse.cron_confirm_message)) {
-                $(this).prop('checked', false);
-            }
-        }
-    });
-
-    $('#sitepulse_email_blocking_enabled').on('change', function () {
-        if ($(this).is(':checked')) {
-            if (!confirm(SitePulse.email_blocking_confirm_message)) {
-                $(this).prop('checked', false);
-                toggleEmailModeRow();
-            }
-        }
-    });
-
-    // Run onboarding wizard
-    $('#sp_run_onboarding').on('click', function () {
-        window.location.href = SitePulse.rest_url.replace('/wp-json/', '/wp-admin/') + 'admin.php?page=wpsp_sitepulse_onboarding';
-    });
 
     // Reset onboarding
     $('#sp_reset_onboarding').on('click', async function () {
@@ -817,37 +516,11 @@ jQuery(function ($) {
             const message = escapeHtml(response.data?.message || '');
             const $results = $('.sp-vulnerabilities-results');
 
-            if (response.success && $results.is('[data-sp-reload-on-results]')) {
-                // Easy Mode shows the queued or completed scan as the page renders it.
+            if (response.success) {
+                // The reloaded page shows the queued or completed scan.
                 $results.html('<div class="alert alert-' + (response.data.vuln_wait ? 'warning' : 'success') + ' mb-0">' + message + '</div>');
                 showAlert(message, response.data.vuln_wait ? 'info' : 'success', 4000);
                 setTimeout(() => window.location.reload(), 2000);
-            } else if (response.success) {
-                if (response.data.vuln_wait) {
-                    $results.html('<div class="alert alert-warning"><span class="dashicons dashicons-hourglass me-1"></span> ' + message + '</div>');
-                    showAlert(message, 'info', 8000);
-                } else {
-                    $('.sp-last-check-time').html('Last checked: <span class="fw-bold">' + escapeHtml(response.data.timestamp) + '</span>');
-
-                    if (response.data.vulnerabilities && response.data.vulnerabilities.length > 0) {
-                        let html = '<div class="alert alert-danger mb-0">';
-                        html += '<h6 class="alert-heading"><span class="dashicons dashicons-warning"></span> Vulnerabilities Found</h6>';
-                        html += '<ul class="mb-0 ps-3">';
-                        response.data.vulnerabilities.forEach(function (vuln) {
-                            html += '<li><strong>' + escapeHtml(vuln.name) + '</strong>';
-                            if (vuln.version) {
-                                html += ' <span class="badge bg-danger ms-1">' + escapeHtml(vuln.version) + '</span>';
-                            }
-                            html += '</li>';
-                        });
-                        html += '</ul></div>';
-                        $('.sp-vulnerabilities-results').html(html);
-                    } else {
-                        $('.sp-vulnerabilities-results').html('<div class="alert alert-success mb-0"><span class="dashicons dashicons-yes-alt me-1"></span> No vulnerabilities found.</div>');
-                    }
-
-                    showAlert(message || 'Scan completed successfully.', 'success', 3000);
-                }
             } else {
                 $results.html('<div class="alert alert-warning mb-0">Scan failed: ' + (message || 'Unknown error') + '</div>');
                 showAlert(message || 'Scan failed.', 'warning', 8000);
@@ -1232,39 +905,3 @@ jQuery(function ($) {
         }
     });
 });
-
-// View Mode: Basic or Developer. The server renders the saved view; switching saves it per user.
-(function () {
-    const toggleButton = document.getElementById('sp-toggle-view');
-    const basicView = document.getElementById('sp-basic-view');
-    const developerView = document.getElementById('sp-developer-view');
-
-    if (!toggleButton || !basicView || !developerView) return;
-
-    function setView(view) {
-        const isBasic = view === 'basic';
-        basicView.style.display = isBasic ? 'block' : 'none';
-        developerView.style.display = isBasic ? 'none' : 'block';
-
-        // The button always offers the other view.
-        toggleButton.setAttribute('data-view', isBasic ? 'developer' : 'basic');
-        toggleButton.querySelector('.sp-view-label').textContent = toggleButton.getAttribute(isBasic ? 'data-label-developer' : 'data-label-basic');
-        toggleButton.querySelector('.sp-view-toggle-icon .dashicons').className = 'dashicons ' + (isBasic ? 'dashicons-editor-code' : 'dashicons-admin-users');
-    }
-
-    toggleButton.addEventListener('click', function () {
-        const view = this.getAttribute('data-view');
-        setView(view);
-
-        fetch(SitePulse.rest_url.replace(/\/$/, '') + '/sitepulse/v1/dashboard_view', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-WP-Nonce': SitePulse.nonce
-            },
-            body: JSON.stringify({ view: view, _wpnonce: SitePulse.nonce })
-        }).catch(function (err) {
-            console.error('Failed to save dashboard view:', err);
-        });
-    });
-})();

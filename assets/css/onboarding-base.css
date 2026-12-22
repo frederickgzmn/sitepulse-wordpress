@@ -1,0 +1,467 @@
+/**
+ * Base styles of the setup wizard: SitePulse's dark skin for the Bootstrap buttons,
+ * alerts, badges and form controls it uses. Loaded before Bootstrap; onboarding.css
+ * (loaded after it) holds the wizard's own layout.
+ */
+body.sitepulse_css_class svg {
+    width: 50%;
+    height: 100%;
+    border-radius: 15px;
+    background: var(--sp-bg);
+    border: #4561a4 solid 1px;
+    margin-top: 2px;
+}
+
+body.sitepulse_css_class .notice,
+body.sitepulse_css_class .notice * {
+    color: white;
+    background-color: #283746;
+}
+
+body.sitepulse_css_class input.form-check-input[type="checkbox"] {
+    background-repeat: no-repeat !important;
+}
+
+/* Palette and base tokens inspired by the provided style guide */
+:root {
+    --sp-bg: #07101a;
+    /* deep navy */
+    --sp-card: #0d1622;
+    /* card background */
+    --sp-card-2: #0b1118;
+    /* alternate card row */
+    --sp-muted: #afada8;
+    /* muted text */
+    --sp-text: #e6e9ee;
+    /* primary text */
+    --accent-1: #00c2a8;
+    /* teal/cyan */
+    --accent-2: #6c5ce7;
+    /* purple */
+    --accent-3: #ffb86b;
+    /* warm orange */
+    --accent-4: #38d39f;
+    /* green tint */
+    --glass: rgba(255, 255, 255, 0.03);
+}
+
+/* ==========================================
+   GLOBAL BUTTON STYLES - FLAT DESIGN
+   ========================================== */
+.sitepulse_css_class .btn {
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.sitepulse_css_class .btn-primary {
+    background: var(--accent-1);
+    border-color: var(--accent-1);
+    color: white;
+}
+
+.sitepulse_css_class .btn-primary:hover,
+.sitepulse_css_class .btn-primary:focus {
+    background: #00a892;
+    border-color: #00a892;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.sitepulse_css_class .btn-outline-primary {
+    background: transparent;
+    border-color: var(--accent-1);
+    color: var(--accent-1);
+}
+
+.sitepulse_css_class .btn-outline-primary:hover,
+.sitepulse_css_class .btn-outline-primary:focus {
+    background: var(--accent-1);
+    border-color: var(--accent-1);
+    color: white;
+}
+
+.sitepulse_css_class .btn-danger {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
+.sitepulse_css_class .btn-danger:hover,
+.sitepulse_css_class .btn-danger:focus {
+    background: #c82333;
+    border-color: #c82333;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.sitepulse_css_class .btn-outline-danger {
+    background: transparent;
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.sitepulse_css_class .btn-outline-danger:hover,
+.sitepulse_css_class .btn-outline-danger:focus {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: white;
+}
+
+.sitepulse_css_class .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--sp-text);
+}
+
+.sitepulse_css_class .btn-secondary:hover,
+.sitepulse_css_class .btn-secondary:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: white;
+}
+
+.sitepulse_css_class .btn-outline-secondary {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.3);
+    color: var(--sp-text);
+}
+
+.sitepulse_css_class .btn-outline-secondary:hover,
+.sitepulse_css_class .btn-outline-secondary:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: white;
+}
+
+.sitepulse_css_class .btn-success {
+    background: var(--accent-4);
+    border-color: var(--accent-4);
+    color: #111;
+}
+
+.sitepulse_css_class .btn-success:hover,
+.sitepulse_css_class .btn-success:focus {
+    background: #2bb889;
+    border-color: #2bb889;
+    color: #111;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.sitepulse_css_class .btn-warning {
+    background: var(--accent-3);
+    border-color: var(--accent-3);
+    color: #111;
+}
+
+.sitepulse_css_class .btn-warning:hover,
+.sitepulse_css_class .btn-warning:focus {
+    background: #e6a45f;
+    border-color: #e6a45f;
+    color: #111;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Correction of tab header/bottom line  */
+li.nav-item {
+    margin-bottom: 0;
+}
+
+/* Max. width of tab & accordion */
+.tab-content {
+    max-width: 600px;
+}
+
+#accordion {
+    max-width: 600px;
+}
+
+/* page background & colors */
+body.sitepulse_css_class {
+    /* background-color: var(--sp-bg); */
+    background-color: #283746;
+}
+
+/* text and headings */
+.sitepulse_css_class #wpcontent div,
+.sitepulse_css_class #wpcontent h1 {
+    color: white;
+}
+
+/* cards and list appearance */
+.sitepulse_css_class .card {
+    background-color: var(--sp-card);
+    border: 0;
+    color: var(--sp-text);
+    box-shadow: 0 8px 30px rgba(2, 8, 23, 0.6);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* alternating list items */
+.sitepulse_css_class .card li.list-group-item {
+    background-color: var(--sp-card-2);
+    border: 0;
+    color: var(--sp-text);
+    padding: 12px 16px;
+    flex-direction: row;
+
+    @media (max-width: 768px) {
+        flex-direction: column;
+    }
+}
+
+/* subtle separators */
+.sitepulse_css_class .list-group-item+.list-group-item {
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+/* badges using palette */
+.sitepulse_css_class .badge.bg-primary {
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.sitepulse_css_class .badge.bg-success {
+    background: linear-gradient(90deg, var(--accent-3), var(--accent-4));
+    color: rgba(0, 0, 0, 0.85);
+}
+
+.sitepulse_css_class .badge.bg-warning {
+    background: linear-gradient(90deg, #ffc857, #ff7b54);
+    color: #111;
+}
+
+.sitepulse_css_class .badge.bg-secondary {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--sp-text);
+}
+
+/* highlight row left border with a subtle gradient */
+.sitepulse_css_class .card li.list-group-item>div:first-child {
+    position: relative;
+    padding-left: 12px;
+}
+
+.sitepulse_css_class .card li.list-group-item>div:first-child:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 4px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, var(--accent-1), var(--accent-2), var(--accent-3));
+    opacity: 0.95;
+}
+
+/* small visual polish */
+.sitepulse_css_class .card .fw-semibold {
+    color: var(--sp-text);
+}
+
+.sitepulse_css_class .text-muted {
+    color: rgba(175, 173, 168, 0.85) !important;
+}
+
+/* Form controls */
+
+.sitepulse_css_class select {
+    background-color: var(--sp-card-2);
+    color: var(--sp-text);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 8px 12px;
+    min-width: 200px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.sitepulse_css_class select:focus {
+    outline: none;
+    border-color: var(--accent-1);
+    box-shadow: 0 0 0 2px rgba(0, 194, 168, 0.2);
+}
+
+.sitepulse_css_class select option {
+    background-color: var(--sp-card);
+    color: var(--sp-text);
+    padding: 10px;
+}
+
+/* Submit button enhancement */
+.sitepulse_css_class .button-primary {
+    background: var(--accent-1) !important;
+    border: none !important;
+    color: white !important;
+    padding: 10px 20px !important;
+    border-radius: 6px !important;
+    font-weight: 500 !important;
+    text-shadow: none !important;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+    transition: all 0.2s ease !important;
+}
+
+.sitepulse_css_class .button-primary:hover {
+    background: #00a892 !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25) !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Text color utilities */
+.text-success {
+    color: var(--accent-4) !important;
+}
+
+.text-danger {
+    color: #ff4444 !important;
+}
+
+.text-muted {
+    color: var(--sp-muted) !important;
+}
+
+/* ==========================================
+   CUSTOM ALERT STYLES
+   Replacing Bootstrap alert colors with SitePulse design
+   ========================================== */
+
+.sitepulse_css_class .alert {
+    border: 1px solid;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    position: relative;
+    background-color: var(--sp-card-2);
+    color: var(--sp-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.sitepulse_css_class .alert::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 8px 0 0 8px;
+}
+
+.sitepulse_css_class .alert-success {
+    border-color: rgba(56, 211, 159, 0.4);
+    background: linear-gradient(135deg,
+            rgba(56, 211, 159, 0.1) 0%,
+            rgba(0, 194, 168, 0.08) 100%);
+}
+
+.sitepulse_css_class .alert-success::before {
+    background: linear-gradient(180deg, var(--accent-4), var(--accent-1));
+}
+
+.sitepulse_css_class .alert-success strong,
+.sitepulse_css_class .alert-success .alert-heading {
+    color: var(--accent-4);
+}
+
+.sitepulse_css_class .alert-warning {
+    border-color: rgba(255, 184, 107, 0.4);
+    background: linear-gradient(135deg,
+            rgba(255, 184, 107, 0.1) 0%,
+            rgba(255, 200, 87, 0.08) 100%);
+}
+
+.sitepulse_css_class .alert-warning::before {
+    background: linear-gradient(180deg, var(--accent-3), #ffc857);
+}
+
+.sitepulse_css_class .alert-warning strong,
+.sitepulse_css_class .alert-warning .alert-heading {
+    color: var(--accent-3);
+}
+
+.sitepulse_css_class .alert-danger {
+    border-color: rgba(255, 68, 68, 0.4);
+    background: linear-gradient(135deg,
+            rgba(255, 68, 68, 0.1) 0%,
+            rgba(255, 107, 107, 0.08) 100%);
+}
+
+.sitepulse_css_class .alert-danger::before {
+    background: linear-gradient(180deg, #ff4444, #ff6b6b);
+}
+
+.sitepulse_css_class .alert-danger strong,
+.sitepulse_css_class .alert-danger .alert-heading {
+    color: #ff6b6b;
+}
+
+.sitepulse_css_class .alert-info {
+    border-color: rgba(3, 147, 213, 0.4);
+    background: linear-gradient(135deg,
+            rgba(3, 147, 213, 0.1) 0%,
+            rgba(88, 158, 218, 0.08) 100%);
+}
+
+.sitepulse_css_class .alert-info::before {
+    background: linear-gradient(180deg, #0393d5, #589eda);
+}
+
+.sitepulse_css_class .alert-info strong,
+.sitepulse_css_class .alert-info .alert-heading {
+    color: #589eda;
+}
+
+.sitepulse_css_class .alert-primary {
+    border-color: rgba(0, 194, 168, 0.4);
+    background: linear-gradient(135deg,
+            rgba(0, 194, 168, 0.1) 0%,
+            rgba(108, 92, 231, 0.08) 100%);
+}
+
+.sitepulse_css_class .alert-primary::before {
+    background: linear-gradient(180deg, var(--accent-1), var(--accent-2));
+}
+
+.sitepulse_css_class .alert-primary strong,
+.sitepulse_css_class .alert-primary .alert-heading {
+    color: var(--accent-1);
+}
+
+.sitepulse_css_class .alert-secondary {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.sitepulse_css_class .alert-secondary::before {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sitepulse_css_class .alert-secondary strong,
+.sitepulse_css_class .alert-secondary .alert-heading {
+    color: var(--sp-text);
+}
+
+.sitepulse_css_class .alert p {
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+}
+
+.sitepulse_css_class .alert p:last-child {
+    margin-bottom: 0;
+}
+
+.sitepulse_css_class .alert .alert-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.sitepulse_css_class .alert .alert-heading .dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}

@@ -134,13 +134,17 @@ $sp_profiler_on = get_option( 'sitepulse_profiler_enabled', null );
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach ( array_slice( $sp_stats, 0, 50 ) as $footprint ) :
+						<?php
+						// Every row is on the page; those after the first 50 wait for "Show all".
+						$sp_row = 0;
+						foreach ( $sp_stats as $footprint ) :
+							$sp_row++;
 							$load_time = isset( $footprint['current_load_time'] ) ? (float) $footprint['current_load_time'] : 0;
 							$fp_calls = isset( $footprint['calls'] ) ? (int) $footprint['calls'] : 1;
 							$fp_avg = round( (float) $footprint['avg_ms'], 1 );
 							$fp_load = (float) $footprint['load_ms'];
 						?>
-						<tr>
+						<tr<?php echo $sp_row > 50 ? ' hidden' : ''; ?>>
 							<td class="sp-text-xs sp-fw-500"><?php echo esc_html( isset( $footprint['source'] ) ? $footprint['source'] : '—' ); ?></td>
 							<td class="sp-cell-mono sp-text-xs sp-cell-truncate" style="max-width:140px;" title="<?php echo esc_attr( isset( $footprint['hook'] ) ? $footprint['hook'] : '' ); ?>"><?php echo esc_html( isset( $footprint['hook'] ) ? $footprint['hook'] : '—' ); ?></td>
 							<td class="sp-cell-mono sp-text-xs sp-cell-truncate" style="max-width:140px;" title="<?php echo esc_attr( isset( $footprint['fileline'] ) ? $footprint['fileline'] : '' ); ?>"><?php echo esc_html( isset( $footprint['fileline'] ) ? $footprint['fileline'] : '—' ); ?></td>
@@ -221,6 +225,13 @@ $sp_profiler_on = get_option( 'sitepulse_profiler_enabled', null );
 					</tbody>
 				</table>
 			</div>
+			<?php if ( $sp_row > 50 ) : ?>
+				<div class="sp-show-all-rows-bar">
+					<button type="button" class="sp-btn sp-btn-outline sp-btn-sm sp-show-all-rows">
+						<?php /* translators: %d: number of rows */ echo esc_html( sprintf( __( 'Show all %d', 'sitepulse' ), $sp_row ) ); ?>
+					</button>
+				</div>
+			<?php endif; ?>
 		<?php else : ?>
 			<div class="sp-empty" style="padding: 48px;">
 				<div class="sp-empty-icon"><span class="dashicons dashicons-performance" style="font-size:36px;width:36px;height:36px;color:var(--sp-info);"></span></div>

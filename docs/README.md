@@ -35,7 +35,7 @@ The PHP suite executes the production classes, functions, loader, uninstall scri
 | --- | --- |
 | Loader and uninstall | Active-plugin ordering, Pro guard, activation flags, deactivation cron cleanup, notices, selective option/user-meta cleanup |
 | Settings and setup | Defaults, validation, persistence, hook refresh, email/cron controls, overdue cron detection, option prefixes, body classes |
-| Onboarding and Easy Mode | Completion, reset, redirect gates, interface choice, Easy Mode default, per-user preferences, getting-started checklist, permissions, AJAX validation |
+| Onboarding and the dashboard (Easy Mode) | Completion, reset, redirect gates, the dashboard as the only view whatever choice was stored, the note for users of the retired Advanced view, per-user theme, getting-started checklist, permissions, AJAX validation |
 | Utilities and branding | Unit formatting, sensitive URL parameters, paths, branding sanitization and fallbacks |
 | Analytics | Event allowlist, property sanitization, payloads, permission/nonce checks |
 | Profilers and tracking | Enablement, source classification, aggregation, exclusive (self) timing, 24-hour activity windows and retention, thresholds, event storage |

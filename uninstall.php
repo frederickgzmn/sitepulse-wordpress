@@ -11,6 +11,7 @@ if ( ! defined('WP_UNINSTALL_PLUGIN') ) {
 delete_option('sitepulse_version');
 delete_option('sitepulse_fields');
 delete_option('sitepulse_settings');
+delete_option('sitepulse_blocking_reset');
 delete_option('sitepulse_profiler_enabled');
 delete_option('sitepulse_profiler_stats');
 delete_option('sitepulse_profiler_current_time');

@@ -29,7 +29,7 @@ const easyGlobals = { SitePulseEasy: {
   nonce: 'nonce-test', theme: 'dark', i18n: {}
 } };
 for (const [selector, expectedRequests] of [
-  ['sp-sidebar-toggle-classic', 1], ['sp-wizard-restart-btn', 1], ['sp-easy-clear-data', 2],
+  ['sp-wizard-restart-btn', 1], ['sp-easy-clear-data', 2],
   ['sp-clear-profiler-btn', 1], ['sp-clear-curl-btn', 1], ['sp-clear-error-log-btn', 1], ['sp-enable-savequeries', 1]
 ]) {
   test(`Easy Mode ${selector} navigates only after its successful server responses`, async t => {

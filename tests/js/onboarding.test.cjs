@@ -5,9 +5,6 @@ const { browser, jsonResponse } = require('./helpers/browser.cjs');
 const html = `
   <button id="prevStep">Previous</button><button id="nextStep">Next</button>
   <button id="finishOnboarding">Finish</button><button id="skipOnboarding">Skip</button>
-  <input type="hidden" id="onboarding_view_mode" value="simple">
-  <div class="view-mode-card selected" data-view="simple" role="radio" tabindex="0" aria-checked="true">Simple</div>
-  <div class="view-mode-card" data-view="advanced" role="radio" tabindex="0" aria-checked="false">Advanced</div>
   <input type="checkbox" id="onboarding_profiler_enabled" checked>
   <input type="checkbox" id="onboarding_curl_enabled" checked>
   <input type="checkbox" id="onboarding_savequeries">
@@ -15,10 +12,8 @@ const html = `
   <input type="checkbox" id="onboarding_external_api_enabled" checked>
   <div class="stepper-step active" data-step="1">One</div>
   <div class="stepper-step" data-step="2">Two</div>
-  <div class="stepper-step" data-step="3">Three</div>
   <section class="onboarding-step active" data-step="1"></section>
-  <section class="onboarding-step" data-step="2"></section>
-  <section class="onboarding-step" data-step="3">
+  <section class="onboarding-step" data-step="2">
     <div class="onboarding-checkup">
       <div class="checkup-progress"><strong class="checkup-progress-text"></strong><div class="checkup-bar"><div class="checkup-bar-fill"></div></div></div>
       <div class="checkup-result" hidden></div>
@@ -56,52 +51,42 @@ const saves = network => network.fetch.filter(call => !call.url.includes('/page_
 
 async function reachCheckup(page) {
   page.$('#nextStep').trigger('click');
-  page.$('#nextStep').trigger('click');
   await page.clock.advance(0);
   await page.flush();
 }
 
-test('onboarding starts on the first step with Simple preselected', async t => {
-  const { $ } = await setup(t);
-  assert.equal($('#onboarding_view_mode').val(), 'simple');
+test('onboarding starts on the tracking step, before any request', async t => {
+  const { $, network } = await setup(t);
   assert.equal($('.onboarding-step.active').data('step'), 1);
+  assert.equal($('.stepper-step.active').data('step'), 1);
   assert.equal($('#prevStep').css('display'), 'none');
   assert.equal($('#finishOnboarding').css('display'), 'none');
+  assert.notEqual($('#nextStep').css('display'), 'none');
   assert.notEqual($('#skipOnboarding').css('display'), 'none');
+  assert.equal(network.fetch.length, 0);
 });
 
-test('interface cards behave like radio buttons with mouse and keyboard', async t => {
-  const { $, window } = await setup(t);
-  $('.view-mode-card[data-view="advanced"]').trigger('click');
-  assert.equal($('#onboarding_view_mode').val(), 'advanced');
-  assert.equal($('.view-mode-card.selected').data('view'), 'advanced');
-  assert.equal($('.view-mode-card[data-view="simple"]').attr('aria-checked'), 'false');
-  $('.view-mode-card[data-view="simple"]').trigger($.Event('keydown', { key: ' ' }));
-  assert.equal($('.view-mode-card.selected').data('view'), 'simple');
-  $('.view-mode-card[data-view="advanced"]').trigger($.Event('keydown', { key: 'Enter' }));
-  assert.equal($('.view-mode-card.selected').data('view'), 'advanced');
-  $('.view-mode-card[data-view="simple"]').trigger($.Event('keydown', { key: 'Tab' }));
-  assert.equal($('.view-mode-card.selected').data('view'), 'advanced');
-  assert.equal($('.onboarding-step.active').data('step'), 1, 'Enter on a card must not also advance the wizard');
+test('stepper only revisits completed steps and arrow keys move between the two steps', async t => {
+  const page = await setup(t);
+  const { $, window, network } = page;
+  $('.stepper-step[data-step="2"]').trigger('click');
+  assert.equal($('.onboarding-step.active').data('step'), 1, 'a step that was not reached yet cannot be opened');
+  $(window.document).trigger($.Event('keydown', { key: 'ArrowLeft' }));
+  assert.equal($('.onboarding-step.active').data('step'), 1);
+  $(window.document).trigger($.Event('keydown', { key: 'Escape' }));
+  assert.equal(network.fetch.length, 0);
   $(window.document).trigger($.Event('keydown', { key: 'ArrowRight' }));
   assert.equal($('.onboarding-step.active').data('step'), 2);
-});
-
-test('stepper only revisits completed steps and arrow keys move between steps', async t => {
-  const { $, window, network } = await setup(t);
-  $('.stepper-step[data-step="2"]').trigger('click');
-  assert.equal($('.onboarding-step.active').data('step'), 1);
-  $(window.document).trigger($.Event('keydown', { key: 'ArrowRight' }));
   assert.equal($('.stepper-step[data-step="1"]').hasClass('completed'), true);
+  $(window.document).trigger($.Event('keydown', { key: 'ArrowRight' }));
+  assert.equal($('.onboarding-step.active').data('step'), 2, 'there is no third step');
   $('.stepper-step[data-step="1"]').trigger('click');
-  assert.equal($('.onboarding-step.active').data('step'), 1);
-  $(window.document).trigger($.Event('keydown', { key: 'ArrowLeft' }));
   assert.equal($('.onboarding-step.active').data('step'), 1);
   $('#nextStep').trigger('click');
   $('#prevStep').trigger('click');
   assert.equal($('.onboarding-step.active').data('step'), 1);
-  $(window.document).trigger($.Event('keydown', { key: 'Escape' }));
-  assert.equal(network.fetch.length, 0);
+  await page.clock.advance(0);
+  await page.flush();
 });
 
 test('the first check-up analyzes the homepage and shows the compact report with next steps', async t => {
@@ -156,10 +141,9 @@ test('the check-up degrades gracefully when the analysis engine is missing', asy
   assert.equal(page.network.fetch.length, 0);
 });
 
-test('finishing saves changed settings and the chosen interface, then opens the dashboard', async t => {
+test('finishing saves changed settings, then opens the dashboard', async t => {
   const page = await setup(t);
   const { $, network, window, clock, flush } = page;
-  $('.view-mode-card[data-view="advanced"]').trigger('click');
   $('#onboarding_profiler_enabled, #onboarding_curl_enabled, #onboarding_external_api_enabled').prop('checked', false).trigger('change');
   $('#onboarding_savequeries, #onboarding_email_blocking').prop('checked', true).trigger('change');
   await reachCheckup(page);
@@ -171,7 +155,7 @@ test('finishing saves changed settings and the chosen interface, then opens the 
     ['wpslowhttp/set_active', { wpslowhttp: 'disabled', _wpnonce: 'nonce-test' }],
     ['save_queries/enable', { _wpnonce: 'nonce-test' }],
     ['settings/update', { email_blocking_enabled: true, email_blocking_mode: 'sendmail_block', external_api_enabled: false, _wpnonce: 'nonce-test' }],
-    ['onboarding/complete', { interface: 'advanced', _wpnonce: 'nonce-test' }]
+    ['onboarding/complete', { _wpnonce: 'nonce-test' }]
   ]);
   assert.equal($('.notification-success').text(), 'All set!');
   assert.equal($('.notification-success').attr('role'), 'status');
@@ -181,12 +165,12 @@ test('finishing saves changed settings and the chosen interface, then opens the 
   assert.equal($('.onboarding-notification').length, 0);
 });
 
-test('finishing unchanged defaults only completes onboarding with the Simple interface', async t => {
+test('finishing unchanged defaults only completes onboarding, with no view to choose', async t => {
   const page = await setup(t);
   await reachCheckup(page);
   page.$('#finishOnboarding').trigger('click');
   await page.flush();
-  assert.deepEqual(saves(page.network).map(call => JSON.parse(call.body)), [{ interface: 'simple', _wpnonce: 'nonce-test' }]);
+  assert.deepEqual(saves(page.network).map(call => [call.url.split('/sitepulse/v1/')[1], JSON.parse(call.body)]), [['onboarding/complete', { _wpnonce: 'nonce-test' }]]);
 });
 
 test('Enter finishes from the last step but is ignored on focused controls', async t => {
@@ -195,11 +179,10 @@ test('Enter finishes from the last step but is ignored on focused controls', asy
   $('#onboarding_savequeries').trigger($.Event('keydown', { key: 'Enter' }));
   assert.equal($('.onboarding-step.active').data('step'), 1);
   $(window.document).trigger($.Event('keydown', { key: 'Enter' }));
-  $(window.document).trigger($.Event('keydown', { key: 'Enter' }));
   await clock.advance(0); await page.flush();
-  assert.equal($('.onboarding-step.active').data('step'), 3);
+  assert.equal($('.onboarding-step.active').data('step'), 2);
   $(window.document).trigger($.Event('keydown', { key: 'ArrowRight' }));
-  assert.equal($('.onboarding-step.active').data('step'), 3);
+  assert.equal($('.onboarding-step.active').data('step'), 2);
   $(window.document).trigger($.Event('keydown', { key: 'Enter' }));
   await page.flush();
   await clock.advance(1000);

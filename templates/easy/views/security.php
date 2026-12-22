@@ -127,7 +127,7 @@ $sp_security_vuln_queued_at = isset( $vulnerability_scan_queued_at ) ? $vulnerab
 		</div>
 		<div class="sp-card-body sp-p-0">
 			<?php // Scan feedback; a completed or queued scan reloads the page to show its state. ?>
-			<div class="sp-vulnerabilities-results" data-sp-reload-on-results="1">
+			<div class="sp-vulnerabilities-results">
 				<?php if ( ! empty( $sp_security_vuln_queued_at ) ) : ?>
 					<div class="alert alert-warning" style="margin: 12px 20px;">
 						<span class="dashicons dashicons-hourglass"></span>

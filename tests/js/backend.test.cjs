@@ -12,35 +12,31 @@ function assertRest(call, endpoint, payload) {
   assert.equal(call.headers['Content-Type'], 'application/json');
   assert.deepEqual(JSON.parse(call.body), { ...payload, _wpnonce: 'nonce-test' });
 }
-const memoryHtml = '<span id="sp_js_memory">32 MB / 128 MB (25%)</span><div id="sp_js_memory_progress"></div><div class="status-progress-bar-compact"></div><div id="sp-memory-metric" class="sp-pagespeed-metric" data-score="75"><span id="sp-memory-score">75</span></div>';
+const memoryHtml = '<span id="sp_js_memory">32 MB / 128 MB (25%)</span><div id="sp_js_memory_progress"></div>';
 const memoryResponse = { success: true, memory: { formatted: '96.5 MB / 128 MB (75.4%)', percent_class: 'danger', percent: '75.4%' } };
 
-test('initial metrics derive a circular angle and memory usage bar from server markup', async t => {
+test('the memory usage bar starts from the percentage in the server markup', async t => {
   const { $ } = await setup(t, memoryHtml);
-  assert.equal($('#sp-memory-metric')[0].style.getPropertyValue('--progress-angle'), '270deg');
   assert.equal($('#sp_js_memory_progress')[0].style.width, '25%');
-  assert.equal($('.status-progress-bar-compact')[0].style.width, '25%');
 });
 
-test('memory polling updates usage, inverse score, circular progress, and heat intensity', async t => {
+test('memory polling updates the usage text, its bar and the heat intensity', async t => {
   const { $, clock, network, window, logs } = await setup(t, memoryHtml, { fetch: () => jsonResponse(memoryResponse) });
   await clock.advance(10000);
   assertRest(network.fetch[0], 'memory_checker/check', {});
   assert.equal($('#sp_js_memory').text(), '96.5 MB / 128 MB (75.4%)');
   assert.equal($('#sp_js_memory').hasClass('danger'), true);
   assert.equal($('#sp_js_memory_progress')[0].style.width, '75.4%');
-  assert.equal($('#sp-memory-score').text(), '25');
-  assert.equal($('#sp-memory-metric').attr('data-score'), '25');
-  assert.equal($('#sp-memory-metric')[0].style.getPropertyValue('--progress-angle'), '90deg');
   assert.equal(window.__sitepulse_active_pulse, 'pulse-v5');
   assert.equal(logs.error.length, 0);
 });
 
-for (const [percent, score] of [['120%', '0'], ['-10%', '100'], ['100%', '0'], ['0%', '100']]) {
-  test(`memory score remains within 0–100 for usage ${percent}`, async t => {
-    const { $, clock } = await setup(t, memoryHtml, { fetch: () => jsonResponse({ success: true, memory: { formatted: percent, percent_class: 'normal', percent } }) });
+for (const [percent, pulse] of [['120%', 'pulse-v5'], ['50%', 'pulse-v3'], ['10%', 'pulse-v0'], ['0%', 'pulse-v0']]) {
+  test(`memory usage of ${percent} sets the bar and the pulse`, async t => {
+    const { $, clock, window } = await setup(t, memoryHtml, { fetch: () => jsonResponse({ success: true, memory: { formatted: percent, percent_class: 'normal', percent } }) });
     await clock.advance(10000);
-    assert.equal($('#sp-memory-score').text(), score);
+    assert.equal($('#sp_js_memory_progress')[0].style.width, percent);
+    assert.equal(window.__sitepulse_active_pulse, pulse);
   });
 }
 
@@ -49,17 +45,18 @@ test('non-JSON memory response preserves the display and the next poll can recov
     fetch: (_, index) => index === 0 ? new Response('<html>Unavailable</html>', { status: 503 }) : jsonResponse(memoryResponse)
   });
   await clock.advance(10000);
-  assert.equal($('#sp-memory-score').text(), '75');
+  assert.equal($('#sp_js_memory').text(), '32 MB / 128 MB (25%)');
   assert.equal(logs.error.length, 1);
   await clock.advance(10000);
   assert.equal(network.fetch.length, 2);
-  assert.equal($('#sp-memory-score').text(), '25');
+  assert.equal($('#sp_js_memory').text(), '96.5 MB / 128 MB (75.4%)');
 });
 
-test('memory API failure is logged and leaves the existing score in place', async t => {
+test('memory API failure is logged and leaves the existing usage in place', async t => {
   const { $, clock, logs } = await setup(t, memoryHtml, { fetch: () => jsonResponse({ success: false, message: 'Memory unavailable' }, 500) });
   await clock.advance(10000);
-  assert.equal($('#sp-memory-score').text(), '75');
+  assert.equal($('#sp_js_memory').text(), '32 MB / 128 MB (25%)');
+  assert.equal($('#sp_js_memory_progress')[0].style.width, '25%');
   assert.match(logs.error[0][1].message, /Memory unavailable/);
 });
 
@@ -78,83 +75,6 @@ for (const [name, id, css, endpoint, field, on, off] of [
     assertRest(network.fetch[1], endpoint, { [field]: off });
   });
 }
-
-test('combined data clear requests both datasets and reports both successful actions', async t => {
-  const { $, network, flush } = await setup(t, '<button class="sp_curl_and_profiler_clear_events">Clear</button>');
-  $('.sp_curl_and_profiler_clear_events').trigger('click');
-  await flush();
-  assertRest(network.fetch[0], 'clear_load_events/clear', {});
-  assertRest(network.fetch[1], 'clear_curl_api_events/clear', {});
-  assert.equal($('.sitepulse-alert-success').length, 2);
-});
-
-test('failed data clear reports the failure without showing success', async t => {
-  const { $, logs, flush } = await setup(t, '<button class="sp_profiler_clear_events">Clear</button>', { fetch: () => jsonResponse({ message: 'Not allowed' }, 403) });
-  $('.sp_profiler_clear_events').trigger('click');
-  await flush();
-  assert.equal($('.sitepulse-alert-success').length, 0);
-  assert.match(logs.error[0][1].message, /Not allowed/);
-});
-
-test('SAVEQUERIES requires confirmation and reports the successful server change', async t => {
-  const { $, network, dialogs, flush } = await setup(t, '<button class="fix_enable_savequeries">Enable</button>');
-  dialogs.answer = false;
-  $('.fix_enable_savequeries').trigger('click');
-  assert.equal(network.fetch.length, 0);
-  dialogs.answer = true;
-  $('.fix_enable_savequeries').trigger('click');
-  await flush();
-  assertRest(network.fetch[0], 'save_queries/enable', {});
-  assert.equal($('.sitepulse-alert-success').length, 1);
-});
-
-test('new experience switch rejects missing AJAX configuration without a request', async t => {
-  const { $, network } = await setup(t, '<button class="sp-new-experience-cta">Try</button>');
-  $('.sp-new-experience-cta').trigger('click');
-  assert.equal(network.fetch.length, 0);
-  assert.equal($('.sitepulse-alert-danger').length, 1);
-});
-
-test('new experience switch prevents duplicate requests and sends the localized AJAX nonce', async t => {
-  const page = await setup(t, '<button class="sp-new-experience-cta" data-ajax-url="https://sitepulse.test/wp-admin/admin-ajax.php" data-nonce="switch-nonce">Try</button>');
-  const { $, network, flush } = page;
-  let respond;
-  page.setFetch(() => new Promise(resolve => { respond = resolve; }));
-  $('.sp-new-experience-cta').trigger('click').trigger('click');
-  assert.equal(network.fetch.length, 1);
-  assert.equal($('.sp-new-experience-cta').prop('disabled'), true);
-  assert.equal(network.fetch[0].url, 'https://sitepulse.test/wp-admin/admin-ajax.php');
-  assert.deepEqual(Object.fromEntries(new URLSearchParams(network.fetch[0].body)), { action: 'sitepulse_toggle_easy_mode', nonce: 'switch-nonce' });
-  respond(jsonResponse({ success: true, data: { easy_mode: true } }));
-  await flush();
-  assert.equal($('.sitepulse-alert-success').length, 1);
-});
-
-for (const status of [200, 500]) {
-  test(`new experience failure with HTTP ${status} restores the switch`, async t => {
-    const { $, flush } = await setup(t, '<button class="sp-new-experience-cta" data-ajax-url="https://sitepulse.test/wp-admin/admin-ajax.php">Try</button>', {
-      fetch: () => jsonResponse({ success: false, data: { message: 'Cannot save preference' } }, status)
-    });
-    $('.sp-new-experience-cta').trigger('click');
-    await flush();
-    assert.equal($('.sp-new-experience-cta').prop('disabled'), false);
-    assert.equal($('.sp-new-experience-cta').hasClass('is-loading'), false);
-    assert.equal($('.sitepulse-alert-danger').length, 1);
-  });
-}
-
-test('dangerous settings reject declined confirmation and hide the email mode options', async t => {
-  const { $, dialogs } = await setup(t, '<input type="checkbox" id="sitepulse_cron_disabled"><input type="checkbox" id="sitepulse_email_blocking_enabled"><div id="email_blocking_mode_row"></div>');
-  assert.equal($('#email_blocking_mode_row').css('display'), 'none');
-  dialogs.answer = false;
-  $('#sitepulse_cron_disabled, #sitepulse_email_blocking_enabled').prop('checked', true).trigger('change');
-  assert.equal($('#sitepulse_cron_disabled').prop('checked'), false);
-  assert.equal($('#sitepulse_email_blocking_enabled').prop('checked'), false);
-  assert.equal($('#email_blocking_mode_row').css('display'), 'none');
-  dialogs.answer = true;
-  $('#sitepulse_email_blocking_enabled').prop('checked', true).trigger('change');
-  assert.notEqual($('#email_blocking_mode_row').css('display'), 'none');
-});
 
 test('onboarding reset respects cancellation and restores its original markup after REST failure', async t => {
   const { $, dialogs, network, flush } = await setup(t, '<button id="sp_reset_onboarding"><strong>Reset</strong></button>', { fetch: () => jsonResponse({ message: 'Forbidden' }, 403) });
@@ -188,19 +108,17 @@ for (const success of [true, false]) {
   });
 }
 
-const vulnerabilitiesHtml = '<button class="sp-check-vulnerabilities-btn">Check</button><button class="sp-check-vulnerabilities-btn">Check</button><div class="sp-vulnerabilities-results"></div><div class="sp-last-check-time"></div>';
-test('vulnerability results escape plugin names and versions and restore every scan button', async t => {
+const vulnerabilitiesHtml = '<button class="sp-check-vulnerabilities-btn">Check</button><button class="sp-check-vulnerabilities-btn">Check</button><div class="sp-vulnerabilities-results"></div>';
+test('a finished scan shows its message as text, restores every scan button and leaves the findings to the reloaded page', async t => {
   const { $, network, flush } = await setup(t, vulnerabilitiesHtml, {
-    fetch: () => jsonResponse({ success: true, data: { vuln_wait: false, timestamp: '2026-10-04 12:00', message: 'Scan complete', vulnerabilities: [{ name: '<img src=x onerror=alert(1)>', version: '<b>1.0</b>' }] } })
+    fetch: () => jsonResponse({ success: true, data: { vuln_wait: false, timestamp: '2026-10-04 12:00', message: 'Found 1 in <img src=x onerror=alert(1)>', vulnerabilities: [{ name: '<img src=x onerror=alert(1)>', version: '<b>1.0</b>' }] } })
   });
   $('.sp-check-vulnerabilities-btn').first().trigger('click');
   assert.equal($('.sp-check-vulnerabilities-btn:disabled').length, 2);
   await flush();
   assertRest(network.fetch[0], 'vulnerability/check', {});
-  assert.equal($('.sp-vulnerabilities-results img, .sp-vulnerabilities-results b').length, 0);
-  assert.match($('.sp-vulnerabilities-results').text(), /<img src=x onerror=alert\(1\)>/);
-  assert.match($('.sp-vulnerabilities-results').text(), /<b>1\.0<\/b>/);
-  assert.match($('.sp-last-check-time').text(), /2026-10-04 12:00/);
+  assert.equal($('.sp-vulnerabilities-results img, .sp-vulnerabilities-results b, .sitepulse-alert img').length, 0);
+  assert.equal($('.sp-vulnerabilities-results .alert-success').text(), 'Found 1 in <img src=x onerror=alert(1)>');
   assert.equal($('.sp-check-vulnerabilities-btn:disabled').length, 0);
 });
 
@@ -287,8 +205,8 @@ for (const [label, data, css] of [
   ['queued', { vuln_wait: true, message: 'Your site is in the queue' }, 'info'],
   ['completed', { vuln_wait: false, message: 'No known vulnerabilities found.', vulnerabilities: [], timestamp: 'Oct 4' }, 'success']
 ]) {
-  test(`Easy Mode says a scan is ${label} and reloads to show it`, async t => {
-    const { $, flush, clock, navigation } = await setup(t, '<button class="sp-check-vulnerabilities-btn">Scan</button><div class="sp-vulnerabilities-results" data-sp-reload-on-results="1"></div>', {
+  test(`the dashboard says a scan is ${label} and reloads to show it`, async t => {
+    const { $, flush, clock, navigation } = await setup(t, '<button class="sp-check-vulnerabilities-btn">Scan</button><div class="sp-vulnerabilities-results"></div>', {
       fetch: () => jsonResponse({ success: true, data })
     });
     $('.sp-check-vulnerabilities-btn').trigger('click');
@@ -454,7 +372,7 @@ for (const [name, css, endpoint, field, onMessage, offMessage] of [
   ['Performance Monitor', 'sp_profiler', 'sp_profiler/set_active', 'sitepulse_profiler_enabled', 'Performance Monitor is enabled', 'Performance Monitor is disabled'],
   ['External Requests', 'sp_http_load', 'wpslowhttp/set_active', 'wpslowhttp', 'External Requests tracking is enabled', 'External Requests tracking is disabled']
 ]) {
-  test(`${name} switch on the Simple dashboard reports the state of the switch that was clicked`, async t => {
+  test(`${name} switch reports the state of the switch that was clicked`, async t => {
     const { $, network, flush, navigation, clock } = await setup(t, `<input type="checkbox" id="sp-easy-switch" class="${css}">`);
     navigation.expected = css === 'sp_http_load' ? 2 : 0;
     $('#sp-easy-switch').trigger('click');
@@ -478,36 +396,24 @@ for (const [name, css, endpoint, field, onMessage, offMessage] of [
   });
 }
 
-const viewToggle = view => `<button id="sp-toggle-view" data-view="${view === 'basic' ? 'developer' : 'basic'}" data-label-basic="Vista básica" data-label-developer="Vista de desarrollo"><span class="sp-view-label"></span><span class="sp-view-toggle-icon"><i class="dashicons"></i></span></button><div id="sp-basic-view"></div><div id="sp-developer-view"></div>`;
-
-test('dashboard view switches instantly and saves the choice for this user on the server', async t => {
-  const { $, network, flush, window } = await setup(t, viewToggle('basic'));
-  $('#sp-toggle-view').trigger('click');
-  assert.equal($('#sp-basic-view').css('display'), 'none');
-  assert.notEqual($('#sp-developer-view').css('display'), 'none');
-  assert.equal($('.sp-view-label').text(), 'Vista básica');
-  assert.equal($('#sp-toggle-view').attr('data-view'), 'basic');
-  assert.equal($('.sp-view-toggle-icon .dashicons').hasClass('dashicons-admin-users'), true);
+test('nothing of the retired Advanced view is handled any more', async t => {
+  // Its switches, buttons and settings controls are plain markup now: no request, no dialog, no change.
+  const { $, network, dialogs, flush, clock } = await setup(t, `
+    <button id="sp-toggle-view" data-view="basic"><span class="sp-view-label"></span></button><div id="sp-basic-view"></div><div id="sp-developer-view"></div>
+    <button class="sp-new-experience-cta" data-ajax-url="https://sitepulse.test/wp-admin/admin-ajax.php" data-nonce="n">Simple view</button>
+    <button class="sp_profiler_clear_events sp_curl_api_clear_events sp_curl_and_profiler_clear_events fix_enable_savequeries" id="sp_run_onboarding">Old</button>
+    <input type="checkbox" id="sitepulse_cron_disabled"><input type="checkbox" id="sitepulse_email_blocking_enabled"><div id="email_blocking_mode_row"></div>
+    <div class="sp-widget-header" data-bs-target="#c"><span class="sp-toggle-btn"><i class="dashicons"></i></span></div><div id="c" class="collapse"></div>
+    <div class="sp-pagespeed-metric" data-score="75"></div>`);
+  $('#sp-toggle-view, .sp-new-experience-cta, #sp_run_onboarding, .sp-widget-header').trigger('click');
+  $('#sitepulse_cron_disabled, #sitepulse_email_blocking_enabled').prop('checked', true).trigger('change');
   await flush();
-  assertRest(network.fetch[0], 'dashboard_view', { view: 'developer' });
-  $('#sp-toggle-view').trigger('click');
-  assert.notEqual($('#sp-basic-view').css('display'), 'none');
-  assert.equal($('.sp-view-label').text(), 'Vista de desarrollo');
-  assert.equal($('.sp-view-toggle-icon .dashicons').hasClass('dashicons-editor-code'), true);
-  await flush();
-  assertRest(network.fetch[1], 'dashboard_view', { view: 'basic' });
-  assert.equal(window.localStorage.getItem('sitepulse_dashboard_view'), null);
-});
-
-test('a failed view save is logged while the chosen view stays on screen', async t => {
-  const { $, logs, flush } = await setup(t, viewToggle('developer'), { fetch: () => Promise.reject(new Error('offline')) });
-  $('#sp-toggle-view').trigger('click');
-  await flush();
-  assert.notEqual($('#sp-basic-view').css('display'), 'none');
-  assert.match(logs.error[0][0], /Failed to save dashboard view/);
-});
-
-test('view toggle is inert on screens without both dashboard views', async t => {
-  const { network } = await setup(t, '<button id="sp-toggle-view" data-view="basic"></button>');
+  await clock.advance(200);
   assert.equal(network.fetch.length, 0);
+  assert.deepEqual(dialogs.confirmations, []);
+  assert.equal($('.sitepulse-alert').length, 0);
+  assert.equal($('#sp-developer-view').attr('style'), undefined);
+  assert.notEqual($('#email_blocking_mode_row').css('display'), 'none');
+  assert.equal($('.sp-widget-header .dashicons').attr('style'), undefined);
+  assert.equal($('.sp-pagespeed-metric')[0].style.getPropertyValue('--progress-angle'), '');
 });

@@ -25,7 +25,7 @@ $root = dirname(__DIR__, 3);
 if ($input['mode'] === 'uninstall_guard') { require $root . '/uninstall.php'; echo 'unexpected uninstall'; exit(1); }
 if ($input['mode'] === 'uninstall') {
     define('WP_UNINSTALL_PLUGIN', 'sitepulse/loader.php');
-    Sitepulse_Test_WP::$options = $input['options'];
+    Sitepulse_Test_WP::$options = $input['options'] + array('sitepulse_blocking_reset' => array('email'));
     Sitepulse_Test_WP::$user_meta = array(1 => array('sitepulse_trackers_disabled_notice_dismissed' => true, 'sitepulse_onboarding_notice_dismissed' => true, 'unrelated' => 'keep',
         'sitepulse_easy_mode' => '0', 'sitepulse_easy_mode_theme' => 'light', 'sitepulse_dashboard_view' => 'basic', 'sitepulse_getting_started_dismissed' => 1, 'sitepulse_getting_started_visited' => array('api-monitor')));
     set_transient('sitepulse_activation_redirect', true, 30);
@@ -64,12 +64,31 @@ if ($input['mode'] === 'order') {
 } elseif ($input['mode'] === 'upgrade') {
     update_option('sitepulse_current_tracked_pageid', 42); set_transient('sitepulse_single_page_list', array('x'));
     update_option(SITEPULSE_CURL_API_ENABLED, $input['curl'] ?? 'disabled');
+    // Choices of the retired Advanced view: Simple, Advanced, and Advanced as earlier versions stored it.
+    Sitepulse_Test_WP::$user_meta = array(
+        1 => array('sitepulse_easy_mode' => '1', 'sitepulse_dashboard_view' => 'basic', 'sitepulse_easy_mode_theme' => 'light'),
+        2 => array('sitepulse_easy_mode' => '0', 'sitepulse_dashboard_view' => 'developer'),
+        3 => array('sitepulse_easy_mode' => '', 'unrelated' => 'keep'),
+    );
+    // What the site stored before the update: its data version and its settings.
+    if (isset($input['schema'])) { update_option('sitepulse_schema_version', $input['schema']); }
+    if (isset($input['settings'])) { update_option('sitepulse_settings', $input['settings']); }
+    $applied = static function () { return array('mail' => false === apply_filters('pre_wp_mail', null, array()), 'cron_paused' => false === has_action('init', 'wp_cron')); };
+    add_action('init', 'wp_cron'); function wp_cron() {}
+    $bootstrap = has_action('init', array(Sitepulse_Settings::getInstance(), 'maybe_apply_settings'));
+    do_action('init'); $before_update = $applied();
     $hooked = has_action('admin_init', array($sitepulse_loader, 'maybe_upgrade'));
     $sitepulse_loader->maybe_upgrade();
     $first = array('page' => get_option('sitepulse_current_tracked_pageid'), 'list' => get_transient('sitepulse_single_page_list'), 'version' => get_option('sitepulse_schema_version'), 'curl' => get_option(SITEPULSE_CURL_API_ENABLED));
+    $user_meta = Sitepulse_Test_WP::$user_meta;
     update_option('sitepulse_current_tracked_pageid', 7);
     $sitepulse_loader->maybe_upgrade();
-    echo json_encode(array('hooked' => $hooked, 'first' => $first, 'second_run_kept' => get_option('sitepulse_current_tracked_pageid')));
+    // A later activation of the plugin runs the same routine.
+    $stored = get_option('sitepulse_settings', array()); $note = get_option('sitepulse_blocking_reset', null); $after_update = $applied();
+    if (!empty($input['reactivate'])) { Sitepulse_Settings::getInstance()->update_settings($input['reactivate']); $sitepulse_loader->activate(); }
+    echo json_encode(array('hooked' => $hooked, 'first' => $first, 'user_meta' => $user_meta, 'second_run_kept' => get_option('sitepulse_current_tracked_pageid'),
+        'bootstrap' => $bootstrap, 'before_update' => $before_update, 'after_update' => $after_update, 'stored' => $stored, 'note' => $note,
+        'after_reactivation' => array_intersect_key(get_option('sitepulse_settings', array()), array('email_blocking_enabled' => 1, 'cron_disabled' => 1)), 'note_after_reactivation' => get_option('sitepulse_blocking_reset', null)));
 } elseif ($input['mode'] === 'activation') {
     foreach (array('sitepulse_report_mode_active', 'sitepulse_pageloadhttp_curlstatus', 'sitepulse_pageloadhttp_loadstatus', 'sitepulse_current_tracked_pageid', 'sitepulse_monitoring_paused') as $legacy) { update_option($legacy, 1); }
     set_transient('sitepulse_load_single_page_list', array('x')); set_transient('sitepulse_single_page_list', array('x'));
@@ -92,14 +111,6 @@ if ($input['mode'] === 'order') {
     if ($input['dismissed']) { update_user_meta(1, 'sitepulse_trackers_disabled_notice_dismissed', true); }
     if (!empty($input['paused'])) { update_option('sitepulse_monitoring_paused', time()); }
     ob_start(); $sitepulse_loader->admin_notice_trackers_disabled(); $notice = ob_get_clean();
-    echo json_encode(array('notice' => $notice));
-}
- elseif ($input['mode'] === 'onboarding_notice') {
-    Sitepulse_Test_WP::$screen = isset($input['screen']) ? (object) array('id' => $input['screen']) : null;
-    update_option('sitepulse_onboarding_completed', $input['completed'] ?? false);
-    update_option('sitepulse_onboarding_dismissed', $input['dismissed'] ?? false);
-    update_user_meta(1, 'sitepulse_onboarding_notice_dismissed', $input['notice_dismissed'] ?? false);
-    ob_start(); $sitepulse_loader->admin_notice_onboarding(); $notice = ob_get_clean();
     echo json_encode(array('notice' => $notice));
 } elseif ($input['mode'] === 'autosave') {
     echo json_encode(array('before_init' => did_action('sitepulse_before_init'), 'activation' => has_action('activate_sitepulse/loader.php')));

@@ -202,7 +202,8 @@ function do_action($hook, ...$args) {
     global $wp_filter; Sitepulse_Test_WP::$actions[$hook] = (Sitepulse_Test_WP::$actions[$hook] ?? 0) + 1;
     $priorities = $wp_filter[$hook]->callbacks ?? array(); ksort($priorities);
     Sitepulse_Test_WP::$current_actions[] = $hook;
-    try { foreach ($priorities as $callbacks) { foreach ($callbacks as $entry) { ($entry['function'])(...array_slice($args, 0, $entry['accepted_args'])); } } }
+    // As in WordPress, a callback that an earlier one removed from this hook does not run.
+    try { foreach ($priorities as $priority => $callbacks) { foreach ($callbacks as $id => $entry) { if (isset($wp_filter[$hook]->callbacks[$priority][$id])) { ($entry['function'])(...array_slice($args, 0, $entry['accepted_args'])); } } } }
     finally { array_pop(Sitepulse_Test_WP::$current_actions); }
 }
 function did_action($hook) { return Sitepulse_Test_WP::$actions[$hook] ?? 0; }

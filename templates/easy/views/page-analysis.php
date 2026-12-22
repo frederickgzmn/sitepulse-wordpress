@@ -1,7 +1,6 @@
 <?php
 /**
  * Page Analysis — analyze any front-end URL and read what slows it down.
- * Shared by Easy Mode and the classic (advanced) dashboard.
  *
  * Available vars: $analysis_suggestions, $analysis_recent, $analysis_request.
  * The report itself is rendered by assets/js/page-analysis.js.

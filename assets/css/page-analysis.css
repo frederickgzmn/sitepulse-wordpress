@@ -1,7 +1,7 @@
 /* ==========================================================================
    SitePulse Page Analysis
-   Self-contained: follows Easy Mode's dark/light tokens when present and
-   falls back to a light palette in the classic dashboard and onboarding.
+   Self-contained: follows the dashboard's dark/light tokens when present;
+   the setup wizard maps its own palette onto them (see .onboarding-checkup).
    ========================================================================== */
 
 .sp-pa,
@@ -901,9 +901,8 @@
   color: var(--pa-text);
 }
 
-/* Classic (advanced) dashboard and onboarding use the classic dark palette
-   (backend.css / onboarding.css :root tokens); map it onto the report tokens. */
-.sp-pa-classic,
+/* The setup wizard has its own dark palette (onboarding.css :root tokens);
+   map it onto the report tokens. */
 .onboarding-checkup {
   --sp-bg-card: var(--sp-card, #0d1622);
   --sp-bg-input: #111c2a;
@@ -924,10 +923,6 @@
   --sp-info: #4dc3ff;
   --sp-info-soft: rgba(77, 195, 255, .12);
   --sp-shadow-sm: 0 2px 8px rgba(0, 0, 0, .2);
-}
-
-.sp-pa-classic {
-  margin-top: 8px;
 }
 
 /* ---------- Compact (onboarding) ---------- */
