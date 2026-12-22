@@ -1,6 +1,6 @@
 <?php
 /**
- * wp-admin reachability on the Simple dashboard's Site Information.
+ * wp-admin reachability on Site Information.
  *
  * @package SitePulse
  *

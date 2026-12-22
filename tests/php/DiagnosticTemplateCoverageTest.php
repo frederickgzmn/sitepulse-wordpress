@@ -2,7 +2,7 @@
 require_once __DIR__ . '/Support/PresentationWordPress.php';
 
 /**
- * Exercise the original dashboard views with complete controller-output fixtures.
+ * Exercise the dashboard views with complete controller-output fixtures.
  * @runTestsInSeparateProcesses
  * @preserveGlobalState disabled
  */
@@ -18,16 +18,15 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
     private function data(): array {
         return array(
             'sitepulse_lowhttp_enabled' => 1, 'sitepulse_profiler_enabled' => 1,
-            'sp_dashboard_view' => 'developer',
             'snapshot_time' => '2026-10-04 12:00:00', 'stats' => array(), 'curl_events' => array(),
-            'curLoader' => new Sitepulse_CurLoader(), 'plugin_profiler_stats' => array(),
+            'plugin_profiler_stats' => array(),
             'mem' => array('percent' => '25%', 'percent_class' => 'bg-success', 'formatted' => '32 MB / 128 MB'),
             'mem_usage_percent' => 25, 'plugin_percent' => 20, 'active_plugins_count' => 4,
             'overall_score' => 95, 'speed_score' => 95, 'resource_score' => 95, 'loadsentinel_score' => 95,
             'api_score' => 95, 'memory_score' => 95, 'plugins_score' => 95, 'error_log_score' => 100,
             'total_load_time' => 0, 'load_time_score' => 95, 'error_count' => 0, 'fatal_count' => 0, 'warning_count' => 0,
-            'all_slow_items' => array(), 'top_slow_item' => null, 'slow_api_requests' => array(),
-            'is_overall_slow' => false, 'show_performance_warnings' => false,
+            'all_slow_items' => array(), 'slow_api_requests' => array(),
+            'show_performance_warnings' => false,
             'has_valid_pagespeed' => false, 'ps_performance_score' => 0, 'ps_data' => null, 'ps_strategy' => 'desktop',
             'vulnerabilities' => array(), 'last_vulnerability_check' => '',
             'sp_ai_external_api_enabled' => true, 'has_ai_report' => false, 'is_ai_pending' => false, 'is_ai_failed' => false,
@@ -83,10 +82,8 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
 
     public static function diagnostics(): array {
         $rows = array();
-        foreach (array('backend/dashboard.php', 'easy/views/home.php') as $view) {
-            foreach (array('pending', 'processing', 'failed', 'completed') as $status) {
-                $rows[$view . ' ' . $status] = array($view, $status);
-            }
+        foreach (array('pending', 'processing', 'failed', 'completed') as $status) {
+            $rows[$status] = array('easy/views/home.php', $status);
         }
         return $rows;
     }
@@ -109,27 +106,19 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
             $this->assertStringContainsString('data-force="true"', $html);
         } else {
             $this->assertStringNotContainsString('needs improvement', $html);
-            $this->assertStringContainsString($view === 'backend/dashboard.php' ? 'Auto-checking every minute' : 'safely navigate away', $html);
+            $this->assertStringContainsString('safely navigate away', $html);
         }
     }
 
     public function test_a_failed_diagnostic_shows_the_reason_the_api_gave(): void {
-        // The classic dashboard has the widget in both of its views.
-        foreach (array('backend/dashboard.php' => 2, 'easy/views/home.php' => 1) as $view => $widgets) {
-            $failed = array('ai_diagnostic_status' => 'failed', 'is_ai_failed' => true);
-            $html = $this->render($view, $failed + array('ai_diagnostic_error' => 'Providers <b>failed</b>'));
-            $this->assertSame($widgets, substr_count($html, 'Providers &lt;b&gt;failed&lt;/b&gt;'), $view);
-            $this->assertStringNotContainsString('Reason:', $this->render($view, $failed), $view);
-        }
+        $failed = array('ai_diagnostic_status' => 'failed', 'is_ai_failed' => true);
+        $html = $this->render('easy/views/home.php', $failed + array('ai_diagnostic_error' => 'Providers <b>failed</b>'));
+        $this->assertSame(1, substr_count($html, '<strong>Reason:</strong> Providers &lt;b&gt;failed&lt;/b&gt;'));
+        $this->assertStringNotContainsString('Reason:', $this->render('easy/views/home.php', $failed));
     }
 
     public function test_a_queued_vulnerability_scan_is_shown_until_its_results_arrive(): void {
         $queued = array('vulnerability_scan_queued_at' => '2026-10-04 12:00:00');
-        $classic = $this->render('backend/dashboard.php', $queued);
-        $this->assertSame(2, substr_count($classic, 'in the queue for a vulnerability scan since Oct 4, 12:00 PM'));
-        $this->assertStringNotContainsString('Run a scan to check for vulnerabilities.', $classic);
-        $this->assertStringContainsString('Run a scan to check for vulnerabilities.', $this->render('backend/dashboard.php'));
-
         $easy = $this->render('easy/views/security.php', $queued);
         $this->assertStringContainsString('in the queue for a vulnerability scan since Oct 4, 12:00 PM', $easy);
         $this->assertStringNotContainsString('Not Scanned Yet', $easy);
@@ -147,7 +136,6 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
         $clean = $this->render('easy/views/security.php', $checked);
         $this->assertStringContainsString('No Threats Found', $clean);
         $this->assertStringContainsString('Last checked: Oct 4, 12:00 PM', $clean);
-        $this->assertStringContainsString('Oct 4, 12:00 PM', $this->render('backend/dashboard.php', $checked));
         $this->assertStringContainsString('No issues detected', $this->render('easy/views/home.php', $checked));
 
         // A scan stores each finding's severity as its "version".
@@ -210,23 +198,10 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
         $this->assertStringNotContainsString('Get started with SitePulse', $this->render('easy/views/home.php'));
     }
 
-    /** @dataProvider classicViews */
-    public function test_classic_dashboard_renders_the_saved_view_without_waiting_for_javascript($view, $basic_style, $developer_style, $offer): void {
-        $html = $this->render('backend/dashboard.php', array('sp_dashboard_view' => $view));
-        $this->assertStringContainsString('<div id="sp-basic-view" class="sp-view-mode"' . $basic_style . '>', $html);
-        $this->assertStringContainsString('<div id="sp-developer-view" class="sp-view-mode"' . $developer_style . '>', $html);
-        $this->assertStringContainsString('data-view="' . $offer . '"', $html); $this->assertStringContainsString('class="sp-analyze-card"', $html);
-        $this->assertGreaterThan(strpos($html, 'Your Site Health Overview'), strpos($html, 'Manage every site from one dashboard'));
-        $this->assertStringContainsString('External Requests', $html); $this->assertStringNotContainsString('LoadSentinel', $html);
-    }
-    public static function classicViews(): array {
-        return array('basic' => array('basic', '', ' style="display: none;"', 'developer'), 'developer' => array('developer', ' style="display: none;"', '', 'basic'));
-    }
-
     private function populated(): array {
         $data = $this->data();
         $data['has_valid_pagespeed'] = true; $data['ps_data'] = self::pagespeed(); $data['ps_performance_score'] = 96;
-        $data['total_load_time'] = 6000; $data['show_performance_warnings'] = true; $data['is_overall_slow'] = true;
+        $data['total_load_time'] = 6000; $data['show_performance_warnings'] = true;
         $data['error_count'] = 5; $data['fatal_count'] = 2; $data['warning_count'] = 3;
         $data['active_plugins_count'] = 35; $data['memory_score'] = 25;
         $data['vulnerabilities'] = array(array('name' => 'Unsafe <Plugin>', 'version' => '1.0'));
@@ -243,12 +218,11 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
             $data['all_slow_items'][] = array('name' => 'Slow Plugin ' . $index, 'severity' => $index % 2 ? 'warning' : 'critical', 'time_ms' => $index % 2 ? 750 : 2000, 'date_time' => '2026-10-04 12:00:00');
             $data['slow_api_requests'][] = array('origin' => 'Slow HTTP ' . $index, 'severity' => $index % 2 ? 'warning' : 'critical', 'time_ms' => $index % 2 ? 750 : 2000, 'url' => 'https://example.test/' . str_repeat('b', 90), 'code' => 200);
         }
-        $data['top_slow_item'] = array('name' => 'Slow Plugin 0', 'time_ms' => 2000, 'hook' => 'init', 'fileline' => 'plugin.php:0');
         return $data;
     }
 
     public static function severityViews(): array {
-        return array('classic high' => array('backend/dashboard.php', 95), 'classic medium' => array('backend/dashboard.php', 65), 'classic low' => array('backend/dashboard.php', 25), 'easy home high' => array('easy/views/home.php', 95), 'easy home medium' => array('easy/views/home.php', 65), 'easy home low' => array('easy/views/home.php', 25));
+        return array('high' => array('easy/views/home.php', 95), 'medium' => array('easy/views/home.php', 65), 'low' => array('easy/views/home.php', 25));
     }
 
     /** @dataProvider severityViews */
@@ -260,61 +234,16 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
         $this->assertStringContainsString('SELECT * FROM wp_posts', $html);
         $this->assertStringContainsString('Slow Plugin 0', $html);
         $this->assertStringContainsString('0.8 s', $html);
-        if ($view === 'backend/dashboard.php') {
-            $this->assertStringContainsString('Unsafe &lt;Plugin&gt;', $html);
-            $this->assertStringContainsString('Fixture Plugin 0', $html);
-            $this->assertStringNotContainsString('Fixture Plugin 10<', $html);
-        }
     }
 
-    public static function dashboardMessages(): array {
-        return array(
-            'moderate estimated speed' => array(array('speed_score' => 65), 'Moderate Speed'),
-            'slow estimated speed' => array(array('speed_score' => 25), 'Slow Loading'),
-            'fatal errors only' => array(array('error_count' => 2, 'fatal_count' => 2), '2 Errors Found'),
-            'warnings only' => array(array('error_count' => 2, 'warning_count' => 2), '2 Warnings Found'),
-            'completed clean vulnerability scan' => array(array('last_vulnerability_check' => '2026-10-04 12:00:00'), 'No vulnerabilities found'),
-            'moderate measured latency' => array(array('total_load_time' => 2500, 'show_performance_warnings' => true), 'Moderate Performance Issues'),
-            'slow measured latency' => array(array('total_load_time' => 3500, 'loadsentinel_score' => 45, 'is_overall_slow' => true, 'show_performance_warnings' => true), 'Slow Performance:'),
-            'low sampled score without a single bottleneck' => array(array('total_load_time' => 800, 'loadsentinel_score' => 55, 'is_overall_slow' => true, 'show_performance_warnings' => true), 'General Optimization'),
-        );
-    }
-
-    /** @dataProvider dashboardMessages */
-    public function test_dashboard_messages_explain_the_specific_observed_condition($overrides, $message): void {
-        $this->assertStringContainsString($message, $this->render('backend/dashboard.php', $overrides));
-    }
-
-    public static function slowSeverities(): array { return array('critical only' => array('critical', 2000), 'warning only' => array('warning', 750)); }
-
-    /** @dataProvider slowSeverities */
-    public function test_dashboard_distinguishes_single_warning_and_critical_bottlenecks($severity, $milliseconds): void {
-        $html = $this->render('backend/dashboard.php', array(
-            'show_performance_warnings' => true,
-            'top_slow_item' => array('name' => 'Bottleneck', 'time_ms' => $milliseconds, 'hook' => 'init', 'fileline' => 'plugin.php:1'),
-            'all_slow_items' => array(array('name' => 'Bottleneck', 'severity' => $severity, 'time_ms' => $milliseconds)),
-            'slow_api_requests' => array(array('origin' => 'Slow service', 'severity' => $severity, 'time_ms' => $milliseconds, 'url' => 'https://example.test', 'code' => 503)),
-        ));
-        $this->assertStringContainsString($severity === 'critical' ? '1 Critical Issue Found' : '1 Performance Warning', $html);
-        $this->assertStringContainsString('Slow service', $html);
-        $this->assertStringContainsString('503', $html);
-    }
-
-    public function test_dashboards_render_partial_pagespeed_results_and_available_screenshot(): void {
+    public function test_dashboard_renders_partial_pagespeed_results(): void {
         $ps = self::pagespeed();
         $ps['scores'] = array('performance' => 0.65);
         $ps['core_web_vitals'] = array('fcp' => array('score' => 0.9, 'display_value' => '0.8 s'));
         $ps['screenshot'] = array('data' => 'data:image/png;base64,YWJj');
-        $classic = $this->render('backend/dashboard.php', array('has_valid_pagespeed' => true, 'ps_data' => $ps, 'ps_performance_score' => 65));
-        $this->assertStringContainsString('class="sp-screenshot-img"', $classic);
-        $this->assertStringContainsString('0.8 s', $classic);
         $home = $this->render('easy/views/home.php', array('has_valid_pagespeed' => true, 'ps_data' => $ps, 'ps_performance_score' => 25, 'total_load_time' => 800));
         $this->assertStringContainsString('800ms', $home);
         $this->assertStringContainsString('0.8 s', $home);
-    }
-
-    public function test_classic_pagespeed_poor_performance_is_identified(): void {
-        $this->assertStringContainsString('sp-score-poor', $this->render('backend/dashboard.php', array('has_valid_pagespeed' => true, 'ps_data' => self::pagespeed(), 'ps_performance_score' => 25)));
     }
 
     public static function troubleshootStates(): array { return array('active' => array(true), 'inactive' => array(false)); }
@@ -336,21 +265,20 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
         $this->assertSame($active, strpos($html, 'sp-troubleshoot-disable') !== false);
     }
 
-    public function test_classic_query_failure_is_not_reported_as_a_clean_scan(): void {
-        $html = $this->render('backend/dashboard.php', array('slow_queries' => array('success' => false, 'error' => 'query_failed', 'message' => 'Query history unavailable', 'results' => array())));
+    public function test_a_failed_query_check_is_not_reported_as_a_clean_scan(): void {
+        $html = $this->render('easy/views/home.php', array('slow_queries' => array('success' => false, 'error' => 'query_failed', 'message' => 'Query history unavailable', 'results' => array())));
         $this->assertStringContainsString('Query history unavailable', $html);
-        $this->assertStringNotContainsString('No slow queries detected.', $html);
+        $this->assertStringNotContainsString('No slow queries detected', $html);
+        $this->assertStringNotContainsString('sp-enable-savequeries', $html, 'Only a switched-off query log offers to switch it on.');
     }
 
-    public function test_disabled_query_monitor_keeps_its_enable_action_in_the_error_state(): void {
-        $html = $this->render('backend/dashboard.php', array('slow_queries' => array('success' => false, 'error' => 'savequeries_disabled', 'message' => 'Enable SAVEQUERIES to monitor SQL.', 'results' => array())));
-        $this->assertTrue(strpos($html, 'fix_enable_savequeries') !== false, 'disabled query monitoring needs an enable action');
-        $this->assertStringNotContainsString('No slow queries detected.', $html);
-    }
+    public static function trackerStates(): array { return array('both on' => array('1', ' checked="checked"'), 'both off' => array(0, '')); }
 
-    public function test_disabled_trackers_have_an_inactive_dashboard_status(): void {
-        $html = $this->render('backend/dashboard.php', array('sitepulse_lowhttp_enabled' => 0, 'sitepulse_profiler_enabled' => 0));
-        $this->assertStringContainsString('header-actions disabled', $html);
+    /** @dataProvider trackerStates */
+    public function test_tracker_switches_show_what_is_stored($stored, $checked): void {
+        $html = $this->render('easy/views/home.php', array('sitepulse_lowhttp_enabled' => $stored, 'sitepulse_profiler_enabled' => $stored));
+        $this->assertStringContainsString('<input type="checkbox" id="sp-easy-profiler-toggle" class="sp_profiler" ' . $checked . '>', $html);
+        $this->assertStringContainsString('<input type="checkbox" id="sp-easy-http-toggle" class="sp_http_load" ' . $checked . '>', $html);
     }
 
     public function test_speed_insights_without_a_valid_report_prompt_for_initial_collection(): void {

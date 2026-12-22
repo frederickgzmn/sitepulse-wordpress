@@ -662,20 +662,18 @@ class Sitepulse_Remote_Management {
 
 	/**
 	 * Show the remote management settings below the SitePulse settings form.
-	 *
-	 * @param string $context easy for the Simple dashboard, advanced otherwise.
 	 */
-	public static function render_settings( $context = 'advanced' ) {
+	public static function render_settings() {
 		if ( SITEPULSE_PRO_IS_ACTIVE || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
 		$sp_remote                          = self::view_data();
-		$sp_remote['connection']['button'] = 'easy' === $context ? 'sp-btn sp-btn-outline sp-btn-sm' : 'button';
+		$sp_remote['connection']['button'] = 'sp-btn sp-btn-outline sp-btn-sm';
 		if ( '' !== $sp_remote['connection']['key'] ) {
 			wp_enqueue_script( 'sitepulse-remote-connection', SITEPULSE_ADMIN_ASSETS_JS_URL . 'remote-connection.js', array(), SITEPULSE_VERSION, true );
 		}
-		include SITEPULSE_PATH . ( 'easy' === $context ? 'templates/easy/partials/remote-management.php' : 'templates/backend/remote_management.php' );
+		include SITEPULSE_PATH . 'templates/easy/partials/remote-management.php';
 	}
 
 	/**

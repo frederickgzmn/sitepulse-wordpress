@@ -107,10 +107,10 @@ add_action( 'rest_api_init', function () {
 	sitepulse_register_route( '/page_analysis/delete', 'sitepulse_page_analysis_delete' );
 
 	// Interface preference routes
-	sitepulse_register_route( '/dashboard_view', 'sitepulse_set_dashboard_view' );
 	sitepulse_register_route( '/getting_started/dismiss', 'sitepulse_dismiss_getting_started' );
 
 	// Notice dismissal routes
+	sitepulse_register_route( '/blocking_note/dismiss', 'sitepulse_dismiss_blocking_note' );
 	sitepulse_register_route( '/trackers_disabled_notice/dismiss', 'sitepulse_set_trackers_disabled_notice' );
 	sitepulse_register_route( '/onboarding_notice/dismiss', 'sitepulse_dismiss_onboarding_notice' );
 
@@ -280,26 +280,23 @@ function sitepulse_page_analysis_delete( WP_REST_Request $request ) {
 }
 
 /**
- * Remember which classic dashboard view (basic or developer) the user prefers.
- *
- * @return WP_REST_Response|WP_Error
- */
-function sitepulse_set_dashboard_view( WP_REST_Request $request ) {
-	$view = sanitize_key( (string) $request->get_param( 'view' ) );
-	if ( ! Sitepulse_Easy_Mode::set_dashboard_view( $view ) ) {
-		return new WP_Error( 'sitepulse_invalid_view', 'view must be basic or developer', [ 'status' => 400 ] );
-	}
-
-	return rest_ensure_response( [ 'success' => true, 'view' => $view ] );
-}
-
-/**
  * Hide the getting-started checklist for the current user.
  *
  * @return WP_REST_Response
  */
 function sitepulse_dismiss_getting_started( WP_REST_Request $request ) {
 	Sitepulse_Getting_Started::dismiss();
+
+	return rest_ensure_response( [ 'success' => true ] );
+}
+
+/**
+ * Dismiss the note about Email Blocking and the WP-Cron pause being switched off by the update to 1.5.3.
+ *
+ * @return WP_REST_Response
+ */
+function sitepulse_dismiss_blocking_note( WP_REST_Request $request ) {
+	delete_option( Sitepulse_Settings::RESET_NOTE_OPTION );
 
 	return rest_ensure_response( [ 'success' => true ] );
 }
@@ -449,13 +446,6 @@ function sitepulse_complete_onboarding( WP_REST_Request $request ) {
 	require_once SITEPULSE_CLASS_PATH . 'onboarding.php';
 	$onboarding = Sitepulse_Onboarding::getInstance();
 	$onboarding->mark_onboarding_completed();
-
-	// Save the interface chosen in the wizard: Simple (Easy Mode) or Advanced (classic developer view).
-	$interface = sanitize_key( (string) $request->get_param( 'interface' ) );
-	if ( in_array( $interface, [ 'simple', 'advanced' ], true ) ) {
-		Sitepulse_Easy_Mode::set_enabled( 'simple' === $interface );
-		Sitepulse_Easy_Mode::set_dashboard_view( 'simple' === $interface ? 'basic' : 'developer' );
-	}
 
 	return rest_ensure_response( [
 		'success' => true,

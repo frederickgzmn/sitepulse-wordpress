@@ -46,8 +46,8 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
 
     private function stored(): array { return get_option(Sitepulse_Remote_Management::CONNECTION_OPTION); }
 
-    private function render(string $context = 'advanced'): string {
-        ob_start(); Sitepulse_Remote_Management::render_settings($context); return ob_get_clean();
+    private function render(): string {
+        ob_start(); Sitepulse_Remote_Management::render_settings(); return ob_get_clean();
     }
 
     /** Ask, as the settings page does while it shows a key, whether the key was used. */
@@ -78,15 +78,13 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->assertSame('spc_first_key', $this->stored()['key']);
         $html = $this->render();
         $this->assertStringContainsString('value="spc_first_key"', $html);
-        $this->assertStringContainsString('<button type="button" class="button" data-copy="sitepulse-connection-key" data-copied="Copied">Copy</button>', $html);
+        $this->assertStringContainsString('<button type="button" class="sp-btn sp-btn-outline sp-btn-sm" data-copy="sitepulse-connection-key" data-copied="Copied">Copy</button>', $html);
         $this->assertStringContainsString('Enter this site&#039;s address (example.test) and the key.', $html);
         $this->assertStringContainsString('data-poll-url="https://example.test/wp-admin/admin-ajax.php" data-poll-action="sitepulse_remote_connection_poll" data-poll-nonce="nonce-sitepulse_remote_connection_poll"', $html);
         $this->assertStringContainsString('Waiting for your SitePulse dashboard.', $html);
         $this->assertStringContainsString('Get a new key', $html);
         $this->assertStringContainsString('name="_wpnonce" value="nonce-sitepulse_remote_connection"', $html);
         $this->assertSame('https://example.test/wp-content/plugins/sitepulse/assets/js/remote-connection.js', Sitepulse_Test_WP::$scripts['sitepulse-remote-connection']['src']);
-        // The Simple dashboard's buttons.
-        $this->assertStringContainsString('class="sp-btn sp-btn-outline sp-btn-sm" data-copy="sitepulse-connection-key"', $this->render('easy'));
     }
 
     public function test_a_site_without_a_license_registers_before_it_shows_a_key(): void {
@@ -135,16 +133,14 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
 
         $this->assertSame('', $this->stored()['key']);
         $this->assertTrue(Sitepulse_Remote_Management::is_active());
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('Connected to o***@agency.example (Agency plan) since 2026-10-20 10:00.', $html);
-            $this->assertStringContainsString('Connected to a SitePulse account (Starter plan) by SitePulse since .', $html);
-            $this->assertStringContainsString('Disconnect from SitePulse accounts', $html);
-            $this->assertStringNotContainsString('to manage this site from there', $html, 'A managed site is not asked to get a key.');
-            $this->assertStringContainsString('Get connection key', $html);
-            $this->assertStringNotContainsString('data-poll-url', $html);
-            $this->assertStringContainsString('Checked 1 min ago.', $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('Connected to o***@agency.example (Agency plan) since 2026-10-20 10:00.', $html);
+        $this->assertStringContainsString('Connected to a SitePulse account (Starter plan) by SitePulse since .', $html);
+        $this->assertStringContainsString('Disconnect from SitePulse accounts', $html);
+        $this->assertStringNotContainsString('to manage this site from there', $html, 'A managed site is not asked to get a key.');
+        $this->assertStringContainsString('Get connection key', $html);
+        $this->assertStringNotContainsString('data-poll-url', $html);
+        $this->assertStringContainsString('Checked 1 min ago.', $html);
     }
 
     public function test_a_site_connected_by_sitepulse_offers_a_key_to_be_managed(): void {
@@ -187,9 +183,7 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->assertSame(array('connection'), $this->endpoints());
         $this->assertSame('spc_kept', $this->stored()['key']);
         $this->assertSame($error, $this->stored()['error']);
-        foreach (array('advanced', 'easy') as $context) {
-            $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $shown . '</p>', $this->render($context));
-        }
+        $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $shown . '</p>', $this->render());
     }
 
     public static function failures(): array {
@@ -283,24 +277,20 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
 
     public function test_the_license_form_is_closed_until_sitepulse_refuses_the_license(): void {
         $this->connect();
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString(self::CLOSED . '<summary>Change the license this site uses</summary>', preg_replace('/>\s+</', '><', $html));
-            $this->assertStringContainsString('<label for="sitepulse-license" style="display: block; margin: 0 0 4px;">Set the site&#039;s SitePulse license</label>', $html);
-            $this->assertStringContainsString('<input type="text" id="sitepulse-license" name="sitepulse_license" class="regular-text code" required pattern="[0-9A-Fa-f]{4}(?:-[0-9A-Fa-f]{4}){4}" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />', $html);
-            $this->assertStringContainsString('value="license" class="' . ('easy' === $context ? 'sp-btn sp-btn-outline sp-btn-sm' : 'button') . '">Save</button>', $html);
-            $this->assertStringNotContainsString(SITEPULSE_TEST_LICENSE, $html, 'The license is never shown.');
-        }
+        $html = $this->render();
+        $this->assertStringContainsString(self::CLOSED . '<summary>Change the license this site uses</summary>', preg_replace('/>\s+</', '><', $html));
+        $this->assertStringContainsString('<label for="sitepulse-license" style="display: block; margin: 0 0 4px;">Set the site&#039;s SitePulse license</label>', $html);
+        $this->assertStringContainsString('<input type="text" id="sitepulse-license" name="sitepulse_license" class="regular-text code" required pattern="[0-9A-Fa-f]{4}(?:-[0-9A-Fa-f]{4}){4}" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />', $html);
+        $this->assertStringContainsString('value="license" class="sp-btn sp-btn-outline sp-btn-sm">Save</button>', $html);
+        $this->assertStringNotContainsString(SITEPULSE_TEST_LICENSE, $html, 'The license is never shown.');
 
-        // SitePulse refuses the site's key: the form opens on both dashboards.
+        // SitePulse refuses the site's key: the form opens.
         Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['invalid_signature'][0];
         $this->press('status');
         $this->assertSame('invalid_signature', $this->stored()['error_code']);
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString(self::OPEN, $html);
-            $this->assertStringContainsString('Enter the license your SitePulse dashboard shows for this site below, then press Check connection.', $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString(self::OPEN, $html);
+        $this->assertStringContainsString('Enter the license your SitePulse dashboard shows for this site below, then press Check connection.', $html);
 
         // Another refusal does not ask for the license.
         Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['request_expired'][0];
@@ -328,12 +318,10 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->assertSame(array('', '', 'The license was saved and the site checked in.', 'spc_kept'), array($this->stored()['error'], $this->stored()['error_code'], $this->stored()['notice'], $this->stored()['key']));
         $this->assertSame(array('The SitePulse license of this site was changed in its settings.'), array_column(Sitepulse_Remote_Management::log_entries(), 'message'));
         $this->assertEqualsWithDelta(time(), Sitepulse_Remote_Management::state()['last_check_in'], 2);
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('<p style="color: #00a32a; margin: 6px 0 0;">The license was saved and the site checked in.</p>', $html);
-            $this->assertStringContainsString(self::CLOSED, $html);
-            $this->assertStringNotContainsString('color: #b32d2e', $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('<p style="color: #00a32a; margin: 6px 0 0;">The license was saved and the site checked in.</p>', $html);
+        $this->assertStringContainsString(self::CLOSED, $html);
+        $this->assertStringNotContainsString('color: #b32d2e', $html);
 
         // The next button replaces the notice, here with an error.
         Sitepulse_Test_WP::$http_queue[] = new WP_Error('http_request_failed', 'timeout');
@@ -358,12 +346,10 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         foreach ($previous as $option => $value) { $this->assertSame($value, get_option($option), $option); }
         $this->assertSame(array($error, 'license', ''), array($this->stored()['error'], $this->stored()['error_code'], $this->stored()['notice']));
         $this->assertStringStartsWith('Check-in with SitePulse failed: ', Sitepulse_Remote_Management::log_entries()[0]['message']);
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . esc_html($error) . '</p>', $html);
-            $this->assertStringContainsString(self::OPEN, $html, 'The form stays open to try again.');
-            $this->assertStringNotContainsString('color: #00a32a', $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . esc_html($error) . '</p>', $html);
+        $this->assertStringContainsString(self::OPEN, $html, 'The form stays open to try again.');
+        $this->assertStringNotContainsString('color: #00a32a', $html);
     }
 
     public static function refusedLicenses(): array {
@@ -393,11 +379,9 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         foreach ($previous as $option => $value) { $this->assertSame($value, get_option($option), $option); }
         $error = 'That is not a SitePulse license. A license is five groups of four characters (0 to 9 and A to F) separated by dashes, such as 1A2B-3C4D-5E6F-7A8B-9C0D.';
         $this->assertSame(array($error, 'license'), array($this->stored()['error'], $this->stored()['error_code']));
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $error . '</p>', $html);
-            $this->assertStringContainsString(self::OPEN, $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $error . '</p>', $html);
+        $this->assertStringContainsString(self::OPEN, $html);
     }
 
     public static function malformedLicenses(): array {

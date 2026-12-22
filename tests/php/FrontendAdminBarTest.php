@@ -52,10 +52,9 @@ final class FrontendAdminBarTest extends Sitepulse_Test_Case {
         $this->assertSame(array('class' => 'wshp-wp-admin wshp-wp-admin-neutral', 'title' => 'SitePulse checks every hour whether this server can reach its own wp-admin.'), $node['meta']);
 
         update_option('sitepulse_admin_access', array('last' => array('reachable' => true, 'status' => 302, 'login_status' => 200, 'ms' => 90, 'error' => null, 'checked_at' => gmdate('Y-m-d\TH:i:s\Z', time() - 120))));
-        update_user_meta(1, 'sitepulse_easy_mode', '0');
         $bar = new Sitepulse_Test_Admin_Bar(); Sitepulse_Frontend::admin_bar_node($bar);
         $this->assertSame('wp-admin: Reachable', $bar->nodes['wpsp_wp_admin']['title']);
-        $this->assertSame('https://example.test/wp-admin/admin.php?page=wpsp_sitepulse_settings#sitepulse-wp-admin', $bar->nodes['wpsp_wp_admin']['href']);
+        $this->assertSame('https://example.test/wp-admin/admin.php?page=wpsp_sitepulse&sp_view=system#sitepulse-wp-admin', $bar->nodes['wpsp_wp_admin']['href']);
         $this->assertSame(array('class' => 'wshp-wp-admin wshp-wp-admin-success', 'title' => 'HTTP 302 → login · 90 ms · checked 2 mins ago'), $bar->nodes['wpsp_wp_admin']['meta']);
         $this->assertStringNotContainsString('wshp-wp-admin-down', $bar->nodes['wpsp']['title'], 'Nothing in the toolbar itself while it works.');
     }

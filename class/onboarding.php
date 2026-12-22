@@ -55,6 +55,18 @@ class Sitepulse_Onboarding extends Sitepulse_Setup {
 	public function is_onboarding_dismissed() {
 		return (bool) get_option( self::ONBOARDING_DISMISSED_KEY, false );
 	}
+
+	/**
+	 * Whether the dashboard reminds the current user of the setup wizard: it was skipped,
+	 * never completed, and this user has not dismissed the reminder.
+	 *
+	 * @return bool
+	 */
+	public function shows_wizard_reminder() {
+		return ! $this->is_onboarding_completed()
+			&& $this->is_onboarding_dismissed()
+			&& ! get_user_meta( get_current_user_id(), 'sitepulse_onboarding_notice_dismissed', true );
+	}
 	
 	/**
 	 * Mark onboarding as completed
@@ -199,12 +211,12 @@ class Sitepulse_Onboarding extends Sitepulse_Setup {
 			'all'
 		);
 		
-		// Enqueue backend styles (includes main SitePulse design)
+		// The wizard's base styles: SitePulse's skin for the Bootstrap components it uses
 		wp_enqueue_style(
-			$this->setPrefix( 'backend_style' ),
-			SITEPULSE_ADMIN_ASSETS_CSS_URL . 'backend.css',
+			$this->setPrefix( 'onboarding_base_style' ),
+			SITEPULSE_ADMIN_ASSETS_CSS_URL . 'onboarding-base.css',
 			[],
-			filemtime( SITEPULSE_ADMIN_ASSETS_CSS_PATH . 'backend.css' ),
+			filemtime( SITEPULSE_ADMIN_ASSETS_CSS_PATH . 'onboarding-base.css' ),
 			'all'
 		);
 		
@@ -221,7 +233,7 @@ class Sitepulse_Onboarding extends Sitepulse_Setup {
 		wp_enqueue_style(
 			$this->setPrefix( 'onboarding_style' ),
 			SITEPULSE_ADMIN_ASSETS_CSS_URL . 'onboarding.css',
-			[ $this->setPrefix( 'backend_style' ) ], // Depends on backend styles
+			[ $this->setPrefix( 'onboarding_base_style' ) ], // Depends on the base styles
 			filemtime( SITEPULSE_ADMIN_ASSETS_CSS_PATH . 'onboarding.css' ),
 			'all'
 		);

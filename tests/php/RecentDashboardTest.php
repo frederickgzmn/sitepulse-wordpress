@@ -33,44 +33,31 @@ final class RecentDashboardTest extends Sitepulse_Test_Case {
         ));
     }
 
-    private function render(bool $easy, string $method, string $view = 'home'): string {
-        update_user_meta(1, 'sitepulse_easy_mode', $easy ? '1' : '0');
+    private function render(string $method, string $view = 'home'): string {
         $_GET = array('page' => 'wpsp_sitepulse', 'sp_view' => $view);
         ob_start();
         try { (new Sitepulse_Backend(new Sitepulse_Plugin()))->$method(); return ob_get_contents(); }
         finally { ob_end_clean(); }
     }
 
-    public function test_classic_dashboard_flags_only_code_that_is_slow_in_the_last_24_hours(): void {
-        $html = $this->render(false, 'render_dashboard_section');
-        $flagged = strstr(strstr($html, 'Slow items in the last 24 hours:'), '</ul>', true);
-        $this->assertStringContainsString('Slow shop', $flagged); $this->assertStringNotContainsString('Busy cache', $flagged);
-        $this->assertStringContainsString('1 Critical Issue Found', $html);
-        $this->assertStringContainsString('1,300 ms', $html); $this->assertStringContainsString('own time per page load, last 24 hours', $html);
-        $this->assertStringContainsString('Live Rates', $html);
-        foreach (array('Fixed gallery', 'Old Gateway', 'old-gateway.test') as $retired) { $this->assertStringNotContainsString($retired, $html); }
-    }
-
-    public function test_simple_dashboard_speed_warnings_name_only_current_slowdowns(): void {
-        $html = $this->render(true, 'render_dashboard_section');
+    public function test_dashboard_speed_warnings_name_only_current_slowdowns(): void {
+        $html = $this->render('render_dashboard_section');
         $this->assertStringContainsString('Plugins and themes that slowed down page loads in the last 24 hours', $html);
         $this->assertStringContainsString('Slow shop', $html);
         foreach (array('Fixed gallery', 'Busy cache') as $not_slow) { $this->assertStringNotContainsString($not_slow, $html); }
+        // External requests older than 24 hours are not counted or named either.
+        $this->assertStringContainsString('1 requests captured', $html);
+        foreach (array('Old Gateway', 'old-gateway.test') as $retired) { $this->assertStringNotContainsString($retired, $html); }
     }
 
-    /** @dataProvider activityScreens */
-    public function test_plugin_activity_ranks_recent_code_by_its_own_time_per_page_load($easy, $slow, $busy, $retired): void {
-        $html = $this->render($easy, 'render_resource_load');
-        $this->assertGreaterThan(0, strpos($html, $slow)); $this->assertGreaterThan(strpos($html, $slow), strpos($html, $busy));
-        $this->assertStringNotContainsString($retired, $html);
-    }
-
-    public static function activityScreens(): array {
-        return array('classic' => array(false, 'Slow shop', 'Busy cache', 'Fixed gallery'), 'simple' => array(true, '>slow-shop<', '>busy-cache<', 'fixed-gallery'));
+    public function test_plugin_activity_ranks_recent_code_by_its_own_time_per_page_load(): void {
+        $html = $this->render('render_resource_load');
+        $this->assertGreaterThan(0, strpos($html, '>slow-shop<')); $this->assertGreaterThan(strpos($html, '>slow-shop<'), strpos($html, '>busy-cache<'));
+        $this->assertStringNotContainsString('fixed-gallery', $html);
     }
 
     public function test_external_requests_screen_keeps_the_full_log(): void {
-        $html = $this->render(false, 'render_curl_api');
+        $html = $this->render('render_curl_api');
         $this->assertStringContainsString('Old Gateway', $html); $this->assertStringContainsString('Live Rates', $html);
     }
 }

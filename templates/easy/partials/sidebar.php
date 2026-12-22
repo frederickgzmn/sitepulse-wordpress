@@ -1,7 +1,6 @@
 <?php
 /**
- * Easy Mode — Sidebar navigation.
- * Refactored for dynamic multi-view routing.
+ * Sidebar navigation of the dashboard.
  *
  * @package SitePulse
  */
@@ -83,12 +82,5 @@ if ( class_exists( 'Sitepulse_Error_Handler' ) ) {
 		<svg id="mainSVG" viewBox="0 0 800 220" preserveAspectRatio="none">
 			<polyline id="pulseLine" points=""></polyline>
 		</svg>
-	</div>
-
-	<div class="sp-sidebar-footer">
-		<button type="button" class="sp-sidebar-toggle-classic sp-toggle-easy-mode" title="<?php echo esc_attr__( 'Switch to the advanced dashboard view', 'sitepulse' ); ?>">
-			<span class="dashicons dashicons-magic-wand" style="font-size:14px;width:14px;height:14px;"></span>
-			<?php echo esc_html__( 'Advanced View', 'sitepulse' ); ?>
-		</button>
 	</div>
 </aside>

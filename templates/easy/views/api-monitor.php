@@ -122,9 +122,11 @@ foreach ( $sp_events as $ev ) {
 							<th>#</th>
 							<th><?php echo esc_html__( 'Destination', 'sitepulse' ); ?></th>
 							<th><?php echo esc_html__( 'Source', 'sitepulse' ); ?></th>
+							<th><?php echo esc_html__( 'File', 'sitepulse' ); ?></th>
 							<th><?php echo esc_html__( 'Type', 'sitepulse' ); ?></th>
 							<th><?php echo esc_html__( 'Status', 'sitepulse' ); ?></th>
 							<th><?php echo esc_html__( 'Duration', 'sitepulse' ); ?></th>
+							<th><?php echo esc_html__( 'Date', 'sitepulse' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -135,11 +137,16 @@ foreach ( $sp_events as $ev ) {
 							$ev_time = isset( $ev['elapsed'] ) ? (float) $ev['elapsed'] : 0;
 							$ev_ms   = round( $ev_time * 1000, 0 );
 							$ev_url  = isset( $ev['url'] ) ? Sitepulse_Utils::redact_url_query( $ev['url'] ) : '';
+							// The file that made the request, with its line when that is known.
+							$ev_file = isset( $ev['file'] ) ? (string) $ev['file'] : '';
+							$ev_file .= ( '' !== $ev_file && ! empty( $ev['line'] ) ) ? ':' . (int) $ev['line'] : '';
+							$ev_ts   = isset( $ev['ts'] ) ? (int) $ev['ts'] : 0;
 						?>
 						<tr>
 							<td class="sp-text-muted"><?php echo esc_html( $sp_ev_index ); ?></td>
 							<td class="sp-cell-mono sp-cell-truncate" style="max-width:240px;" title="<?php echo esc_attr( $ev_url ); ?>"><?php echo esc_html( $ev_url ); ?></td>
 							<td class="sp-text-xs"><?php echo esc_html( isset( $ev['origin'] ) ? $ev['origin'] : '—' ); ?></td>
+							<td class="sp-cell-mono sp-text-xs sp-cell-truncate" style="max-width:200px;" title="<?php echo esc_attr( $ev_file ); ?>"><?php echo esc_html( '' !== $ev_file ? $ev_file : '—' ); ?></td>
 							<td><span class="sp-badge sp-badge-neutral"><?php echo esc_html( isset( $ev['method'] ) ? strtoupper( $ev['method'] ) : 'GET' ); ?></span></td>
 							<td>
 								<?php
@@ -153,6 +160,7 @@ foreach ( $sp_events as $ev ) {
 									<?php echo esc_html( $ev_ms ); ?>ms
 								</span>
 							</td>
+							<td class="sp-text-xs sp-text-muted" style="white-space:nowrap;"><?php echo esc_html( $ev_ts > 0 ? wp_date( 'M j, g:i A', $ev_ts ) : '—' ); ?></td>
 						</tr>
 						<?php endforeach; ?>
 					</tbody>

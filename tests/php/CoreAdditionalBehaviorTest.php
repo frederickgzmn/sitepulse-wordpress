@@ -14,6 +14,7 @@ final class CoreAdditionalBehaviorTest extends Sitepulse_Test_Case {
         $this->assertSame('wp_cron', $status['cron_failure_data']['source']);
     }
     public function test_direct_recovery_email_changes_are_sanitized_and_persisted_with_other_settings(): void {
+        update_option('sitepulse_schema_version', 3); add_action('init', 'wp_cron');
         $settings = new Sitepulse_Settings();
         $settings->set_cron_disabled(true);
         $this->assertTrue($settings->set_recovery_mode_email_addresses(" <b>admin@example.test</b>\n second@example.test "));
@@ -21,9 +22,10 @@ final class CoreAdditionalBehaviorTest extends Sitepulse_Test_Case {
         $this->assertTrue($settings->get_all_settings()['cron_disabled']);
         $settings->maybe_apply_settings();
         $settings->update_settings(array('email_blocking_enabled' => true));
-        $this->assertFalse(apply_filters('wp_mail', array('to' => 'somebody@example.test')));
+        $this->assertFalse(apply_filters('pre_wp_mail', null, array('to' => 'somebody@example.test')));
+        $this->assertSame(array('to' => 'somebody@example.test'), apply_filters('wp_mail', array('to' => 'somebody@example.test')), 'The mail itself is never replaced by false.');
         $settings->maybe_apply_settings();
-        $this->assertFalse(apply_filters('cron_request', array('url' => 'cron')));
+        $this->assertFalse(has_action('init', 'wp_cron'), 'Page loads do not start WP-Cron while it is paused.');
     }
     public function test_onboarding_registers_hidden_admin_page_and_scopes_titles_and_body_classes(): void {
         $onboarding = new Sitepulse_Onboarding();

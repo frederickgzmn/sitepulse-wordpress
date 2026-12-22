@@ -1,12 +1,13 @@
 <?php
 /**
- * Easy Mode — Settings view.
+ * Settings view.
  *
  * Zones:
  *  1. Monitoring     — Email blocking + WP Cron
- *  2. API & Alerts   — External API toggle + Recovery email + Pro Alerts
- *  3. Interface      — Setup wizard + mode toggle
- *  4. Pro License    — License management
+ *  2. API & Alerts   — External API toggle + Recovery email
+ *  3. Tools          — Setup wizard
+ *
+ * The Remote management section is added through the sitepulse_settings_after_form action.
  *
  * @package SitePulse
  */
@@ -17,7 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 $sp_settings = isset( $sitepulse_settings ) ? $sitepulse_settings : ( class_exists( 'Sitepulse_Settings' ) ? Sitepulse_Settings::getInstance() : null );
 $sp_current  = isset( $current_settings ) ? $current_settings : ( $sp_settings ? $sp_settings->get_all_settings() : array() );
 $sp_status   = isset( $status_info ) ? $status_info : ( $sp_settings ? $sp_settings->get_status_info() : array() );
-$sp_cron_failure = isset( $sp_status['cron_status'] ) && $sp_status['cron_status'] !== 'ok';
+$sp_cron_failure = ! empty( $sp_status['cron_failing'] );
+// The ways emails can be paused, as the settings accept them.
+$sp_email_modes  = $sp_settings ? $sp_settings->get_email_blocking_modes() : array();
+$sp_email_mode   = isset( $sp_current['email_blocking_mode'] ) ? $sp_current['email_blocking_mode'] : '';
 ?>
 
 <!-- Page Header -->
@@ -68,10 +72,11 @@ $sp_cron_failure = isset( $sp_status['cron_status'] ) && $sp_status['cron_status
 			</div>
 
 			<div class="sp-mb-8">
-				<label class="sp-text-xs sp-fw-500 sp-mb-4" style="display:block;"><?php echo esc_html__( 'Which emails to pause', 'sitepulse' ); ?></label>
-				<select name="sitepulse_email_blocking_mode" class="sp-form-control sp-form-control-sm">
-					<option value="all" <?php selected( isset( $sp_current['email_blocking_mode'] ) ? $sp_current['email_blocking_mode'] : '', 'all' ); ?>><?php echo esc_html__( 'All Emails', 'sitepulse' ); ?></option>
-					<option value="non-admin" <?php selected( isset( $sp_current['email_blocking_mode'] ) ? $sp_current['email_blocking_mode'] : '', 'non-admin' ); ?>><?php echo esc_html__( 'Only Non-Admin Emails', 'sitepulse' ); ?></option>
+				<label for="sp-easy-email-mode" class="sp-text-xs sp-fw-500 sp-mb-4" style="display:block;"><?php echo esc_html__( 'Email Blocking Mode', 'sitepulse' ); ?></label>
+				<select name="sitepulse_email_blocking_mode" id="sp-easy-email-mode" class="sp-form-control sp-form-control-sm">
+					<?php foreach ( $sp_email_modes as $sp_mode_key => $sp_mode_label ) : ?>
+						<option value="<?php echo esc_attr( $sp_mode_key ); ?>" <?php selected( $sp_email_mode, $sp_mode_key ); ?>><?php echo esc_html( $sp_mode_label ); ?></option>
+					<?php endforeach; ?>
 				</select>
 			</div>
 		</div>
@@ -102,7 +107,7 @@ $sp_cron_failure = isset( $sp_status['cron_status'] ) && $sp_status['cron_status
 					<span class="dashicons dashicons-warning"></span>
 					<div>
 						<strong><?php echo esc_html__( 'Background Task Issue Found', 'sitepulse' ); ?></strong>
-						<span class="sp-text-xs" style="display:block;"><?php echo esc_html( isset( $sp_status['cron_message'] ) ? $sp_status['cron_message'] : __( 'Automatic background tasks may not be running properly.', 'sitepulse' ) ); ?></span>
+						<span class="sp-text-xs" style="display:block;"><?php echo esc_html( ! empty( $sp_status['cron_failure_description'] ) ? $sp_status['cron_failure_description'] : __( 'Automatic background tasks may not be running properly.', 'sitepulse' ) ); ?></span>
 					</div>
 				</div>
 			<?php endif; ?>
@@ -173,12 +178,12 @@ $sp_cron_failure = isset( $sp_status['cron_status'] ) && $sp_status['cron_status
 
 
 <!-- ═══════════════════════════════════════════════════════════════════════
-     ZONE 3: Interface & Tools
+     ZONE 3: Tools
      ═══════════════════════════════════════════════════════════════════════ -->
 <div class="sp-zone sp-zone--tools">
 <div class="sp-zone-header">
 	<span class="dashicons dashicons-admin-settings"></span>
-	<span class="sp-zone-title"><?php echo esc_html__( 'Preferences & Tools', 'sitepulse' ); ?></span>
+	<span class="sp-zone-title"><?php echo esc_html__( 'Tools', 'sitepulse' ); ?></span>
 </div>
 
 <div class="sp-grid sp-grid-2 sp-mb-16">
@@ -197,21 +202,6 @@ $sp_cron_failure = isset( $sp_status['cron_status'] ) && $sp_status['cron_status
 					<span class="dashicons dashicons-update"></span> <?php echo esc_html__( 'Restart Wizard', 'sitepulse' ); ?>
 				</button>
 			<?php endif; ?>
-		</div>
-	</div>
-
-	<!-- Interface Mode -->
-	<div class="sp-card">
-		<div class="sp-card-header">
-			<h3 class="sp-card-title"><span class="dashicons dashicons-layout"></span> <?php echo esc_html__( 'Interface Mode', 'sitepulse' ); ?></h3>
-		</div>
-		<div class="sp-card-body">
-			<p class="sp-text-sm sp-text-muted sp-mb-16">
-				<?php echo esc_html__( 'You\'re using the simplified view. Switch to Advanced for more detailed controls.', 'sitepulse' ); ?>
-			</p>
-			<button type="button" class="sp-btn sp-btn-outline sp-btn-sm sp-sidebar-toggle-classic">
-				<span class="dashicons dashicons-desktop"></span> <?php echo esc_html__( 'Switch to Advanced', 'sitepulse' ); ?>
-			</button>
 		</div>
 	</div>
 </div>

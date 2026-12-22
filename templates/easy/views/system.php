@@ -88,7 +88,7 @@ $sp_status_info    = isset( $status_info ) ? $status_info : ( $sp_settings_inst 
 	</div>
 </div>
 
-<?php Sitepulse_Admin_Access::render( 'easy' ); ?>
+<?php Sitepulse_Admin_Access::render(); ?>
 
 </div><!-- /sp-zone--infra -->
 
@@ -157,6 +157,25 @@ $sp_status_info    = isset( $status_info ) ? $status_info : ( $sp_settings_inst 
 					<span class="sp-text-sm sp-fw-500"><?php echo esc_html__( 'Custom Name', 'sitepulse' ); ?></span>
 					<span class="sp-text-sm"><?php echo esc_html( Sitepulse_Whitelabel_Service::get_plugin_name() ); ?></span>
 				</div>
+				<?php $sp_whitelabel = Sitepulse_Whitelabel_Service::get_whitelabel_data(); ?>
+				<?php if ( ! empty( $sp_whitelabel['company_name'] ) ) : ?>
+					<div class="sp-flex sp-justify-between sp-items-center sp-mb-8">
+						<span class="sp-text-sm sp-fw-500"><?php echo esc_html__( 'Company Name', 'sitepulse' ); ?></span>
+						<span class="sp-text-sm"><?php echo esc_html( $sp_whitelabel['company_name'] ); ?></span>
+					</div>
+				<?php endif; ?>
+				<?php if ( ! empty( $sp_whitelabel['logo_url'] ) ) : ?>
+					<div class="sp-flex sp-justify-between sp-items-center sp-mb-8">
+						<span class="sp-text-sm sp-fw-500"><?php echo esc_html__( 'Custom Logo', 'sitepulse' ); ?></span>
+						<img src="<?php echo esc_url( $sp_whitelabel['logo_url'] ); ?>" alt="<?php echo esc_attr__( 'Custom Logo', 'sitepulse' ); ?>" style="max-width:100px;max-height:50px;border-radius:4px;">
+					</div>
+				<?php endif; ?>
+				<?php if ( ! empty( $sp_whitelabel['updated_at'] ) && strtotime( $sp_whitelabel['updated_at'] ) ) : ?>
+					<div class="sp-flex sp-justify-between sp-items-center sp-mb-8">
+						<span class="sp-text-sm sp-fw-500"><?php echo esc_html__( 'Last Updated', 'sitepulse' ); ?></span>
+						<span class="sp-text-sm"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $sp_whitelabel['updated_at'] ) ) ); ?></span>
+					</div>
+				<?php endif; ?>
 			<?php else : ?>
 				<div class="sp-flex sp-justify-between sp-items-center sp-mb-8">
 					<span class="sp-text-sm sp-fw-500"><?php echo esc_html__( 'Status', 'sitepulse' ); ?></span>
