@@ -114,7 +114,7 @@ class Sitepulse_Remote_Updates {
 		if ( ! $items || count( $items ) > self::MAX_ITEMS || ! is_int( $wait ) || $wait < 5 || $wait > 240 || null === $what || ! ( null === $safe || ( is_string( $safe ) && '' !== $safe ) ) ) {
 			return self::failed( 'invalid_arguments' );
 		}
-		if ( self::running() || Sitepulse_Remote_Recovery::running() ) {
+		if ( self::running() || Sitepulse_Remote_Recovery::running() || Sitepulse_Remote_Install::running() ) {
 			return self::failed( 'update_running' );
 		}
 

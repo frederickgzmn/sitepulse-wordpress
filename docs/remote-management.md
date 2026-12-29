@@ -12,11 +12,11 @@ Remote management works on a site only when all of these are true:
 4. The site administrator has not turned on **Block remote management** in SitePulse's settings.
 5. The site has checked in.
 
-Updates need nothing else. Backups need UpdraftPlus 1.26 or later, or BackWPup 5.x, installed and active: without one, the API does not queue backup commands and updates run without a backup first.
+Updates need nothing else. Backups need UpdraftPlus 1.26 or later, or BackWPup 5.x, installed and active: without one, the API does not queue backup commands and updates run without a backup first. The dashboard can install and activate one of the two on a site that has none (see "Installing a backup plugin").
 
 The site checks in even when 3 and 4 are false, so the dashboard can show why remote management is off. Remote management is not available yet on multisite networks or when SitePulse Pro is active; those sites do not check in.
 
-Out of scope for remote actions, by design: restoring or deleting backups, installing, deleting or uploading plugins and themes, and backup storage credentials. Updates always come from WordPress's own update process (WordPress.org or a premium plugin's own updater), never from api.sitepulse.me.
+Out of scope for remote actions, by design: restoring or deleting backups, installing (other than UpdraftPlus or BackWPup from WordPress.org, see "Installing a backup plugin"), deleting or uploading plugins and themes, and backup storage credentials. Updates always come from WordPress's own update process (WordPress.org or a premium plugin's own updater), never from api.sitepulse.me.
 
 ## Signing
 
@@ -116,11 +116,11 @@ Called every `check_in_seconds` (5 minutes while active, hourly otherwise). The 
   ],
   "cron": { "url": "https://shop.example/wp-cron.php", "disabled": false, "late": 40 },
   "wp_admin": { "reachable": true, "status": 302, "login_status": 200, "ms": 184, "error": null, "checked_at": "2026-10-18T22:10:00Z" },
-  "features": ["safe_update"]
+  "features": ["safe_update", "install_backup_plugin"]
 }
 ```
 
-`features` lists what the plugin runs beyond the commands every version runs: `safe_update` means it runs safe updates (`backup_parts` and `safe_update` in update commands, the visual check before the update, `restore_backup` and `rollback_item`; see "Safe updates"). The API offers safe updates only to a site whose last check-in reported it, and the status (`POST /api/portal/remote-management`) repeats it in `site.features`; older plugins send no `features`. `cron` (plugin 1.5 and later; see "WP-Cron") is the site's `wp-cron.php`, whether `DISABLE_WP_CRON` is set, and `late`, the seconds the most overdue scheduled task had waited at the check-in. `wp_admin` (plugin 1.5 and later; see "wp-admin reachability") is the plugin's last check that the site's own server can reach its wp-admin. `backup_providers` lists every active backup plugin; `backup_provider` is the one SitePulse manages, or `null` when neither UpdraftPlus nor BackWPup is active. With both active, SitePulse manages the one picked in the dashboard (`remote_management.backup_provider` below) while it is active and supported; otherwise the supported one with the most recent successful backup, and UpdraftPlus when neither has one. Response:
+`features` lists what the plugin runs beyond the commands every version runs: `safe_update` means it runs safe updates (`backup_parts` and `safe_update` in update commands, the visual check before the update, `restore_backup` and `rollback_item`; see "Safe updates"). The API offers safe updates only to a site whose last check-in reported it, and the status (`POST /api/portal/remote-management`) repeats it in `site.features`; older plugins send no `features`. `install_backup_plugin` means it runs the command of that name (see "Installing a backup plugin"), which the API queues only for a site that reported it. `cron` (plugin 1.5 and later; see "WP-Cron") is the site's `wp-cron.php`, whether `DISABLE_WP_CRON` is set, and `late`, the seconds the most overdue scheduled task had waited at the check-in. `wp_admin` (plugin 1.5 and later; see "wp-admin reachability") is the plugin's last check that the site's own server can reach its wp-admin. `backup_providers` lists every active backup plugin; `backup_provider` is the one SitePulse manages, or `null` when neither UpdraftPlus nor BackWPup is active. With both active, SitePulse manages the one picked in the dashboard (`remote_management.backup_provider` below) while it is active and supported; otherwise the supported one with the most recent successful backup, and UpdraftPlus when neither has one. Response:
 
 ```json
 {
@@ -291,6 +291,7 @@ The dashboard calls these with signed portal requests (see "Dashboard (portal) e
 | `set_auto_updates` | `kind` (`plugin` or `theme`), `items` (1–200), `enabled` | 3 |
 | `restore_backup` | `safe_update`, `provider` (`updraftplus`), `job` (the backup's nonce), `kind` (`plugin` or `theme`), `item` | 5 |
 | `rollback_item` | `safe_update`, `kind`, `item`, `version` (the version installed before the safe update) | 5 |
+| `install_backup_plugin` | `provider`: `updraftplus` or `backwpup` | 6 |
 
 Only a safe update queues `restore_backup` and `rollback_item` (see "Safe updates"); `commands/create` does not accept them.
 
@@ -306,6 +307,37 @@ All three answer `no_backup_plugin` when no supported backup plugin is active (t
 
 - **UpdraftPlus** `backup_now` queues UpdraftPlus's own "Backup Now" (labelled "SitePulse") as a one-off WordPress cron event, so it starts at the next cron run and uses the storage set up in UpdraftPlus. `plugins` and `themes` back up the database and only that folder. `cancel_backup` stops running jobs the way UpdraftPlus's "Delete" link does and removes backups SitePulse queued that have not started.
 - **BackWPup** `backup_now` runs BackWPup's own "Backup Now" job, which, like its button, keeps the archive on this server; for `plugins` and `themes` the job saves the database and only that folder. `cancel_backup` aborts the running job, which BackWPup ends with a warning and without its archive: it is reported as a backup that is not `ok`.
+
+### Installing a backup plugin
+
+`install_backup_plugin` installs UpdraftPlus or BackWPup on a site that has no backup plugin SitePulse can use, and activates it. It is built so that it can install nothing else and leaves a site that it cannot check as it is:
+
+- **Two plugins, by name.** The command carries only `provider`, `updraftplus` or `backwpup`. The plugin keeps the list of the two itself, with each one's WordPress.org slug and main file; any other argument (an address, a file, a version) is ignored, and any other `provider` answers `invalid_arguments`. api.sitepulse.me never sends code or the address of a package.
+- **WordPress.org's package, WordPress's installer.** The plugin asks WordPress.org for the plugin's current release, as the "Add Plugin" screen does, and accepts only a package at `https://downloads.wordpress.org/plugin/<slug>[.<version>].zip` (`no_package` otherwise). WordPress's own upgrader downloads, verifies and unpacks it, and never replaces a plugin that is already there.
+- **Only what the site can run and SitePulse can use.** A release that needs a newer PHP or WordPress is not installed (`requirements`), nor one SitePulse could not back the site up with (`unsupported_version`: an UpdraftPlus before 1.26, a BackWPup that is not 5.x).
+- **A plugin that is already installed is only activated**, also in another folder (a copy uploaded by hand, a premium edition); one that is already active is left as it is, and the command is `done`.
+- **One backup plugin.** The API does not queue the command for a site that reported a supported backup plugin (409), and the plugin answers `backup_plugin_active` when the other supported one is active.
+- **Checked before and after.** The plugin first loads the site's pages as before an update (see "Update commands", step 4): a site that already fails, or cannot load its own home page, gets nothing installed (`site_unhealthy`, `health_check_unavailable`). After the activation it loads them again; when a page breaks, or SitePulse's error log has a fatal error in the plugin's files, the plugin is deactivated again (`health_check_failed`, with `problems`).
+- **A failed activation changes nothing else.** WordPress loads a plugin before it records it as active: a plugin whose code fails, or that WordPress refuses, stays inactive (`activation_failed`, with WordPress's or PHP's `message`).
+- **Interrupted requests.** The command runs once, in a WordPress cron request, like a recovery. When that request ends before it answers (a PHP time limit, a fatal error), the next cron run does not try again: it deactivates a plugin that was activated but not checked and answers `interrupted`, or `activation_failed` when the activation itself ended the request.
+
+It shares the rules of the update and recovery commands: the same checks at its receipt (`cannot_update`, `not_enough_disk`, `update_running`), one of them at a time on a site, `running` reported when it starts, a `command-progress` report with phase `installing`, `expired` when it could not start within 60 minutes of its receipt, `blocked` when the site's administrator blocked remote management before it started, 6 hours for its result, and held while a safe update runs or waits for a choice. Only a `manager` may queue it. The API refuses it (409, with a message for the user) when the site's plugin does not report `install_backup_plugin`, when the site already reported a supported backup plugin, when WordPress cannot write files on the site (`can_update` false in its inventory), and while another `install_backup_plugin` of the site is queued or running. Rollouts do not take it.
+
+The status (`POST /api/portal/remote-management`, as `backup_install`) and `updates/overview` (as each site's `backup.install`) tell the dashboard whether it may ask now: `{ "available", "reason", "last" }`. `reason` is `null` when it may, or `not_active`, `plugin_too_old` (the site's SitePulse plugin does not report `install_backup_plugin`), `has_backup_plugin`, `cannot_update` or `installing` (one is queued or running). `last` is the site's newest `install_backup_plugin` command, or `null`: `{ "id", "provider", "status", "error", "message", "problems", "requested_by", "created_at", "finished_at" }`, with `message` and each of up to five `problems` cut to 300 characters. When a command is `done` with a plugin that is active and supported, the API takes it as the site's `backup_provider` at once, so its backups can be asked for right away; the site's next check-in reports it itself. After every `done`, the API also queues `refresh_inventory` for the user who asked, so the plugin's schedules and backups show within about a minute.
+
+`result`, when the plugin was found or installed: `{ "provider", "file", "version", "supported", "installed", "active" }` and, when `done`, `"activated"`. `installed` is whether this command installed it, `activated` whether it activated it, `active` whether it is active now, and `supported` whether SitePulse can back the site up with that version (`false` for an old copy that was already there: update it). A plugin this command installed and could not activate, or deactivated again, stays installed and inactive, so that the site's administrator can look at it, activate it or delete it (which also removes what it stored) on the Plugins screen. After the command, the site sends its inventory at its next check-in, and the check-in reports the new `backup_provider`; the activation is also a `plugin.activated` event.
+
+| Error | Meaning |
+|---|---|
+| `invalid_arguments` | `provider` is not `updraftplus` or `backwpup` |
+| `backup_plugin_active` | The other supported backup plugin is active |
+| `site_unhealthy`, `health_check_unavailable` | A page of the site already fails, or the site cannot load its own home page; nothing was installed |
+| `no_package` | WordPress.org could not be reached, or did not offer its own package for the plugin |
+| `requirements`, `unsupported_version` | The current release needs a newer PHP or WordPress, or is one SitePulse cannot use; nothing was installed |
+| `install_failed` | WordPress could not download or install the package (`result.message` says why, when WordPress does) |
+| `activation_failed` | The plugin could not be activated; it is installed and inactive |
+| `health_check_failed` | A page broke after the activation; the plugin was deactivated again (`result.problems`) |
+| `interrupted` | The request running the command stopped before it answered |
 
 ### Backup preset format
 
@@ -346,7 +378,7 @@ Result: `done` when every item is up to date afterwards, otherwise `failed` with
 - **Redelivery:** a command that was never delivered is queued again for another 15 minutes, up to 3 attempts (`attempts`), within 45 minutes of its creation. After that, it expires, so an old request never comes back to life.
 - **No answer:** a delivered command without a result expires with `no_result` after 1 hour, or 6 hours for update and recovery (`restore_backup`, `rollback_item`) commands. Such a command is never resent automatically, because the site may have run it.
 - **Retry:** `commands/retry` queues a copy of a `failed`, `expired` or `cancelled` command as a new command with `retry_of` set to the original. A safe update's commands (its update, `restore_backup`, `rollback_item`) are not retried this way (409): undo it again from the safe update, or start a new one.
-- **One update at a time:** a site runs one update or recovery command at a time (the plugin answers `update_running` to another), so a check-in delivers at most one of them, and none while another is `sent` or `running`. Update commands waiting their turn stay `queued`, oldest first, and their 15 minutes start again at each check-in, so they wait as long as the update before them takes; they expire only when the site stops checking in. A safe update that runs or waits for a choice holds the other update and recovery commands the same way (see "Safe updates"). Other commands are delivered as usual.
+- **One update at a time:** a site runs one update, recovery or `install_backup_plugin` command at a time (the plugin answers `update_running` to another), so a check-in delivers at most one of them, and none while another is `sent` or `running`. Update commands waiting their turn stay `queued`, oldest first, and their 15 minutes start again at each check-in, so they wait as long as the update before them takes; they expire only when the site stops checking in. A safe update that runs or waits for a choice holds the other update and recovery commands the same way (see "Safe updates"). Other commands are delivered as usual.
 
 A command expires 15 minutes after it is created unless it was delivered. The plugin runs up to 20 commands per check-in, in WordPress's background (cron) request. It remembers the ids of the last 50 commands so it never runs one twice, answers `expired` for a command whose `expires_at` has passed, and answers `unsupported_command` for types it does not know.
 
@@ -395,7 +427,7 @@ During a safe update, once its backup is done, the plugin asks whether it may up
 
 While it runs an update or recovery command, the plugin says how far it is whenever that changes (a new phase, the backup's progress, the next item): `{ "id": "<command id>", "progress": { "phase", "percent", "backup", "done", "total", "item" } }`, answered `{ "success": true }`. The API keeps the latest report of a delivered (`sent` or `running`) update or recovery command of the site, with the time it arrived (`progress_at`), and ignores others.
 
-- `phase`: `backup`, `visual` (waiting for the safe update's scan before the update), `baseline`, `updating`, or for recovery commands `restoring` and `installing`.
+- `phase`: `backup`, `visual` (waiting for the safe update's scan before the update), `baseline`, `updating`, or for recovery commands `restoring` and `installing` (also `install_backup_plugin`).
 - `percent`: how far the update itself is, 0–100: 0 while it waits for its backup or the visual check, 5 during the health baseline, then 10 plus the share of items done; `null` when the plugin cannot tell (a recovery).
 - `backup`: during the `backup` phase, `{ "percent", "stage" }`: the backup plugin's own progress (UpdraftPlus's six-stage progress bar, in which an upload of the first archives while the others are still zipped (`partialclouduploading`) stays at the second stage; BackWPup's step percent; `null` when it does not say) and its stage (UpdraftPlus's job status, BackWPup's step, `queued` before it starts); otherwise `null`.
 - `done` and `total` (up to 500): items updated so far, of all; `item`: the one updating now (or the one a recovery acts on).
@@ -738,3 +770,4 @@ It is not shipped with the plugin.
 3. **Updates:** `update_plugins`, `update_themes`, `update_core` and `set_auto_updates`; update policies (security and minor updates automatic, major updates manual, 3-day wait, 1–5 am window) with automatic updates; pre-checks, a backup first, one update at a time with health checks and rollback; a visual check after updates; warnings about security updates and other management tools.
 4. **Extras:** performance impact of each update, daily performance and fatal errors, site activity timeline, monthly client reports, failure notifications by email, Slack and webhook.
 5. **Safe updates:** a plugin or theme updated between two visual scans after a backup of that folder and the database, the `visual_change` notification, and restoring that backup (UpdraftPlus) or rolling the item back.
+6. **Installing a backup plugin:** `install_backup_plugin` for a site without one: UpdraftPlus or BackWPup from WordPress.org, activated and checked.

@@ -218,6 +218,7 @@ require_once SITEPULSE_CLASS_PATH . 'remote_health.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_activity.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_updates.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_recovery.php';
+require_once SITEPULSE_CLASS_PATH . 'remote_install.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_management.php';
 // Whether the site's own server can reach its wp-admin.
 require_once SITEPULSE_CLASS_PATH . 'admin_access.php';
@@ -343,6 +344,7 @@ class Sitepulse_Loader {
 		Sitepulse_Remote_Management::unschedule();
 		Sitepulse_Remote_Updates::unschedule();
 		Sitepulse_Remote_Recovery::unschedule();
+		Sitepulse_Remote_Install::unschedule();
 
 		// Stop checking that wp-admin can be reached
 		Sitepulse_Admin_Access::unschedule();

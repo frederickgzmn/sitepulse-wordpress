@@ -67,7 +67,7 @@ class Sitepulse_Remote_Management {
 	const REFUSALS = array( 'malformed_headers', 'request_expired', 'invalid_signature', 'request_replayed', 'site_blocked' );
 
 	/** What this version runs beyond the base commands, reported at check-in: the API offers safe updates only to sites that report safe_update. */
-	const FEATURES = array( 'safe_update' );
+	const FEATURES = array( 'safe_update', 'install_backup_plugin' );
 
 	/** Seconds until the first check-in once the site can connect. */
 	const FIRST_CHECK_IN_DELAY = 60;
@@ -124,6 +124,7 @@ class Sitepulse_Remote_Management {
 		Sitepulse_Remote_Backups::init();
 		Sitepulse_Remote_Updates::init();
 		Sitepulse_Remote_Recovery::init();
+		Sitepulse_Remote_Install::init();
 
 		// Keep the check-in scheduled from dashboard and cron requests; page views skip the check.
 		if ( is_admin() || wp_doing_cron() ) {
@@ -1040,6 +1041,10 @@ class Sitepulse_Remote_Management {
 			return Sitepulse_Remote_Recovery::run_command( $id, $type, $args );
 		}
 
+		if ( in_array( $type, Sitepulse_Remote_Install::COMMANDS, true ) ) {
+			return Sitepulse_Remote_Install::run_command( $id, $args );
+		}
+
 		return self::command_result( 'failed', null, 'unsupported_command' );
 	}
 
@@ -1081,6 +1086,8 @@ class Sitepulse_Remote_Management {
 			'restore_backup'      => sprintf( __( 'restore %s and the database from the backup taken before its update', 'sitepulse' ), is_string( $args['item'] ?? null ) ? $args['item'] : '' ),
 			/* translators: 1: plugin file or theme folder, 2: version */
 			'rollback_item'       => sprintf( __( 'roll %1$s back to %2$s', 'sitepulse' ), is_string( $args['item'] ?? null ) ? $args['item'] : '', is_string( $args['version'] ?? null ) ? $args['version'] : '' ),
+			/* translators: %s: name of a backup plugin */
+			'install_backup_plugin' => sprintf( __( 'install and activate %s', 'sitepulse' ), Sitepulse_Remote_Install::name( is_string( $args['provider'] ?? null ) ? $args['provider'] : '' ) ),
 		);
 
 		return $labels[ $type ] ?? $type;
