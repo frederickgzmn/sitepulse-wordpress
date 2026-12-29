@@ -228,6 +228,26 @@ final class RemoteInstallTest extends Sitepulse_Test_Case {
         );
     }
 
+    /** @dataProvider outdatedCopies */
+    public function test_an_inactive_copy_sitepulse_cannot_use_is_not_activated(string $provider, string $file, string $version): void {
+        $this->plugin($file, $version);
+
+        $result = $this->install(array('provider' => $provider));
+
+        $this->assertSame(array('status' => 'failed', 'result' => array('provider' => $provider, 'file' => $file, 'version' => $version, 'supported' => false, 'installed' => false, 'active' => false), 'error' => 'outdated_copy'), $result);
+        $this->assertSame(array(), Sitepulse_Test_Upgrades::$calls, 'Nothing is asked of WordPress.org, installed, activated or checked.');
+        $this->assertFalse(is_plugin_active($file));
+        $this->assertNull($this->job());
+    }
+
+    public static function outdatedCopies(): array {
+        return array(
+            'an UpdraftPlus before 1.26' => array('updraftplus', self::UPDRAFTPLUS, '1.25.9'),
+            'a BackWPup 4' => array('backwpup', self::BACKWPUP, '4.1.7'),
+            'a BackWPup 4 in another folder' => array('backwpup', 'backwpup-pro/backwpup.php', '4.1.7'),
+        );
+    }
+
     public function test_a_plugin_that_is_active_is_left_as_it_is(): void {
         $this->plugin(self::UPDRAFTPLUS, '1.25.1');
         update_option('active_plugins', array(self::UPDRAFTPLUS));

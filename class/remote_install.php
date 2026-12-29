@@ -249,6 +249,14 @@ class Sitepulse_Remote_Install {
 		if ( '' !== $file && is_plugin_active( $file ) ) {
 			return self::done( $provider, $file, false, false );
 		}
+		// An inactive copy SitePulse could not back the site up with is not turned on: its
+		// administrator updates or deletes it first.
+		if ( '' !== $file ) {
+			$copy = self::details( $provider, $file, false, false );
+			if ( ! $copy['supported'] ) {
+				return self::failed( 'outdated_copy', $copy );
+			}
+		}
 
 		$baseline = Sitepulse_Remote_Health::check();
 		$unusable = Sitepulse_Remote_Health::baseline_error( $baseline );
