@@ -229,6 +229,7 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 
 == Changelog ==
 = 1.5.3 =
+* New: your SitePulse dashboard can install and activate a backup plugin, UpdraftPlus or BackWPup, on a connected site that has none. The plugin comes from WordPress.org through WordPress's own installer. SitePulse checks the site's pages before and after, and deactivates the plugin again when a page breaks. A copy that is installed but inactive is only activated, and an outdated copy is refused. A site that blocks remote management is left alone.
 * Changed: SitePulse now has one dashboard. The Advanced view (the classic dashboard) is retired: every SitePulse screen opens in the dashboard that was called the Simple view, and the switch between the two is gone. Hook timings are under Plugin Activity, outgoing requests under External Requests, and slow queries and autoloaded options on the Dashboard. If you had chosen the Advanced view, the dashboard tells you so once. Collected data is not changed.
 * Changed: the setup wizard has two steps, tracking and the first check-up, because there is no dashboard left to choose.
 * Fixed: on the Settings screen, Email Blocking offered two modes that do not exist, so the mode could only be changed in the Advanced view. It now offers the three real modes and shows the one in use.
@@ -242,12 +243,12 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 * Fixed: a site with the right license could stay refused for good when it no longer had the remote management key that the dashboard had replaced (a database restored from an older backup, a plugin deleted and installed again, a copy of another site). The site now proves itself with its next site report, at once when a check-in is refused for the first time, and remote management works again.
 * Changed: when "Get connection key" or "Check connection" is refused because of the license or the key, the site registers again at once and tries one more time. If that fails, the connection box says what SitePulse needs.
 * Changed: the messages about SitePulse Pro now say that the SitePulse Pro plugin is discontinued and that SitePulse Pro is the dashboard at sitepulse.me.
-
-= 1.5.2 =
-* Fixed: a fatal error on the site shows WordPress's "There has been a critical error on this website" page again, and recovery mode can start. With SitePulse active, visitors got a blank page instead.
 * Fixed: SitePulse no longer interferes with the recovery email WordPress sends after a fatal error, which carries the link to recovery mode.
 * Fixed: the SitePulse Pro banner is no longer shown on a white-labelled site, on a site the dashboard already manages, or on a multisite network.
 * Fixed: when code throws an error during a remote update, the site leaves maintenance mode and goes back to the previous version at once.
+
+= 1.5.2 =
+* Fixed: a fatal error on the site shows WordPress's "There has been a critical error on this website" page again, and recovery mode can start. With SitePulse active, visitors got a blank page instead.
 * Changed: the dashboard banner and the readme now point to SitePulse Pro, the paid dashboard, and its 14-day trial instead of an early-access waitlist.
 
 = 1.5.1 =
