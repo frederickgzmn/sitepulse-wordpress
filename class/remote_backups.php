@@ -145,6 +145,17 @@ class Sitepulse_Remote_Backups {
 	}
 
 	/**
+	 * @param string $id      updraftplus or backwpup.
+	 * @param string $version The plugin's version.
+	 * @return bool Whether SitePulse can back the site up with that version: UpdraftPlus 1.26 or later, BackWPup 5.
+	 */
+	public static function supports( $id, $version ) {
+		return 'updraftplus' === $id
+			? version_compare( $version, self::UPDRAFTPLUS_MIN_VERSION, '>=' )
+			: 'backwpup' === $id && self::BACKWPUP_MAJOR === explode( '.', $version )[0];
+	}
+
+	/**
 	 * Run a backup command from the dashboard with the managed backup plugin.
 	 *
 	 * @param string $type          backup_now, cancel_backup or apply_backup_preset.
@@ -301,7 +312,7 @@ class Sitepulse_Remote_Backups {
 		return array(
 			'id'        => 'updraftplus',
 			'version'   => $version,
-			'supported' => version_compare( $version, self::UPDRAFTPLUS_MIN_VERSION, '>=' ),
+			'supported' => self::supports( 'updraftplus', $version ),
 		);
 	}
 
@@ -317,7 +328,7 @@ class Sitepulse_Remote_Backups {
 		return array(
 			'id'        => 'backwpup',
 			'version'   => $version,
-			'supported' => self::BACKWPUP_MAJOR === explode( '.', $version )[0],
+			'supported' => self::supports( 'backwpup', $version ),
 		);
 	}
 
