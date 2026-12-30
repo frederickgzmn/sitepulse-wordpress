@@ -224,7 +224,7 @@
   "222": "backend/remote_management.php",
   "223": "remote-management.php",
   "224": "ActionScheduler_Store",
-  "225": "CLAUDE.md",
+  "225": "docs/DEVELOPMENT.md",
   "226": "sitepulse_test_post_type",
   "227": "remote-api-mock.php"
 }
