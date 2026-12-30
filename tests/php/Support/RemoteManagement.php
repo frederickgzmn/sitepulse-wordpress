@@ -240,7 +240,13 @@ final class Sitepulse_Test_Upgrades {
 }
 Sitepulse_Test_WP::rememberClassDefaults(Sitepulse_Test_Upgrades::class);
 
-class Automatic_Upgrader_Skin {}
+/** Like WordPress's skin for updates without a screen: it keeps what the upgrader says, and the installation's result. */
+class Automatic_Upgrader_Skin {
+    public $result = null;
+    private $messages = array();
+    public function feedback($feedback) { $this->messages[] = $feedback; }
+    public function get_upgrade_messages() { return $this->messages; }
+}
 abstract class Sitepulse_Test_Upgrader {
     public $skin;
     public function __construct($skin = null) { $this->skin = $skin; }
@@ -255,7 +261,7 @@ abstract class Sitepulse_Test_Upgrader {
     public function install($package, $args = array()) {
         Sitepulse_Test_Upgrades::$calls[] = array('install', $package, $args);
         $outcome = Sitepulse_Test_Upgrades::$outcomes['install:' . $package] ?? null;
-        return $outcome ? $outcome() : new WP_Error('download_failed', 'Not Found');
+        return $outcome ? $outcome($this) : new WP_Error('download_failed', 'Not Found');
     }
     protected function run($kind, $id, array $args = array()) {
         Sitepulse_Test_Upgrades::$calls[] = array('upgrade', $kind, $id);

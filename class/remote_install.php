@@ -261,7 +261,14 @@ class Sitepulse_Remote_Install {
 		$baseline = Sitepulse_Remote_Health::check();
 		$unusable = Sitepulse_Remote_Health::baseline_error( $baseline );
 		if ( null !== $unusable ) {
-			return self::failed( $unusable );
+			// Which pages, and how they failed: a site in maintenance mode answers 503, for one.
+			return self::failed(
+				$unusable,
+				array(
+					'provider' => $provider,
+					'problems' => array_slice( Sitepulse_Remote_Health::problems( array(), $baseline ), 0, 5 ),
+				)
+			);
 		}
 
 		if ( '' === $file ) {
@@ -399,7 +406,8 @@ class Sitepulse_Remote_Install {
 	 * @return string|null Why it failed; null when WordPress installed it.
 	 */
 	private static function install( $package ) {
-		$upgrader = new Plugin_Upgrader( new Automatic_Upgrader_Skin() );
+		$skin     = new Automatic_Upgrader_Skin();
+		$upgrader = new Plugin_Upgrader( $skin );
 		// SitePulse reports the new plugin itself, as the command's result.
 		Sitepulse_Remote_Events::$updating = true;
 		try {
@@ -411,8 +419,17 @@ class Sitepulse_Remote_Install {
 		if ( true === $outcome ) {
 			return null;
 		}
+		if ( is_wp_error( $outcome ) ) {
+			return $outcome->get_error_message();
+		}
+		// WordPress gives the reason to its skin: the error of the installation, or the last thing
+		// it said, as "Download failed." with the server's answer.
+		if ( is_wp_error( $skin->result ) ) {
+			return $skin->result->get_error_message();
+		}
+		$said = $skin->get_upgrade_messages();
 
-		return is_wp_error( $outcome ) ? $outcome->get_error_message() : '';
+		return $said ? (string) end( $said ) : '';
 	}
 
 	/**
