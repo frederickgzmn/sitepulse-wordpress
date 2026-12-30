@@ -1,5 +1,7 @@
 # Repository Guidelines
 
+Read `docs/DEVELOPMENT.md` first: it has the full command list, the architecture and the workflow rules.
+
 ## Project Structure & Module Organization
 
 `loader.php` is the WordPress plugin bootstrap: it defines shared paths and settings, loads plugin classes and `inc/` helpers, and registers activation and deactivation hooks. `Sitepulse_Plugin` in `class/plugin.php` connects the request lifecycle to the admin handler in `class/backend.php` and the public handler in `class/frontend.php`. Keep reusable plugin components in `class/`, REST and cron helpers in `inc/`, PHP views in `templates/`, browser assets in `assets/`, and translations in `languages/`. `blueprint.json` configures the disposable WordPress Playground demo.
@@ -17,6 +19,10 @@ No formatter or linter enforces a style. Existing PHP components use lowercase, 
 PHPUnit tests live in `tests/php/`; Node test-runner tests live in `tests/js/`. PHP tests execute production code with isolated WordPress boundary doubles and a disposable filesystem. JavaScript tests execute the shipped scripts with jsdom and real jQuery. Keep test-only helpers out of production code, cover observable behavior and failure paths, and run both suites before submitting changes. These suites do not replace a real WordPress integration check; use the Playground blueprint when a change needs runtime validation.
 
 CI enforces 100% executable-line coverage for all first-party PHP (including templates, loader, and uninstall) and JavaScript. Run `XDEBUG_MODE=coverage composer test:coverage` with Xdebug 3 and `npm run test:coverage`. Preserve the complete production scope; branch and method/function metrics are separate from the line gate.
+
+## Deprecation & Compatibility
+
+Never rename or remove a public hook, function, method, constant, REST route or stored option directly: follow `DEPRECATING.md`. When changing how SitePulse wraps hooks, orders plugins, handles errors or calls UpdraftPlus or BackWPup, and before each release, follow `docs/COMPATIBILITY.md`.
 
 ## Commit & Pull Request Guidelines
 

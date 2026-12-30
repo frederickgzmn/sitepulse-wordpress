@@ -215,13 +215,13 @@
 - `Project Structure & Module Organization` --references--> `Sitepulse_Plugin`  [INFERRED]
   AGENTS.md → class/plugin.php
 - `Architecture` --references--> `Sitepulse_CurLoader`  [INFERRED]
-  CLAUDE.md → class/curloader.php
+  docs/DEVELOPMENT.md → class/curloader.php
 - `Architecture` --references--> `Sitepulse_Plugin`  [INFERRED]
-  CLAUDE.md → class/plugin.php
+  docs/DEVELOPMENT.md → class/plugin.php
 - `Architecture` --references--> `Sitepulse_Plugin_Profiler`  [INFERRED]
-  CLAUDE.md → class/plugin_profiler.php
+  docs/DEVELOPMENT.md → class/plugin_profiler.php
 - `Architecture` --references--> `Sitepulse_Profiler`  [INFERRED]
-  CLAUDE.md → class/profiler.php
+  docs/DEVELOPMENT.md → class/profiler.php
 
 ## Import Cycles
 - None detected.
