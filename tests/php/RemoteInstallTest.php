@@ -260,19 +260,20 @@ final class RemoteInstallTest extends Sitepulse_Test_Case {
     }
 
     /** @dataProvider unusableBaselines */
-    public function test_nothing_is_installed_on_a_site_whose_pages_fail_or_cannot_be_checked(array $page, string $error): void {
+    public function test_nothing_is_installed_on_a_site_whose_pages_fail_or_cannot_be_checked(array $page, string $error, string $problem): void {
         $this->updraftplusAtWordpressOrg();
         Sitepulse_Test_Upgrades::$pages[home_url('/')] = $page;
 
-        $this->assertSame(array('status' => 'failed', 'result' => null, 'error' => $error), $this->install());
+        $this->assertSame(array('status' => 'failed', 'result' => array('provider' => 'updraftplus', 'problems' => array(home_url('/') . ': ' . $problem)), 'error' => $error), $this->install(), 'The dashboard is told which page failed, and how.');
         $this->assertSame(array(), Sitepulse_Test_Upgrades::$calls);
         $this->assertNull($this->job());
     }
 
     public static function unusableBaselines(): array {
         return array(
-            'a page that fails' => array(array('status' => 500), 'site_unhealthy'),
-            'a site that cannot load its own pages' => array(array('status' => 0), 'health_check_unavailable'),
+            'a page that fails' => array(array('status' => 500), 'site_unhealthy', 'HTTP 500'),
+            'a site in maintenance mode' => array(array('status' => 503), 'site_unhealthy', 'HTTP 503'),
+            'a site that cannot load its own pages' => array(array('status' => 0), 'health_check_unavailable', 'no answer'),
         );
     }
 
@@ -326,6 +327,8 @@ final class RemoteInstallTest extends Sitepulse_Test_Case {
     public static function failedInstalls(): array {
         return array(
             'WordPress says why' => array(static function () { return new WP_Error('download_failed', "<strong>Download failed.</strong> Not Found\nmore"); }, array('provider' => 'updraftplus', 'message' => 'Download failed. Not Found')),
+            'WordPress tells its skin that the download failed' => array(static function ($upgrader) { $upgrader->skin->feedback('Downloading installation package from <span>https://downloads.wordpress.org/plugin/updraftplus.1.26.9.zip</span>&#8230;'); $upgrader->skin->feedback('Download failed. cURL error 7: Failed to connect to downloads.wordpress.org port 443'); return array(); }, array('provider' => 'updraftplus', 'message' => 'Download failed. cURL error 7: Failed to connect to downloads.wordpress.org port 443')),
+            'WordPress tells its skin why the installation failed' => array(static function ($upgrader) { $upgrader->skin->result = new WP_Error('mkdir_failed_destination', 'Could not create directory.'); $upgrader->skin->feedback('Could not create directory. /var/www/wp-content/plugins/updraftplus/'); $upgrader->skin->feedback('Plugin installation failed.'); return array(); }, array('provider' => 'updraftplus', 'message' => 'Could not create directory.')),
             'WordPress says nothing' => array(static function () { return false; }, array('provider' => 'updraftplus')),
             'the plugin is not there afterwards' => array(static function () { return true; }, array('provider' => 'updraftplus')),
         );
