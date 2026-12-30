@@ -231,13 +231,13 @@
 - `Project Structure & Module Organization` --references--> `Sitepulse_Plugin`  [INFERRED]
   AGENTS.md → class/plugin.php
 - `Testing notes` --references--> `Sitepulse_Test_Backups`  [INFERRED]
-  CLAUDE.md → tests/php/Support/RemoteManagement.php
+  docs/DEVELOPMENT.md → tests/php/Support/RemoteManagement.php
 - `Architecture` --references--> `Sitepulse_CurLoader`  [INFERRED]
-  CLAUDE.md → class/curloader.php
+  docs/DEVELOPMENT.md → class/curloader.php
 - `Architecture` --references--> `Sitepulse_Plugin`  [INFERRED]
-  CLAUDE.md → class/plugin.php
+  docs/DEVELOPMENT.md → class/plugin.php
 - `Architecture` --references--> `Sitepulse_Plugin_Profiler`  [INFERRED]
-  CLAUDE.md → class/plugin_profiler.php
+  docs/DEVELOPMENT.md → class/plugin_profiler.php
 
 ## Import Cycles
 - None detected.

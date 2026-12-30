@@ -203,7 +203,7 @@
 - WP_REST_Response
 - api_backend.php
 - Sitepulse_Plugin
-- CLAUDE.md
+- docs/DEVELOPMENT.md
 - TemplateRenderingTest
 - get_current_screen
 - Sitepulse_Test_Upgrades
@@ -239,13 +239,13 @@
 - `Project Structure & Module Organization` --references--> `Sitepulse_Plugin`  [INFERRED]
   AGENTS.md → class/plugin.php
 - `Testing notes` --references--> `Sitepulse_Test_Backups`  [INFERRED]
-  CLAUDE.md → tests/php/Support/RemoteManagement.php
+  docs/DEVELOPMENT.md → tests/php/Support/RemoteManagement.php
 - `Architecture` --references--> `Sitepulse_CurLoader`  [INFERRED]
-  CLAUDE.md → class/curloader.php
+  docs/DEVELOPMENT.md → class/curloader.php
 - `Architecture` --references--> `Sitepulse_Plugin`  [INFERRED]
-  CLAUDE.md → class/plugin.php
+  docs/DEVELOPMENT.md → class/plugin.php
 - `Architecture` --references--> `Sitepulse_Plugin_Profiler`  [INFERRED]
-  CLAUDE.md → class/plugin_profiler.php
+  docs/DEVELOPMENT.md → class/plugin_profiler.php
 
 ## Import Cycles
 - None detected.
@@ -656,7 +656,7 @@ Nodes (14): sitepulse_dismiss_getting_started(), sitepulse_enable_clear_curl_api
 Cohesion: 0.12
 Nodes (3): Sitepulse_Plugin, BackendCoverageTest, PluginAdditionalBehaviorTest
 
-### Community 218 - "CLAUDE.md"
+### Community 218 - "docs/DEVELOPMENT.md"
 Cohesion: 0.40
 Nodes (3): Commands, Repo workflow, Testing notes
 
