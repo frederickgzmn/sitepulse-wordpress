@@ -11,7 +11,6 @@ if ( ! defined( 'ABSPATH' ) )
 class Sitepulse_Backend {
 	private $plugin;
 	private $settings;
-	private $isSettingsPage = false;
 
 	private $pages = [];
 	public function __construct( $instance ) {
@@ -26,9 +25,7 @@ class Sitepulse_Backend {
 
 		add_action( 'admin_init', [ &$this, 'register_settings' ] );
 
-		add_action( 'current_screen', [ $this, 'wpdocs_this_screen' ] );
-
-		// Hide third-party admin notices on SitePulse pages in Easy Mode
+		// Hide third-party admin notices on SitePulse pages
 		add_action( 'admin_head', [ $this, 'suppress_admin_notices' ], 1 );
 
 		// Filter plugin name in Plugins list for whitelabel
@@ -124,36 +121,15 @@ class Sitepulse_Backend {
 			] );
 		}
 
-		// Page Analysis runs on its own script in both interfaces.
+		// Page Analysis runs on its own script.
 		if ( $current_screen && strpos( $current_screen->id, 'page_analysis' ) !== false ) {
 			self::enqueue_page_analysis_assets();
 		}
 
-		// If Easy Mode is active, load its assets instead of classic for all SitePulse pages
-		if ( class_exists( 'Sitepulse_Easy_Mode' ) && Sitepulse_Easy_Mode::is_enabled() ) {
-			if ( $current_screen && strpos( $current_screen->id, 'sitepulse' ) !== false ) {
-				Sitepulse_Easy_Mode::enqueue_assets();
-				return;
-			}
+		// Every SitePulse screen runs on the dashboard's assets.
+		if ( $current_screen && strpos( $current_screen->id, 'sitepulse' ) !== false ) {
+			Sitepulse_Easy_Mode::enqueue_assets();
 		}
-
-		if ( ! $this->isSettingsPage ) {
-			return;
-		}
-
-		// CSS sitepulse
-		wp_enqueue_style( $this->plugin->setPrefix( SITEPULSE_PREFIX . '_backend_style' ), SITEPULSE_ADMIN_ASSETS_CSS_URL . 'backend.css', [], filemtime( SITEPULSE_ADMIN_ASSETS_CSS_PATH . 'backend.css' ), 'all' );
-		// JS sitepulse
-		wp_enqueue_script( $this->plugin->setPrefix( SITEPULSE_PREFIX . '_backend_script' ), SITEPULSE_ADMIN_ASSETS_JS_URL . 'backend.js', [ 'jquery' ], filemtime( SITEPULSE_ADMIN_ASSETS_JS_PATH . 'backend.js' ), true );
-		wp_localize_script( $this->plugin->setPrefix( SITEPULSE_PREFIX . '_backend_script' ), 'SitePulse', [
-			'cron_confirm_message' => esc_js( __( 'Are you sure you want to disable WordPress cron? This will stop all scheduled tasks including updates, backups, and other automated processes.', 'sitepulse' ) ),
-			'email_blocking_confirm_message' => esc_js( __( 'Are you sure you want to block all outgoing emails? This will prevent password resets, notifications, and other important emails from being sent.', 'sitepulse' ) ),
-			'rest_url' => esc_url_raw( rest_url() ),
-			'nonce' => wp_create_nonce( 'wp_rest' ),
-		] );
-
-		wp_enqueue_style( 'sitepulse_bootstrap_css', SITEPULSE_ADMIN_ASSETS_URL . '/externals/bootstrap-5.3.8-dist/css/bootstrap.min.css', [], '5.3.8', 'all' );
-		wp_enqueue_script( 'sitepulse_bootstrap_js', SITEPULSE_ADMIN_ASSETS_URL . '/externals/bootstrap-5.3.8-dist/js/bootstrap.min.js', [], '5.3.8', true );
 	}
 
 	/**
@@ -221,32 +197,10 @@ class Sitepulse_Backend {
 		] );
 	}
 
-	public function wpdocs_this_screen() {
-		$current_screen = get_current_screen();
-
-		$this->isSettingsPage = in_array( $current_screen->id, $this->pages );
-
-		// Also enqueue scripts for dashboard page (main sitepulse page)
-		if ( ! $this->isSettingsPage && $current_screen && strpos( $current_screen->id, 'sitepulse' ) !== false ) {
-			// Skip Bootstrap if Easy Mode is active
-			if ( class_exists( 'Sitepulse_Easy_Mode' ) && Sitepulse_Easy_Mode::is_enabled() ) {
-				return;
-			}
-
-			// Enqueue Bootstrap for dashboard
-			wp_enqueue_style( 'sitepulse_bootstrap_css', SITEPULSE_ADMIN_ASSETS_URL . '/externals/bootstrap-5.3.8-dist/css/bootstrap.min.css', [], '5.3.8', 'all' );
-			wp_enqueue_script( 'sitepulse_bootstrap_js', SITEPULSE_ADMIN_ASSETS_URL . '/externals/bootstrap-5.3.8-dist/js/bootstrap.min.js', [], '5.3.8', true );
-		}
-	}
-
 	/**
-	 * Remove third-party admin notices on SitePulse screens when Easy Mode is enabled.
+	 * Remove third-party admin notices on SitePulse screens.
 	 */
 	public function suppress_admin_notices() {
-		if ( ! class_exists( 'Sitepulse_Easy_Mode' ) || ! Sitepulse_Easy_Mode::is_enabled() ) {
-			return;
-		}
-
 		$current_screen = get_current_screen();
 		if ( ! $current_screen || strpos( $current_screen->id, 'sitepulse' ) === false ) {
 			return;
@@ -493,34 +447,6 @@ class Sitepulse_Backend {
 	}
 
 	/**
-	 * Find the code with the most own time per page load
-	 *
-	 * @param array $stats Activity of the last 24 hours from Sitepulse_Profiler::get_recent_stats()
-	 * @return array|null Top slow item or null
-	 */
-	private function get_top_slow_item( $stats ) {
-		$top_slow = null;
-		foreach ( $stats as $stat ) {
-			if ( $stat['load_ms'] > ( $top_slow ? $top_slow['load_ms'] : 0 ) ) {
-				$top_slow = $stat;
-			}
-		}
-
-		if ( $top_slow ) {
-			$plugin_or_theme = str_replace( '-', ' ', $top_slow['source'] );
-			return array(
-				'name' => ucfirst( $plugin_or_theme ),
-				'time_ms' => (float) $top_slow['load_ms'],
-				'hook' => $top_slow['hook'],
-				'fileline' => $top_slow['fileline'],
-				'type' => 'plugin_or_theme'
-			);
-		}
-
-		return null;
-	}
-
-	/**
 	 * Calculate slow API requests
 	 * 
 	 * @param array $curl_events API request events
@@ -764,7 +690,6 @@ class Sitepulse_Backend {
 		// Calculate all performance metrics
 		$scores = $this->calculate_performance_scores( $stats, $curl_events, $mem, $active_plugins_count, $error_log_stats );
 		$all_slow_items = $this->calculate_slow_items( $stats );
-		$top_slow_item = $this->get_top_slow_item( $stats );
 		$slow_api_requests = $this->calculate_slow_api_requests( $curl_events );
 		$total_load_time = $this->calculate_total_load_time( $stats );
 		$load_time_score = $this->calculate_load_time_score( $total_load_time );
@@ -844,7 +769,7 @@ class Sitepulse_Backend {
 		$sitepulse_lowhttp_enabled = get_option( 'sitepulse_curl_api_enabled', false );
 		$sitepulse_profiler_enabled = get_option( 'sitepulse_profiler_enabled', null );
 
-		// AI Diagnostic shared variables - loaded once for both views
+		// AI Diagnostic variables
 		$sp_ai_settings = get_option( 'sitepulse_settings', array() );
 		$sp_ai_external_api_enabled = isset( $sp_ai_settings['external_api_enabled'] ) ? (bool) $sp_ai_settings['external_api_enabled'] : true;
 		$ai_diagnostic_status = null;
@@ -873,69 +798,61 @@ class Sitepulse_Backend {
 		$is_ai_pending = in_array( $ai_diagnostic_status, array( 'pending', 'processing' ), true );
 		$is_ai_failed = $ai_diagnostic_status === 'failed';
 
-		// Easy Mode dashboard/views
-		if ( class_exists( 'Sitepulse_Easy_Mode' ) && Sitepulse_Easy_Mode::is_enabled() ) {
-			$easy_view_name = Sitepulse_Easy_Mode::get_current_view();
-			$autoload_metrics = array();
-			$weekly_trends = array();
+		// The view of the dashboard this request asks for
+		$easy_view_name = Sitepulse_Easy_Mode::get_current_view();
+		$autoload_metrics = array();
+		$weekly_trends = array();
 
-			$sp_settings_saved = false;
-			$sitepulse_settings = null;
-			$current_settings = array();
-			$status_info = array();
-			$active_plugins = array();
+		$sp_settings_saved = false;
+		$sitepulse_settings = null;
+		$current_settings = array();
+		$status_info = array();
+		$active_plugins = array();
 
-			if ( in_array( $easy_view_name, array( 'settings', 'system' ), true ) ) {
-				require_once SITEPULSE_CLASS_PATH . 'settings.php';
-				$sitepulse_settings = Sitepulse_Settings::getInstance();
+		if ( in_array( $easy_view_name, array( 'settings', 'system' ), true ) ) {
+			require_once SITEPULSE_CLASS_PATH . 'settings.php';
+			$sitepulse_settings = Sitepulse_Settings::getInstance();
 
-				if ( 'settings' === $easy_view_name ) {
-					$sp_settings_saved = $this->process_settings_form();
-				}
-
-				$current_settings = $sitepulse_settings->get_all_settings();
-				$status_info = $sitepulse_settings->get_status_info();
-				$active_plugins = get_option( 'active_plugins', array() );
+			if ( 'settings' === $easy_view_name ) {
+				$sp_settings_saved = $this->process_settings_form();
 			}
 
-			$error_log = $error_log_stats;
-			$getting_started_steps = Sitepulse_Getting_Started::get_steps( [
-				'ai_enabled'    => $sp_ai_external_api_enabled,
-				'has_ai_report' => $has_ai_report,
-				'is_ai_pending' => $is_ai_pending,
-			] );
-			$show_getting_started = Sitepulse_Getting_Started::should_show( $getting_started_steps );
-
-			Sitepulse_Easy_Mode::render( $easy_view_name, compact(
-				'stats', 'curl_events', 'mem', 'overall_score', 'speed_score',
-				'resource_score', 'error_log_score', 'total_load_time',
-				'active_plugins_count', 'error_count', 'ai_diagnostic_report',
-				'has_ai_report', 'all_slow_items', 'slow_api_requests', 'slow_queries',
-				'show_performance_warnings', 'has_valid_pagespeed',
-				'ps_performance_score', 'ps_data', 'ps_strategy',
-				'snapshot_time', 'sitepulse_lowhttp_enabled',
-				'sitepulse_profiler_enabled', 'weekly_trends',
-				'vulnerabilities', 'error_log_stats',
-				'sp_ai_external_api_enabled', 'ai_diagnostic_status',
-				'ai_diagnostic_requested_at', 'ai_diagnostic_queue_position',
-				'is_ai_pending', 'is_ai_failed', 'plugins_score', 'memory_score',
-				'plugin_profiler_stats', 'autoload_metrics',
-				'sp_settings_saved', 'sitepulse_settings', 'current_settings',
-				'status_info', 'active_plugins',
-				'loadsentinel_score', 'api_score', 'load_time_score',
-				'error_log', 'fatal_count', 'warning_count',
-				'getting_started_steps', 'show_getting_started',
-				'last_vulnerability_check', 'mem_usage_percent',
-				'plugin_percent', 'disk_write'
-			) );
-			return;
+			$current_settings = $sitepulse_settings->get_all_settings();
+			$status_info = $sitepulse_settings->get_status_info();
+			$active_plugins = get_option( 'active_plugins', array() );
 		}
 
-		// Classic dashboard view (basic or developer) saved for this user.
-		$sp_dashboard_view = Sitepulse_Easy_Mode::get_dashboard_view();
+		$error_log = $error_log_stats;
+		$getting_started_steps = Sitepulse_Getting_Started::get_steps( [
+			'ai_enabled'    => $sp_ai_external_api_enabled,
+			'has_ai_report' => $has_ai_report,
+			'is_ai_pending' => $is_ai_pending,
+		] );
+		$show_getting_started = Sitepulse_Getting_Started::should_show( $getting_started_steps );
 
-		// Dashboard template.
-		require_once SITEPULSE_PATH . 'templates/backend/dashboard.php';
+		Sitepulse_Easy_Mode::render( $easy_view_name, compact(
+			'stats', 'curl_events', 'mem', 'overall_score', 'speed_score',
+			'resource_score', 'error_log_score', 'total_load_time',
+			'active_plugins_count', 'error_count', 'ai_diagnostic_report',
+			'has_ai_report', 'all_slow_items', 'slow_api_requests', 'slow_queries',
+			'show_performance_warnings', 'has_valid_pagespeed',
+			'ps_performance_score', 'ps_data', 'ps_strategy',
+			'snapshot_time', 'sitepulse_lowhttp_enabled',
+			'sitepulse_profiler_enabled', 'weekly_trends',
+			'vulnerabilities', 'error_log_stats',
+			'sp_ai_external_api_enabled', 'ai_diagnostic_status',
+			'ai_diagnostic_requested_at', 'ai_diagnostic_queue_position',
+			'is_ai_pending', 'is_ai_failed', 'plugins_score', 'memory_score',
+			'plugin_profiler_stats', 'autoload_metrics',
+			'sp_settings_saved', 'sitepulse_settings', 'current_settings',
+			'status_info', 'active_plugins',
+			'loadsentinel_score', 'api_score', 'load_time_score',
+			'error_log', 'fatal_count', 'warning_count',
+			'getting_started_steps', 'show_getting_started',
+			'last_vulnerability_check', 'mem_usage_percent',
+			'plugin_percent', 'disk_write',
+			'ai_diagnostic_error', 'vulnerability_scan_queued_at'
+		) );
 	}
 
 
@@ -955,14 +872,9 @@ class Sitepulse_Backend {
 		// Memory ram used
 		$mem = $this->plugin->sp_get_memory_info();
 
-		if ( class_exists( 'Sitepulse_Easy_Mode' ) && Sitepulse_Easy_Mode::is_enabled() ) {
-			Sitepulse_Easy_Mode::render( 'page-analysis', compact(
-				'mem', 'analysis_suggestions', 'analysis_recent', 'analysis_request'
-			) );
-			return;
-		}
-
-		require_once SITEPULSE_PATH . 'templates/backend/page_analysis.php';
+		Sitepulse_Easy_Mode::render( 'page-analysis', compact(
+			'mem', 'analysis_suggestions', 'analysis_recent', 'analysis_request'
+		) );
 	}
 
 	/** Admin: resource_load */
@@ -983,15 +895,9 @@ class Sitepulse_Backend {
 		// Memory ram used
 		$mem = $this->plugin->sp_get_memory_info();
 
-		if ( class_exists( 'Sitepulse_Easy_Mode' ) && Sitepulse_Easy_Mode::is_enabled() ) {
-			Sitepulse_Easy_Mode::render( 'resource-load', compact(
-				'stats', 'snapshot_time', 'active_plugins_count', 'mem'
-			) );
-			return;
-		}
-
-		// LoadSentinel template.
-		require_once SITEPULSE_PATH . 'templates/backend/' . SITEPULSE_PROFILER_SLUG . '.php';
+		Sitepulse_Easy_Mode::render( 'resource-load', compact(
+			'stats', 'snapshot_time', 'active_plugins_count', 'mem'
+		) );
 	}
 
 	public function render_page_sitepulse_settings() {
@@ -1005,37 +911,15 @@ class Sitepulse_Backend {
 		require_once SITEPULSE_CLASS_PATH . 'settings.php';
 		$sitepulse_settings = Sitepulse_Settings::getInstance();
 
-		if ( class_exists( 'Sitepulse_Easy_Mode' ) && Sitepulse_Easy_Mode::is_enabled() ) {
-			$sp_settings_saved = $this->process_settings_form();
-			$active_plugins = get_option( 'active_plugins', array() );
-			$current_settings = $sitepulse_settings->get_all_settings();
-			$status_info = $sitepulse_settings->get_status_info();
-
-			Sitepulse_Easy_Mode::render( 'settings', compact(
-				'mem', 'sitepulse_settings', 'current_settings',
-				'status_info', 'active_plugins', 'sp_settings_saved'
-			) );
-			return;
-		}
-
-		// Handle form submission for SitePulse settings
-		if ( isset( $_POST['submit'] ) ) {
-			if ( $this->process_settings_form() ) {
-				echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'SitePulse settings updated successfully!', 'sitepulse' ) . '</p></div>';
-			} else {
-				echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Failed to update settings.', 'sitepulse' ) . '</p></div>';
-			}
-		}
-
-		// List of activated plugins
-		$active_plugins = get_option( 'active_plugins', [] );
-
-		// Get current settings
+		$sp_settings_saved = $this->process_settings_form();
+		$active_plugins = get_option( 'active_plugins', array() );
 		$current_settings = $sitepulse_settings->get_all_settings();
 		$status_info = $sitepulse_settings->get_status_info();
 
-		// Render all sections of the page
-		require_once SITEPULSE_PATH . 'templates/backend/settings.php';
+		Sitepulse_Easy_Mode::render( 'settings', compact(
+			'mem', 'sitepulse_settings', 'current_settings',
+			'status_info', 'active_plugins', 'sp_settings_saved'
+		) );
 	}
 
 	public function render_curl_api() {
@@ -1060,14 +944,8 @@ class Sitepulse_Backend {
 		// Memory ram used
 		$mem = $this->plugin->sp_get_memory_info();
 
-		if ( class_exists( 'Sitepulse_Easy_Mode' ) && Sitepulse_Easy_Mode::is_enabled() ) {
-			Sitepulse_Easy_Mode::render( 'api-monitor', compact(
-				'curl_events', 'snapshot_time', 'active_plugins_count', 'mem'
-			) );
-			return;
-		}
-
-		// LoadSentinel template.
-		require_once SITEPULSE_PATH . 'templates/backend/' . SITEPULSE_CURL_API_SLUG . '.php';
+		Sitepulse_Easy_Mode::render( 'api-monitor', compact(
+			'curl_events', 'snapshot_time', 'active_plugins_count', 'mem'
+		) );
 	}
 }

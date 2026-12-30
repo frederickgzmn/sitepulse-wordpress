@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: SitePulse - Performance Monitor and AI Diagnostics 1.5.2\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/app\n"
+"Project-Id-Version: SitePulse - Performance Monitor and AI Diagnostics 1.5.3\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sitepulse\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-19T14:59:37+00:00\n"
+"POT-Creation-Date: 2026-12-22T01:02:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sitepulse\n"
@@ -38,89 +38,87 @@ msgstr ""
 msgid "A check is already running. Try again in a moment."
 msgstr ""
 
-#: class/admin_access.php:167
-#: templates/backend/dashboard.php:766
-#: templates/backend/dashboard.php:2461
+#: class/admin_access.php:164
 msgid "Not checked yet"
 msgstr ""
 
-#: class/admin_access.php:169
+#: class/admin_access.php:166
 msgid "SitePulse checks every hour whether this server can reach its own wp-admin."
 msgstr ""
 
 #. translators: %d: HTTP status of /wp-admin/, a redirect to the login page
-#: class/admin_access.php:183
+#: class/admin_access.php:180
 #, php-format
 msgid "HTTP %d → login"
 msgstr ""
 
 #. translators: %d: HTTP status of /wp-admin
-#: class/admin_access.php:185
+#: class/admin_access.php:182
 #, php-format
 msgid "HTTP %d"
 msgstr ""
 
 #. translators: %s: duration in milliseconds
-#: class/admin_access.php:187
+#: class/admin_access.php:184
 #: class/page_analysis.php:450
 #, php-format
 msgid "%s ms"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/admin_access.php:189
+#: class/admin_access.php:186
 #, php-format
 msgid "checked %s ago"
 msgstr ""
 
-#: class/admin_access.php:193
+#: class/admin_access.php:190
 msgid "Reachable"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/admin_access.php:200
+#: class/admin_access.php:197
 #, php-format
 msgid "Was not reachable until %s ago."
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/admin_access.php:206
+#: class/admin_access.php:203
 #, php-format
 msgid "Checked %s ago."
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/admin_access.php:209
+#: class/admin_access.php:206
 #, php-format
 msgid "Was reachable until %s ago."
 msgstr ""
 
-#: class/admin_access.php:213
+#: class/admin_access.php:210
 msgid "Not reachable"
 msgstr ""
 
 #. translators: %d: seconds
-#: class/admin_access.php:228
+#: class/admin_access.php:225
 #, php-format
 msgid "wp-admin did not answer the server's own request within %d seconds."
 msgstr ""
 
-#: class/admin_access.php:229
+#: class/admin_access.php:226
 msgid "The server could not connect to its own wp-admin (loopback requests may be blocked by the host)."
 msgstr ""
 
-#: class/admin_access.php:230
+#: class/admin_access.php:227
 msgid "A PHP fatal error stopped wp-admin or its login page."
 msgstr ""
 
 #. translators: %d: HTTP status
-#: class/admin_access.php:240
+#: class/admin_access.php:237
 #, php-format
 msgid "The login page answered HTTP %d instead of 200."
 msgstr ""
 
 #. translators: %d: HTTP status
-#: class/admin_access.php:242
+#: class/admin_access.php:239
 #, php-format
 msgid "wp-admin answered HTTP %d."
 msgstr ""
@@ -265,561 +263,514 @@ msgstr ""
 msgid "The AI diagnosis could not be completed."
 msgstr ""
 
-#: class/backend.php:78
+#: class/backend.php:75
 msgid "Quick feedback"
 msgstr ""
 
-#: class/backend.php:79
+#: class/backend.php:76
 msgid "If you have a moment, please let us know why you are deactivating:"
 msgstr ""
 
-#: class/backend.php:80
+#: class/backend.php:77
 msgid "I no longer need the plugin"
 msgstr ""
 
-#: class/backend.php:81
+#: class/backend.php:78
 msgid "I found a better plugin"
 msgstr ""
 
-#: class/backend.php:82
+#: class/backend.php:79
 msgid "The plugin is not working"
 msgstr ""
 
-#: class/backend.php:83
+#: class/backend.php:80
 msgid "It's slowing down my site"
 msgstr ""
 
-#: class/backend.php:84
+#: class/backend.php:81
 msgid "I couldn't understand how to use it"
 msgstr ""
 
-#: class/backend.php:85
+#: class/backend.php:82
 msgid "It's a temporary deactivation"
 msgstr ""
 
-#: class/backend.php:86
+#: class/backend.php:83
 msgid "Missing a specific feature"
 msgstr ""
 
-#: class/backend.php:87
+#: class/backend.php:84
 msgid "Other"
 msgstr ""
 
-#: class/backend.php:88
+#: class/backend.php:85
 msgid "What did you use SitePulse for? (optional)"
 msgstr ""
 
-#: class/backend.php:89
+#: class/backend.php:86
 msgid "Which plugin did you switch to, and what does it do better? (optional)"
 msgstr ""
 
-#: class/backend.php:90
+#: class/backend.php:87
 msgid "What isn't working? Errors, broken screens, conflicts with other plugins…"
 msgstr ""
 
-#: class/backend.php:91
+#: class/backend.php:88
 msgid "Which pages feel slow? Did it change after activating SitePulse?"
 msgstr ""
 
-#: class/backend.php:92
+#: class/backend.php:89
 msgid "What were you trying to do? Your answer helps us make SitePulse clearer."
 msgstr ""
 
-#: class/backend.php:93
+#: class/backend.php:90
 msgid "Anything we should know? (optional)"
 msgstr ""
 
-#: class/backend.php:94
+#: class/backend.php:91
 msgid "Which feature were you looking for?"
 msgstr ""
 
-#: class/backend.php:95
+#: class/backend.php:92
 msgid "Please share any details…"
 msgstr ""
 
-#: class/backend.php:96
+#: class/backend.php:93
 msgid "Your feedback"
 msgstr ""
 
-#: class/backend.php:97
+#: class/backend.php:94
 msgid "How would you rate your experience?"
 msgstr ""
 
-#: class/backend.php:98
+#: class/backend.php:95
 msgid "1 star"
 msgstr ""
 
-#: class/backend.php:99
+#: class/backend.php:96
 msgid "2 stars"
 msgstr ""
 
-#: class/backend.php:100
+#: class/backend.php:97
 msgid "3 stars"
 msgstr ""
 
-#: class/backend.php:101
+#: class/backend.php:98
 msgid "4 stars"
 msgstr ""
 
-#: class/backend.php:102
+#: class/backend.php:99
 msgid "5 stars"
 msgstr ""
 
-#: class/backend.php:103
+#: class/backend.php:100
 msgid "Submit & Deactivate"
 msgstr ""
 
-#: class/backend.php:104
+#: class/backend.php:101
 msgid "Submitting…"
 msgstr ""
 
-#: class/backend.php:105
+#: class/backend.php:102
 msgid "Skip & Deactivate"
 msgstr ""
 
-#: class/backend.php:106
+#: class/backend.php:103
 msgid "Only need a break? Pause monitoring instead."
 msgstr ""
 
-#: class/backend.php:107
+#: class/backend.php:104
 msgid "Pausing monitoring removes SitePulse's overhead."
 msgstr ""
 
-#: class/backend.php:108
+#: class/backend.php:105
 msgid "SitePulse stops measuring page loads, so it adds no profiling overhead. Your settings and history stay, and you can resume from the SitePulse toolbar menu."
 msgstr ""
 
-#: class/backend.php:109
+#: class/backend.php:106
 msgid "Pause instead of deactivating"
 msgstr ""
 
-#: class/backend.php:110
+#: class/backend.php:107
 msgid "Pausing…"
 msgstr ""
 
-#: class/backend.php:111
+#: class/backend.php:108
 msgid "Could not pause monitoring. You can still deactivate below."
 msgstr ""
 
-#: class/backend.php:112
+#: class/backend.php:109
 msgid "Monitoring paused"
 msgstr ""
 
-#: class/backend.php:113
+#: class/backend.php:110
 msgid "SitePulse stays active but no longer measures page loads. Choose \"Resume monitoring\" in the SitePulse toolbar menu whenever you need it again."
 msgstr ""
 
-#: class/backend.php:114
+#: class/backend.php:111
 msgid "Close"
 msgstr ""
 
-#: class/backend.php:115
+#: class/backend.php:112
 msgid "SitePulse in three steps:"
 msgstr ""
 
-#: class/backend.php:116
+#: class/backend.php:113
 msgid "Dashboard: your overall health score and what to fix first."
 msgstr ""
 
-#: class/backend.php:117
+#: class/backend.php:114
 msgid "Page Analysis: paste any address to see exactly what slows that page down."
 msgstr ""
 
-#: class/backend.php:118
+#: class/backend.php:115
 msgid "Plugin Activity: which plugins and theme code take the most time across your site."
 msgstr ""
 
-#: class/backend.php:119
+#: class/backend.php:116
 msgid "Analyze my homepage now"
 msgstr ""
 
-#: class/backend.php:120
+#: class/backend.php:117
 msgid "Sorry about that!"
 msgstr ""
 
-#: class/backend.php:121
+#: class/backend.php:118
 msgid "Tell us what happened below, or ask on the support forum so we can help you fix it."
 msgstr ""
 
-#: class/backend.php:122
+#: class/backend.php:119
 msgid "Open the support forum"
 msgstr ""
 
-#: class/backend.php:149
-#: class/easy_mode.php:228
-msgid "Are you sure you want to disable WordPress cron? This will stop all scheduled tasks including updates, backups, and other automated processes."
-msgstr ""
-
-#: class/backend.php:150
-#: class/easy_mode.php:229
-msgid "Are you sure you want to block all outgoing emails? This will prevent password resets, notifications, and other important emails from being sent."
-msgstr ""
-
 #. translators: 1: current page load, 2: total page loads
-#: class/backend.php:172
+#: class/backend.php:148
 #, php-format
 msgid "Loading the page as a visitor (%1$d of %2$d)…"
 msgstr ""
 
-#: class/backend.php:173
+#: class/backend.php:149
 msgid "Preparing the analysis…"
 msgstr ""
 
-#: class/backend.php:174
+#: class/backend.php:150
 msgid "Building your report…"
 msgstr ""
 
-#: class/backend.php:175
+#: class/backend.php:151
 msgid "Waiting for your visit… Keep this tab open."
 msgstr ""
 
-#: class/backend.php:176
+#: class/backend.php:152
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: class/backend.php:177
-#: templates/backend/dashboard.php:69
-#: templates/easy/views/page-analysis.php:36
+#: class/backend.php:153
+#: templates/easy/views/page-analysis.php:35
 msgid "Analyze page"
 msgstr ""
 
-#: class/backend.php:178
+#: class/backend.php:154
 msgid "Analyzing…"
 msgstr ""
 
-#: class/backend.php:179
-#: templates/easy/views/page-analysis.php:120
+#: class/backend.php:155
+#: templates/easy/views/page-analysis.php:119
 msgid "Run again"
 msgstr ""
 
-#: class/backend.php:180
+#: class/backend.php:156
 msgid "Open page"
 msgstr ""
 
-#: class/backend.php:181
+#: class/backend.php:157
 msgid "Server time"
 msgstr ""
 
-#: class/backend.php:182
+#: class/backend.php:158
 msgid "Typical time WordPress needs to build the page"
 msgstr ""
 
 #. translators: %s: duration of the first page load
-#: class/backend.php:184
+#: class/backend.php:160
 #, php-format
 msgid "First load: %s"
 msgstr ""
 
-#: class/backend.php:185
+#: class/backend.php:161
 msgid "Database queries"
 msgstr ""
 
-#: class/backend.php:186
+#: class/backend.php:162
 msgid "Per page load"
 msgstr ""
 
-#: class/backend.php:187
+#: class/backend.php:163
 msgid "Peak memory"
 msgstr ""
 
-#: class/backend.php:188
+#: class/backend.php:164
 msgid "Highest use while building the page"
 msgstr ""
 
-#: class/backend.php:189
+#: class/backend.php:165
 msgid "External requests"
 msgstr ""
 
-#: class/backend.php:190
+#: class/backend.php:166
 msgid "None, nothing to wait for"
 msgstr ""
 
 #. translators: %s: time spent waiting for external requests
-#: class/backend.php:192
+#: class/backend.php:168
 #, php-format
 msgid "%s of waiting per page load"
 msgstr ""
 
-#: class/backend.php:193
+#: class/backend.php:169
 msgid "What we found"
 msgstr ""
 
-#: class/backend.php:194
-#: templates/easy/views/page-analysis.php:83
+#: class/backend.php:170
+#: templates/easy/views/page-analysis.php:82
 msgid "Where the time goes"
 msgstr ""
 
-#: class/backend.php:195
+#: class/backend.php:171
 msgid "Time each plugin and your theme spend on their own work, averaged over all page loads."
 msgstr ""
 
-#: class/backend.php:196
+#: class/backend.php:172
 msgid "WordPress core, database and everything else"
 msgstr ""
 
-#: class/backend.php:197
+#: class/backend.php:173
 msgid "No plugin or theme work was measurable on this page."
 msgstr ""
 
-#: class/backend.php:198
+#: class/backend.php:174
 msgid "External requests on this page"
 msgstr ""
 
-#: class/backend.php:199
+#: class/backend.php:175
 msgid "Slowest callbacks (for developers)"
 msgstr ""
 
-#: class/backend.php:200
+#: class/backend.php:176
 msgid "Plugin or theme"
 msgstr ""
 
-#: class/backend.php:201
+#: class/backend.php:177
 msgid "Time"
 msgstr ""
 
-#: class/backend.php:202
+#: class/backend.php:178
 msgid "Share"
 msgstr ""
 
-#: class/backend.php:203
+#: class/backend.php:179
 msgid "Address"
 msgstr ""
 
-#: class/backend.php:204
+#: class/backend.php:180
 msgid "Called by"
 msgstr ""
 
-#: class/backend.php:205
-#: templates/backend/curl_api.php:126
-#: templates/backend/dashboard.php:107
-#: templates/backend/dashboard.php:1977
-#: templates/backend/dashboard.php:2416
-#: templates/backend/dashboard.php:2556
-#: templates/backend/dashboard.php:2757
-#: templates/backend/resource_load.php:183
-#: templates/easy/views/api-monitor.php:126
+#: class/backend.php:181
+#: templates/easy/views/api-monitor.php:127
 #: templates/easy/views/resource-load.php:132
 #: templates/easy/views/system.php:130
 #: templates/easy/views/system.php:153
-#: templates/easy/views/system.php:162
+#: templates/easy/views/system.php:181
 msgid "Status"
 msgstr ""
 
-#: class/backend.php:206
+#: class/backend.php:182
 #: templates/easy/views/resource-load.php:125
 msgid "Hook"
 msgstr ""
 
-#: class/backend.php:207
+#: class/backend.php:183
 msgid "Callback"
 msgstr ""
 
 #. translators: %s: how many times a request runs per page load
-#: class/backend.php:209
+#: class/backend.php:185
 #, php-format
 msgid "%s× per load"
 msgstr ""
 
-#: class/backend.php:210
+#: class/backend.php:186
 msgid "Plugin"
 msgstr ""
 
-#: class/backend.php:211
+#: class/backend.php:187
 #: templates/easy/views/system.php:54
 msgid "Theme"
 msgstr ""
 
 #. translators: %d: number of page loads measured
-#: class/backend.php:213
+#: class/backend.php:189
 #, php-format
 msgid "Median of %d page loads as a logged-out visitor, measured on your server. Profiling adds a small overhead."
 msgstr ""
 
-#: class/backend.php:214
+#: class/backend.php:190
 msgid "Measured from your own visit, so the toolbar and logged-in features are included."
 msgstr ""
 
-#: class/backend.php:215
+#: class/backend.php:191
 msgid "We couldn't load this page from your server"
 msgstr ""
 
-#: class/backend.php:216
+#: class/backend.php:192
 msgid "Open the page and measure my visit"
 msgstr ""
 
-#: class/backend.php:217
+#: class/backend.php:193
 msgid "The page opens in a new tab. Come back here; the report appears as soon as the visit is measured."
 msgstr ""
 
-#: class/backend.php:218
-#: templates/easy/views/page-analysis.php:123
+#: class/backend.php:194
+#: templates/easy/views/page-analysis.php:122
 msgid "Remove"
 msgstr ""
 
-#: class/backend.php:219
+#: class/backend.php:195
 msgid "just now"
 msgstr ""
 
-#: class/backend.php:263
+#: class/backend.php:217
 #: class/monitoring.php:101
-#: class/onboarding.php:276
+#: class/onboarding.php:288
 #: class/remote_management.php:424
 #: class/remote_management.php:452
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: class/backend.php:294
-#: class/backend.php:295
-#: class/easy_mode.php:305
+#: class/backend.php:248
+#: class/backend.php:249
+#: class/easy_mode.php:273
 #: class/frontend.php:81
-#: templates/backend/onboarding.php:58
 #: templates/easy/partials/topbar.php:15
 #: templates/easy/views/home.php:22
 msgid "Dashboard"
 msgstr ""
 
-#: class/backend.php:305
-#: class/backend.php:306
-#: class/easy_mode.php:311
-#: templates/easy/views/page-analysis.php:23
+#: class/backend.php:259
+#: class/backend.php:260
+#: class/easy_mode.php:279
+#: templates/easy/views/page-analysis.php:22
 msgid "Page Analysis"
 msgstr ""
 
-#: class/backend.php:318
-#: class/backend.php:319
-#: class/easy_mode.php:323
-#: templates/backend/resource_load.php:41
+#: class/backend.php:272
+#: class/backend.php:273
+#: class/easy_mode.php:291
 #: templates/easy/views/performance.php:40
 #: templates/easy/views/resource-load.php:24
 msgid "Plugin Activity"
 msgstr ""
 
-#: class/backend.php:331
-#: class/backend.php:332
-#: class/easy_mode.php:329
-#: templates/backend/curl_api.php:21
-#: templates/backend/curl_api.php:44
-#: templates/backend/dashboard.php:30
-#: templates/backend/onboarding.php:141
+#: class/backend.php:285
+#: class/backend.php:286
+#: class/easy_mode.php:297
+#: templates/backend/onboarding.php:80
 #: templates/easy/views/api-monitor.php:31
 #: templates/easy/views/home.php:49
 #: templates/easy/views/home.php:987
 msgid "External Requests"
 msgstr ""
 
-#: class/backend.php:344
-#: class/backend.php:345
-#: class/easy_mode.php:353
-#: templates/backend/settings.php:18
-#: templates/easy/views/settings.php:26
+#: class/backend.php:298
+#: class/backend.php:299
+#: class/easy_mode.php:321
+#: templates/easy/layout.php:55
+#: templates/easy/views/settings.php:30
 msgid "Settings"
 msgstr ""
 
-#: class/backend.php:1024
-msgid "SitePulse settings updated successfully!"
-msgstr ""
-
-#: class/backend.php:1026
-msgid "Failed to update settings."
-msgstr ""
-
-#: class/easy_mode.php:131
-msgid "Simple view enabled. Refreshing…"
-msgstr ""
-
-#: class/easy_mode.php:132
-msgid "Advanced view enabled. Refreshing…"
-msgstr ""
-
 #. translators: %s: theme name
-#: class/easy_mode.php:157
+#: class/easy_mode.php:127
 #, php-format
 msgid "Switched to %s mode."
 msgstr ""
 
-#: class/easy_mode.php:201
+#: class/easy_mode.php:171
 msgid "Clear all event and load data?"
 msgstr ""
 
-#: class/easy_mode.php:202
+#: class/easy_mode.php:172
 msgid "Are you sure you want to disable WordPress cron?"
 msgstr ""
 
-#: class/easy_mode.php:203
+#: class/easy_mode.php:173
 msgid "Are you sure you want to block all outgoing emails?"
 msgstr ""
 
-#: class/easy_mode.php:204
+#: class/easy_mode.php:174
 msgid "Clear all PHP error logs?"
 msgstr ""
 
-#: class/easy_mode.php:205
-msgid "Switching…"
-msgstr ""
-
-#: class/easy_mode.php:206
+#: class/easy_mode.php:175
 msgid "Saved!"
 msgstr ""
 
-#: class/easy_mode.php:207
+#: class/easy_mode.php:176
 msgid "Clearing…"
 msgstr ""
 
-#: class/easy_mode.php:208
+#: class/easy_mode.php:177
 msgid "Installing…"
 msgstr ""
 
-#: class/easy_mode.php:209
+#: class/easy_mode.php:178
 msgid "Installed!"
 msgstr ""
 
-#: class/easy_mode.php:210
+#: class/easy_mode.php:179
 msgid "An error occurred."
 msgstr ""
 
-#: class/easy_mode.php:211
+#: class/easy_mode.php:180
 msgid "Working…"
 msgstr ""
 
-#: class/easy_mode.php:317
-#: templates/backend/dashboard.php:1739
-#: templates/backend/dashboard.php:1755
+#: class/easy_mode.php:285
 #: templates/easy/views/insights.php:52
 #: templates/easy/views/insights.php:122
 #: templates/easy/views/performance.php:21
 msgid "Performance"
 msgstr ""
 
-#: class/easy_mode.php:335
+#: class/easy_mode.php:303
 msgid "PageSpeed"
 msgstr ""
 
-#: class/easy_mode.php:341
-#: templates/backend/dashboard.php:206
-#: templates/backend/dashboard.php:2076
+#: class/easy_mode.php:309
 #: templates/easy/partials/pet-assistant.php:130
 #: templates/easy/views/home.php:250
 msgid "Security"
 msgstr ""
 
-#: class/easy_mode.php:347
+#: class/easy_mode.php:315
 msgid "Site Info"
 msgstr ""
 
-#: class/easy_mode.php:405
-#: class/easy_mode.php:423
+#: class/easy_mode.php:373
+#: class/easy_mode.php:391
 msgid "Permission denied"
 msgstr ""
 
-#: class/easy_mode.php:413
+#: class/easy_mode.php:381
 msgid "Error handler not found"
 msgstr ""
 
-#: class/easy_mode.php:428
+#: class/easy_mode.php:396
 msgid "Core plugin not found"
 msgstr ""
 
-#: class/easy_mode.php:441
+#: class/easy_mode.php:409
 msgid "Unable to update wp-config.php."
 msgstr ""
 
@@ -841,8 +792,6 @@ msgid "wp-admin unreachable"
 msgstr ""
 
 #: class/frontend.php:90
-#: templates/backend/curl_api.php:33
-#: templates/backend/resource_load.php:30
 #: templates/easy/views/api-monitor.php:41
 #: templates/easy/views/resource-load.php:60
 msgid "Analyze a page"
@@ -857,7 +806,7 @@ msgid "See exactly what makes this page slow"
 msgstr ""
 
 #: class/frontend.php:101
-#: loader.php:418
+#: loader.php:437
 msgid "Resume monitoring"
 msgstr ""
 
@@ -892,7 +841,7 @@ msgid "Analyze homepage"
 msgstr ""
 
 #: class/getting_started.php:82
-#: templates/backend/onboarding.php:206
+#: templates/backend/onboarding.php:145
 msgid "Find your heaviest plugins"
 msgstr ""
 
@@ -928,19 +877,19 @@ msgstr ""
 msgid "Request diagnosis"
 msgstr ""
 
-#: class/onboarding.php:261
+#: class/onboarding.php:273
 msgid "Skip the setup? You can run it again from SitePulse Settings."
 msgstr ""
 
-#: class/onboarding.php:262
+#: class/onboarding.php:274
 msgid "All set! Opening your dashboard…"
 msgstr ""
 
-#: class/onboarding.php:263
+#: class/onboarding.php:275
 msgid "Could not save your choices. Please try again."
 msgstr ""
 
-#: class/onboarding.php:264
+#: class/onboarding.php:276
 msgid "Something went wrong while loading the page."
 msgstr ""
 
@@ -1014,7 +963,6 @@ msgid "WordPress needs %1$s to build this page. Visitors notice the wait; aim fo
 msgstr ""
 
 #: class/page_analysis.php:504
-#: templates/backend/dashboard.php:1343
 msgid "Slow"
 msgstr ""
 
@@ -1239,245 +1187,241 @@ msgstr ""
 msgid "Connection key"
 msgstr ""
 
-#: class/remote_management.php:689
-#: templates/backend/dashboard.php:1550
-#: templates/backend/dashboard.php:1595
-#: templates/backend/settings.php:38
-#: templates/backend/settings.php:472
-#: templates/easy/views/resource-load.php:180
+#: class/remote_management.php:687
+#: templates/easy/views/resource-load.php:184
 #: templates/easy/views/system.php:154
 msgid "Active"
 msgstr ""
 
-#: class/remote_management.php:690
+#: class/remote_management.php:688
 msgid "Off"
 msgstr ""
 
-#: class/remote_management.php:691
+#: class/remote_management.php:689
 msgid "Blocked"
 msgstr ""
 
-#: class/remote_management.php:692
+#: class/remote_management.php:690
 msgid "Connection problem"
 msgstr ""
 
-#: class/remote_management.php:693
+#: class/remote_management.php:691
 msgid "Unavailable"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/remote_management.php:704
-#: class/remote_management.php:772
-#: templates/easy/views/page-analysis.php:117
+#: class/remote_management.php:702
+#: class/remote_management.php:770
+#: templates/easy/views/page-analysis.php:116
 #, php-format
 msgid "%s ago"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/remote_management.php:704
+#: class/remote_management.php:702
 msgid "Never"
 msgstr ""
 
-#: class/remote_management.php:727
+#: class/remote_management.php:725
 msgid "None. Install UpdraftPlus or BackWPup to back this site up from your SitePulse dashboard; updates work without one."
 msgstr ""
 
 #. translators: %s: backup plugin and its version
-#: class/remote_management.php:737
+#: class/remote_management.php:735
 #, php-format
 msgid "%s. Backups from your SitePulse dashboard need UpdraftPlus 1.26 or later."
 msgstr ""
 
 #. translators: %s: backup plugin and its version
-#: class/remote_management.php:739
+#: class/remote_management.php:737
 #, php-format
 msgid "%s. Backups from your SitePulse dashboard need BackWPup 5."
 msgstr ""
 
-#: class/remote_management.php:796
+#: class/remote_management.php:794
 msgid "Remote management is not available on multisite networks yet."
 msgstr ""
 
-#: class/remote_management.php:799
+#: class/remote_management.php:797
 msgid "Turn on PageSpeed & AI Reports (Cloud Services) to use remote management."
 msgstr ""
 
-#: class/remote_management.php:802
+#: class/remote_management.php:800
 msgid "Blocked: the SitePulse dashboard cannot see or manage the updates and backups of this site."
 msgstr ""
 
 #. translators: %s: why the check-in failed
-#: class/remote_management.php:811
+#: class/remote_management.php:809
 #, php-format
 msgid "The last check-in with SitePulse failed: %s"
 msgstr ""
 
-#: class/remote_management.php:813
+#: class/remote_management.php:811
 msgid "The last check-in with SitePulse failed. See the activity below."
 msgstr ""
 
-#: class/remote_management.php:820
+#: class/remote_management.php:818
 msgid "Active: your SitePulse dashboard manages the updates and backups of this site."
 msgstr ""
 
-#: class/remote_management.php:821
+#: class/remote_management.php:819
 msgid "Active: your SitePulse dashboard manages the updates of this site."
 msgstr ""
 
-#: class/remote_management.php:825
+#: class/remote_management.php:823
 msgid "Not managed yet. Get a connection key below and enter it in your SitePulse dashboard."
 msgstr ""
 
 #. translators: %s: name of a request from the SitePulse dashboard
-#: class/remote_management.php:906
+#: class/remote_management.php:904
 #, php-format
 msgid "Dashboard request started: %s."
 msgstr ""
 
-#: class/remote_management.php:934
+#: class/remote_management.php:932
 msgid "Remote management key replaced from the SitePulse dashboard."
 msgstr ""
 
 #. translators: %s: name of a request from the SitePulse dashboard
-#: class/remote_management.php:998
+#: class/remote_management.php:996
 #, php-format
 msgid "Dashboard request done: %s."
 msgstr ""
 
 #. translators: 1: name of a request from the SitePulse dashboard, 2: error code
-#: class/remote_management.php:1000
+#: class/remote_management.php:998
 #, php-format
 msgid "Dashboard request failed: %1$s (%2$s)."
 msgstr ""
 
-#: class/remote_management.php:1067
+#: class/remote_management.php:1065
 msgid "refresh the site inventory"
 msgstr ""
 
 #. translators: %s: what the backup saves: full, files or database
-#: class/remote_management.php:1069
+#: class/remote_management.php:1067
 #, php-format
 msgid "back up now (%s)"
 msgstr ""
 
-#: class/remote_management.php:1070
+#: class/remote_management.php:1068
 msgid "cancel the running backup"
 msgstr ""
 
 #. translators: %s: name of a backup preset
-#: class/remote_management.php:1072
+#: class/remote_management.php:1070
 #, php-format
 msgid "apply the backup preset \"%s\""
 msgstr ""
 
 #. translators: %s: WordPress version
-#: class/remote_management.php:1078
+#: class/remote_management.php:1076
 #, php-format
 msgid "update WordPress to %s"
 msgstr ""
 
-#: class/remote_management.php:1079
+#: class/remote_management.php:1077
 msgid "turn off WordPress auto-updates"
 msgstr ""
 
-#: class/remote_management.php:1079
+#: class/remote_management.php:1077
 msgid "turn on WordPress auto-updates"
 msgstr ""
 
 #. translators: %s: plugin file or theme folder
-#: class/remote_management.php:1081
+#: class/remote_management.php:1079
 #, php-format
 msgid "restore %s and the database from the backup taken before its update"
 msgstr ""
 
 #. translators: 1: plugin file or theme folder, 2: version
-#: class/remote_management.php:1083
+#: class/remote_management.php:1081
 #, php-format
 msgid "roll %1$s back to %2$s"
 msgstr ""
 
 #. translators: %s: why WordPress could not send the request, such as "cURL error 28: Operation timed out"
-#: class/remote_management.php:1181
+#: class/remote_management.php:1179
 #, php-format
 msgid "SitePulse could not be reached from this server (%s). Check that the server can reach api.sitepulse.me, then try again."
 msgstr ""
 
-#: class/remote_management.php:1184
+#: class/remote_management.php:1182
 msgid "SitePulse answered, but the answer was not signed for this site. Check the server's date and time, then try again."
 msgstr ""
 
-#: class/remote_management.php:1187
+#: class/remote_management.php:1185
 msgid "SitePulse's answer could not be understood. Please try again in a moment."
 msgstr ""
 
-#: class/remote_management.php:1190
+#: class/remote_management.php:1188
 msgid "SitePulse could not be reached. Please try again in a moment."
 msgstr ""
 
-#: class/remote_management.php:1198
+#: class/remote_management.php:1196
 msgid "SitePulse does not accept this site's key: the site's license or address no longer matches SitePulse's record for this domain. Enter the license your SitePulse dashboard shows for this site below, then press Check connection."
 msgstr ""
 
-#: class/remote_management.php:1199
+#: class/remote_management.php:1197
 msgid "SitePulse rejected the request because this server's clock is more than 5 minutes off. Fix the server's date and time, then try again."
 msgstr ""
 
-#: class/remote_management.php:1200
+#: class/remote_management.php:1198
 msgid "SitePulse had already received this request. Please try again."
 msgstr ""
 
-#: class/remote_management.php:1201
+#: class/remote_management.php:1199
 msgid "The request reached SitePulse without its signature headers: a proxy or firewall on this server strips them."
 msgstr ""
 
-#: class/remote_management.php:1202
+#: class/remote_management.php:1200
 msgid "SitePulse has blocked this site's license. Contact SitePulse support."
 msgstr ""
 
 #. translators: %d: HTTP status code, such as 503
-#: class/remote_management.php:1210
+#: class/remote_management.php:1208
 #, php-format
 msgid "SitePulse is having trouble right now (HTTP %d). Please try again in a few minutes."
 msgstr ""
 
 #. translators: %d: HTTP status code, 401 or 403
-#: class/remote_management.php:1214
+#: class/remote_management.php:1212
 #, php-format
 msgid "SitePulse refused this site's request (HTTP %d). Check the server's date and time, and that Cloud Services are on; if the site's address or license changed, disconnect and connect again."
 msgstr ""
 
 #. translators: %d: HTTP status code, 429
-#: class/remote_management.php:1218
+#: class/remote_management.php:1216
 #, php-format
 msgid "SitePulse asked this site to slow down (HTTP %d). Please try again in a minute."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: class/remote_management.php:1221
+#: class/remote_management.php:1219
 #, php-format
 msgid "SitePulse answered HTTP %d. Please try again in a moment."
 msgstr ""
 
 #. translators: %d: number of days
-#: class/settings.php:92
+#: class/settings.php:105
 #, php-format
 msgid "wp cron failed for %d days"
 msgstr ""
 
 #. translators: %d: number of hours
-#: class/settings.php:98
+#: class/settings.php:111
 #, php-format
 msgid "wp cron failed for %d hours"
 msgstr ""
 
 #. translators: %d: number of minutes
-#: class/settings.php:104
+#: class/settings.php:117
 #, php-format
 msgid "wp cron failed for %d minutes"
 msgstr ""
 
 #. translators: %d: number of past-due actions
-#: class/settings.php:161
+#: class/settings.php:174
 #, php-format
 msgid "Action Scheduler has %d+ past-due actions; cron system may be broken"
 msgstr ""
@@ -1490,26 +1434,26 @@ msgstr ""
 msgid "You do not have permission to perform this action."
 msgstr ""
 
-#: inc/api_backend.php:748
+#: inc/api_backend.php:738
 msgid "Plugin data collected successfully"
 msgstr ""
 
-#: inc/api_backend.php:771
-#: inc/api_backend.php:929
-#: inc/api_backend.php:966
+#: inc/api_backend.php:761
+#: inc/api_backend.php:919
+#: inc/api_backend.php:956
 msgid "API Service not found."
 msgstr ""
 
-#: inc/api_backend.php:789
+#: inc/api_backend.php:779
 msgid "Your site is in the queue for a vulnerability scan. Results are usually ready within 30 minutes: check again then."
 msgstr ""
 
-#: inc/api_backend.php:888
+#: inc/api_backend.php:878
 msgid "No known vulnerabilities found."
 msgstr ""
 
 #. translators: %d: number of known vulnerabilities
-#: inc/api_backend.php:891
+#: inc/api_backend.php:881
 #, php-format
 msgid "%d known vulnerability found: update the affected plugin, theme or WordPress."
 msgid_plural "%d known vulnerabilities found: update the affected plugins, themes or WordPress."
@@ -1517,7 +1461,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: option name, 2: autoload value
-#: inc/api_backend.php:1163
+#: inc/api_backend.php:1153
 #, php-format
 msgid "Option \"%1$s\" autoload set to \"%2$s\""
 msgstr ""
@@ -1534,1428 +1478,20 @@ msgstr ""
 msgid "SitePulse Pro is already active. SitePulse Free need to be deactivated."
 msgstr ""
 
-#: loader.php:416
+#: loader.php:435
 msgid "SitePulse monitoring is paused, so no performance data is being collected. Your settings and history are kept."
 msgstr ""
 
-#: loader.php:425
+#: loader.php:444
 msgid "SitePulse monitoring is paused. Both the Performance Monitor and External Requests tracker are disabled. Please enable them in the SitePulse dashboard to start tracking performance."
 msgstr ""
 
-#: loader.php:427
+#: loader.php:446
 msgid "SitePulse Performance Monitor is disabled. Please enable it in the SitePulse dashboard to start tracking performance."
 msgstr ""
 
-#: loader.php:429
+#: loader.php:448
 msgid "SitePulse External Requests tracker is disabled. Please enable it in the SitePulse dashboard to start tracking external connections."
-msgstr ""
-
-#. translators: %s: URL to onboarding page
-#: loader.php:467
-#, php-format
-msgid "Want to get started with SitePulse? Run the %s to configure the plugin."
-msgstr ""
-
-#: loader.php:468
-msgid "setup wizard"
-msgstr ""
-
-#: templates/backend/admin_access.php:23
-msgid "wp-admin"
-msgstr ""
-
-#: templates/backend/admin_access.php:28
-msgid "Checked every hour from this server, as WordPress checks an edited plugin for errors. Updates from your SitePulse dashboard load wp-admin to check the site."
-msgstr ""
-
-#: templates/backend/admin_access.php:29
-#: templates/easy/partials/admin-access.php:32
-msgid "Checking…"
-msgstr ""
-
-#: templates/backend/admin_access.php:29
-#: templates/easy/partials/admin-access.php:32
-msgid "The check could not run. Reload the page and try again."
-msgstr ""
-
-#: templates/backend/admin_access.php:29
-#: templates/easy/partials/admin-access.php:32
-msgid "Check now"
-msgstr ""
-
-#: templates/backend/curl_api.php:14
-msgid "Clear Request Events"
-msgstr ""
-
-#: templates/backend/curl_api.php:32
-msgid "Slow requests from your whole site are listed here. To see every request one particular page makes, use Page Analysis."
-msgstr ""
-
-#: templates/backend/curl_api.php:45
-msgid "External connections made during page load"
-msgstr ""
-
-#: templates/backend/curl_api.php:51
-#: templates/backend/dashboard.php:2230
-#: templates/backend/dashboard.php:2350
-#: templates/backend/resource_load.php:52
-msgid "Events"
-msgstr ""
-
-#: templates/backend/curl_api.php:55
-#: templates/backend/dashboard.php:2355
-msgid "Threshold"
-msgstr ""
-
-#: templates/backend/curl_api.php:72
-msgid "No API requests detected. Please enable the monitor tracker to start collecting data."
-msgstr ""
-
-#: templates/backend/curl_api.php:93
-msgid "SitePulse (API)"
-msgstr ""
-
-#: templates/backend/curl_api.php:102
-msgid "Internal"
-msgstr ""
-
-#: templates/backend/curl_api.php:112
-msgid "Date:"
-msgstr ""
-
-#: templates/backend/dashboard.php:21
-msgid "Clear Event and Load Data"
-msgstr ""
-
-#: templates/backend/dashboard.php:35
-#: templates/backend/onboarding.php:127
-#: templates/backend/resource_load.php:18
-#: templates/easy/views/home.php:42
-#: templates/easy/views/resource-load.php:45
-msgid "Performance Monitor"
-msgstr ""
-
-#: templates/backend/dashboard.php:44
-#: templates/backend/dashboard.php:49
-msgid "Basic View"
-msgstr ""
-
-#: templates/backend/dashboard.php:45
-#: templates/backend/dashboard.php:49
-msgid "Developer View"
-msgstr ""
-
-#: templates/backend/dashboard.php:63
-#: templates/easy/views/home.php:107
-msgid "Why is a page slow?"
-msgstr ""
-
-#: templates/backend/dashboard.php:64
-msgid "Analyze any address on your site: a product, a post, your shop or an archive."
-msgstr ""
-
-#: templates/backend/dashboard.php:67
-#: templates/easy/views/home.php:111
-#: templates/easy/views/page-analysis.php:28
-msgid "Page address"
-msgstr ""
-
-#: templates/backend/dashboard.php:90
-#: templates/backend/dashboard.php:1960
-msgid "AI Diagnostic Report"
-msgstr ""
-
-#: templates/backend/dashboard.php:91
-#: templates/backend/dashboard.php:1961
-#: templates/easy/views/home.php:161
-msgid "Beta"
-msgstr ""
-
-#: templates/backend/dashboard.php:93
-#: templates/backend/dashboard.php:1963
-msgid "AI-powered analysis and recommendations"
-msgstr ""
-
-#: templates/backend/dashboard.php:101
-#: templates/backend/dashboard.php:230
-#: templates/backend/dashboard.php:1971
-#: templates/backend/dashboard.php:2100
-#: templates/easy/views/home.php:239
-msgid "Health"
-msgstr ""
-
-#: templates/backend/dashboard.php:104
-#: templates/backend/dashboard.php:1974
-msgid "Processing"
-msgstr ""
-
-#: templates/backend/dashboard.php:104
-#: templates/backend/dashboard.php:1974
-msgid "Pending"
-msgstr ""
-
-#: templates/backend/dashboard.php:118
-#: templates/backend/dashboard.php:1988
-msgid "Loading..."
-msgstr ""
-
-#: templates/backend/dashboard.php:121
-#: templates/backend/dashboard.php:1991
-msgid "Processing Analysis"
-msgstr ""
-
-#: templates/backend/dashboard.php:123
-#: templates/backend/dashboard.php:1993
-msgid "Our AI is analyzing your site data. This may take a few minutes."
-msgstr ""
-
-#: templates/backend/dashboard.php:126
-#: templates/backend/dashboard.php:1996
-msgid "Waiting in Queue"
-msgstr ""
-
-#: templates/backend/dashboard.php:128
-#: templates/backend/dashboard.php:1998
-msgid "Your request has been queued. Processing will begin shortly."
-msgstr ""
-
-#: templates/backend/dashboard.php:129
-#: templates/backend/dashboard.php:305
-#: templates/backend/dashboard.php:1999
-#: templates/backend/dashboard.php:2177
-msgid "AI can make mistakes, so always double-check recommendations."
-msgstr ""
-
-#: templates/backend/dashboard.php:134
-#: templates/backend/dashboard.php:2004
-msgid "Requested:"
-msgstr ""
-
-#: templates/backend/dashboard.php:141
-#: templates/backend/dashboard.php:2011
-msgid "Queue Position:"
-msgstr ""
-
-#: templates/backend/dashboard.php:148
-#: templates/backend/dashboard.php:2018
-msgid "Auto-checking every minute..."
-msgstr ""
-
-#: templates/backend/dashboard.php:157
-#: templates/backend/dashboard.php:2027
-#: templates/easy/views/home.php:195
-msgid "Diagnostic Failed"
-msgstr ""
-
-#: templates/backend/dashboard.php:159
-#: templates/backend/dashboard.php:2029
-msgid "The AI diagnostic could not be completed. Please try again."
-msgstr ""
-
-#: templates/backend/dashboard.php:163
-#: templates/backend/dashboard.php:2033
-#: templates/easy/views/home.php:198
-msgid "Reason:"
-msgstr ""
-
-#: templates/backend/dashboard.php:169
-#: templates/backend/dashboard.php:2039
-msgid "Retry Diagnostic"
-msgstr ""
-
-#: templates/backend/dashboard.php:198
-#: templates/backend/dashboard.php:2068
-#: templates/easy/views/home.php:249
-msgid "Speed"
-msgstr ""
-
-#: templates/backend/dashboard.php:218
-#: templates/backend/dashboard.php:2088
-#: templates/easy/views/home.php:251
-msgid "Errors"
-msgstr ""
-
-#: templates/backend/dashboard.php:268
-#: templates/backend/dashboard.php:2140
-msgid "Recommendations"
-msgstr ""
-
-#: templates/backend/dashboard.php:290
-#: templates/backend/dashboard.php:2163
-msgid "Recommended Plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:294
-#: templates/backend/dashboard.php:2167
-msgid "+"
-msgstr ""
-
-#: templates/backend/dashboard.php:306
-#: templates/backend/dashboard.php:2178
-msgid "Last run:"
-msgstr ""
-
-#: templates/backend/dashboard.php:312
-#: templates/backend/dashboard.php:2184
-msgid "Run New Diagnostic"
-msgstr ""
-
-#: templates/backend/dashboard.php:322
-#: templates/backend/dashboard.php:2194
-msgid "AI-Powered Site Analysis"
-msgstr ""
-
-#: templates/backend/dashboard.php:324
-#: templates/backend/dashboard.php:2196
-msgid "Get intelligent insights about your site's performance, security, and optimization opportunities."
-msgstr ""
-
-#: templates/backend/dashboard.php:328
-#: templates/backend/dashboard.php:2200
-msgid "Request AI Diagnostic"
-msgstr ""
-
-#: templates/backend/dashboard.php:343
-msgid "Your Site Health Overview"
-msgstr ""
-
-#: templates/backend/dashboard.php:348
-#: templates/easy/views/home.php:30
-msgid "Updated"
-msgstr ""
-
-#: templates/backend/dashboard.php:361
-#: templates/backend/dashboard.php:1523
-msgid "Needs Improvement"
-msgstr ""
-
-#: templates/backend/dashboard.php:364
-#: templates/backend/dashboard.php:1526
-msgid "Good, but can be better"
-msgstr ""
-
-#: templates/backend/dashboard.php:366
-#: templates/backend/dashboard.php:1528
-msgid "Optimal"
-msgstr ""
-
-#: templates/backend/dashboard.php:381
-msgid "Overall Health Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:385
-#: templates/backend/dashboard.php:412
-#: templates/backend/dashboard.php:1572
-#: templates/easy/partials/score-ring.php:23
-msgid "Excellent"
-msgstr ""
-
-#: templates/backend/dashboard.php:387
-#: templates/backend/resource_load.php:127
-#: templates/easy/partials/score-ring.php:26
-#: templates/easy/views/home.php:639
-#: templates/easy/views/home.php:651
-msgid "Good"
-msgstr ""
-
-#: templates/backend/dashboard.php:389
-#: templates/easy/views/home.php:217
-#: templates/easy/views/home.php:626
-msgid "Needs Attention"
-msgstr ""
-
-#: templates/backend/dashboard.php:407
-#: templates/backend/dashboard.php:1567
-msgid "PageSpeed Performance"
-msgstr ""
-
-#: templates/backend/dashboard.php:412
-#: templates/backend/dashboard.php:1572
-#: templates/easy/partials/score-ring.php:32
-msgid "Needs Work"
-msgstr ""
-
-#: templates/backend/dashboard.php:412
-#: templates/backend/dashboard.php:1572
-msgid "Poor"
-msgstr ""
-
-#: templates/backend/dashboard.php:429
-msgid "Site Speed Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:433
-msgid "Fast Loading"
-msgstr ""
-
-#: templates/backend/dashboard.php:436
-msgid "Moderate Speed"
-msgstr ""
-
-#: templates/backend/dashboard.php:438
-msgid "Slow Loading"
-msgstr ""
-
-#: templates/backend/dashboard.php:456
-msgid "System Resources"
-msgstr ""
-
-#: templates/backend/dashboard.php:460
-msgid "Efficient"
-msgstr ""
-
-#: templates/backend/dashboard.php:463
-msgid "Acceptable"
-msgstr ""
-
-#: templates/backend/dashboard.php:465
-msgid "High Usage"
-msgstr ""
-
-#: templates/backend/dashboard.php:479
-#: templates/easy/views/home.php:587
-msgid "Manage every site from one dashboard"
-msgstr ""
-
-#: templates/backend/dashboard.php:480
-#: templates/easy/views/home.php:588
-msgid "SitePulse Pro puts all your sites on one screen, with safe updates, backups and client reports. Connect this site and start a 14-day trial, with no card needed on Founders."
-msgstr ""
-
-#: templates/backend/dashboard.php:485
-#: templates/easy/views/home.php:593
-msgid "Start my free trial"
-msgstr ""
-
-#: templates/backend/dashboard.php:504
-msgid "Page Loading Performance"
-msgstr ""
-
-#: templates/backend/dashboard.php:506
-msgid "How fast your pages load for visitors"
-msgstr ""
-
-#: templates/backend/dashboard.php:515
-msgid "Performance Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:533
-msgid "Great!"
-msgstr ""
-
-#: templates/backend/dashboard.php:534
-msgid "Your pages are loading quickly, which means visitors have a smooth experience on your site."
-msgstr ""
-
-#: templates/backend/dashboard.php:536
-msgid "Good, but can improve"
-msgstr ""
-
-#: templates/backend/dashboard.php:537
-msgid "Your pages load at a reasonable speed. To make them faster, consider optimizing images, using a caching plugin, or reducing the number of plugins."
-msgstr ""
-
-#: templates/backend/dashboard.php:539
-msgid "Needs Optimization"
-msgstr ""
-
-#: templates/backend/dashboard.php:540
-msgid "Your pages may be loading slowly. This can frustrate visitors and hurt your search engine rankings. Consider: optimizing images, using a caching plugin, reducing plugins, or upgrading your hosting plan."
-msgstr ""
-
-#: templates/backend/dashboard.php:545
-#: templates/backend/dashboard.php:858
-msgid "What this means:"
-msgstr ""
-
-#: templates/backend/dashboard.php:547
-msgid "Faster pages = Better user experience"
-msgstr ""
-
-#: templates/backend/dashboard.php:548
-msgid "Faster pages = Better search rankings"
-msgstr ""
-
-#: templates/backend/dashboard.php:549
-msgid "Faster pages = More conversions"
-msgstr ""
-
-#: templates/backend/dashboard.php:563
-msgid "External Connections"
-msgstr ""
-
-#: templates/backend/dashboard.php:565
-msgid "Connections to payment, social, and analytics services"
-msgstr ""
-
-#: templates/backend/dashboard.php:574
-msgid "Connection Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:592
-msgid "Excellent!"
-msgstr ""
-
-#: templates/backend/dashboard.php:593
-msgid "Your site connects to external services (like payment processors, social media, or analytics) very efficiently."
-msgstr ""
-
-#: templates/backend/dashboard.php:595
-msgid "Working Well"
-msgstr ""
-
-#: templates/backend/dashboard.php:596
-msgid "Your external connections are functioning properly. Some connections may be slightly slower than ideal."
-msgstr ""
-
-#: templates/backend/dashboard.php:598
-#: templates/easy/views/api-monitor.php:67
-msgid "Slow Connections"
-msgstr ""
-
-#: templates/backend/dashboard.php:599
-msgid "Some external services your site connects to are responding slowly. This could affect features like payments, social sharing, or analytics."
-msgstr ""
-
-#: templates/backend/dashboard.php:604
-msgid "External connections include:"
-msgstr ""
-
-#: templates/backend/dashboard.php:606
-msgid "Payment gateways (Stripe, PayPal, etc.)"
-msgstr ""
-
-#: templates/backend/dashboard.php:607
-msgid "Social media APIs (Facebook, Twitter, etc.)"
-msgstr ""
-
-#: templates/backend/dashboard.php:608
-msgid "Analytics services (Google Analytics, etc.)"
-msgstr ""
-
-#: templates/backend/dashboard.php:609
-msgid "Third-party services and APIs"
-msgstr ""
-
-#: templates/backend/dashboard.php:623
-#: templates/backend/dashboard.php:1614
-#: templates/backend/settings.php:432
-#: templates/easy/views/home.php:556
-#: templates/easy/views/system.php:57
-msgid "Memory Usage"
-msgstr ""
-
-#: templates/backend/dashboard.php:625
-msgid "How much server memory your site uses"
-msgstr ""
-
-#: templates/backend/dashboard.php:634
-msgid "Current Usage"
-msgstr ""
-
-#: templates/backend/dashboard.php:655
-msgid "Excellent Memory Usage!"
-msgstr ""
-
-#: templates/backend/dashboard.php:656
-msgid "Your site is using memory very efficiently. This means your site can handle more visitors without slowing down."
-msgstr ""
-
-#: templates/backend/dashboard.php:658
-msgid "Acceptable Usage"
-msgstr ""
-
-#: templates/backend/dashboard.php:659
-msgid "Your memory usage is within acceptable limits. Monitor it to ensure it doesn't increase significantly."
-msgstr ""
-
-#: templates/backend/dashboard.php:661
-msgid "High Memory Usage"
-msgstr ""
-
-#: templates/backend/dashboard.php:662
-msgid "Your site is using a lot of memory. This could cause your site to slow down or crash during high traffic. Consider reducing plugins or upgrading your hosting plan."
-msgstr ""
-
-#: templates/backend/dashboard.php:667
-msgid "Memory is used for:"
-msgstr ""
-
-#: templates/backend/dashboard.php:669
-msgid "Running plugins and themes"
-msgstr ""
-
-#: templates/backend/dashboard.php:670
-msgid "Processing page requests"
-msgstr ""
-
-#: templates/backend/dashboard.php:671
-msgid "Storing temporary data"
-msgstr ""
-
-#: templates/backend/dashboard.php:685
-#: templates/backend/dashboard.php:1635
-#: templates/backend/settings.php:400
-#: templates/easy/views/api-monitor.php:77
-#: templates/easy/views/home.php:566
-#: templates/easy/views/resource-load.php:77
-#: templates/easy/views/system.php:68
-msgid "Active Plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:687
-msgid "Number of active plugins on your site"
-msgstr ""
-
-#: templates/backend/dashboard.php:696
-msgid "Total Plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:710
-msgid "plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:718
-msgid "Good Plugin Count!"
-msgstr ""
-
-#: templates/backend/dashboard.php:719
-msgid "You have a reasonable number of plugins. Each plugin adds functionality but also uses resources, so keeping the count manageable is important."
-msgstr ""
-
-#: templates/backend/dashboard.php:721
-msgid "Consider Reviewing"
-msgstr ""
-
-#: templates/backend/dashboard.php:722
-msgid "You have quite a few plugins. Review them regularly and deactivate any you're not using. Unused plugins can still slow down your site."
-msgstr ""
-
-#: templates/backend/dashboard.php:724
-msgid "Too Many Plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:725
-msgid "You have a lot of plugins active. This can significantly slow down your site. Review and deactivate unused plugins, or consider combining functionality with fewer, more comprehensive plugins."
-msgstr ""
-
-#: templates/backend/dashboard.php:730
-msgid "Best practices:"
-msgstr ""
-
-#: templates/backend/dashboard.php:732
-msgid "Deactivate plugins you don't use"
-msgstr ""
-
-#: templates/backend/dashboard.php:733
-msgid "Delete unused plugins completely"
-msgstr ""
-
-#: templates/backend/dashboard.php:734
-msgid "Keep plugins updated"
-msgstr ""
-
-#: templates/backend/dashboard.php:735
-msgid "Use quality plugins from trusted sources"
-msgstr ""
-
-#: templates/backend/dashboard.php:750
-#: templates/backend/dashboard.php:2445
-msgid "Security & Vulnerabilities"
-msgstr ""
-
-#: templates/backend/dashboard.php:752
-#: templates/backend/dashboard.php:2447
-msgid "Scan your site for known security vulnerabilities"
-msgstr ""
-
-#: templates/backend/dashboard.php:762
-#: templates/backend/dashboard.php:2457
-msgid "Last checked:"
-msgstr ""
-
-#. translators: %s: when the scan was queued
-#: templates/backend/dashboard.php:777
-#: templates/backend/dashboard.php:2472
-#, php-format
-msgid "Your site has been in the queue for a vulnerability scan since %s. Results are usually ready within 30 minutes: click \"Check Vulnerabilities\" to see them."
-msgstr ""
-
-#: templates/backend/dashboard.php:786
-#: templates/backend/dashboard.php:2481
-msgid "Vulnerabilities Found"
-msgstr ""
-
-#: templates/backend/dashboard.php:802
-#: templates/backend/dashboard.php:2497
-msgid "No vulnerabilities found."
-msgstr ""
-
-#: templates/backend/dashboard.php:807
-#: templates/backend/dashboard.php:2502
-msgid "Run a scan to check for vulnerabilities."
-msgstr ""
-
-#. translators: %s: Pro version link
-#: templates/backend/dashboard.php:815
-#: templates/backend/dashboard.php:2510
-#, php-format
-msgid "Database powered by Wordfence and daily automatic checking & alerts with the %s"
-msgstr ""
-
-#: templates/backend/dashboard.php:816
-#: templates/backend/dashboard.php:2511
-msgid "Pro version"
-msgstr ""
-
-#: templates/backend/dashboard.php:821
-#: templates/backend/dashboard.php:2516
-msgid "Check Vulnerabilities"
-msgstr ""
-
-#: templates/backend/dashboard.php:836
-msgid "Error Status & Site Stability"
-msgstr ""
-
-#: templates/backend/dashboard.php:838
-msgid "Errors and warnings detected on your site"
-msgstr ""
-
-#: templates/backend/dashboard.php:851
-msgid "No Errors Found!"
-msgstr ""
-
-#: templates/backend/dashboard.php:854
-msgid "Excellent news! Your site is running smoothly with no errors detected in the last 2 days. This means your site is stable and functioning properly."
-msgstr ""
-
-#: templates/backend/dashboard.php:860
-msgid "Your site code is working correctly"
-msgstr ""
-
-#: templates/backend/dashboard.php:861
-msgid "No conflicts between plugins or themes"
-msgstr ""
-
-#: templates/backend/dashboard.php:862
-msgid "Visitors are experiencing a smooth site"
-msgstr ""
-
-#: templates/backend/dashboard.php:863
-msgid "Your site is ready for production use"
-msgstr ""
-
-#. translators: %1$d: number of errors, %2$d: number of warnings
-#: templates/backend/dashboard.php:874
-#, php-format
-msgid "%1$d Errors and %2$d Warnings Found"
-msgstr ""
-
-#. translators: %d: number of errors
-#: templates/backend/dashboard.php:881
-#, php-format
-msgid "%d Error Found"
-msgid_plural "%d Errors Found"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of warnings
-#: templates/backend/dashboard.php:887
-#, php-format
-msgid "%d Warning Found"
-msgid_plural "%d Warnings Found"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/backend/dashboard.php:895
-msgid "Errors:"
-msgstr ""
-
-#: templates/backend/dashboard.php:896
-msgid "These are serious issues that can cause parts of your site to stop working. They should be fixed as soon as possible."
-msgstr ""
-
-#: templates/backend/dashboard.php:901
-#: templates/backend/dashboard.php:1074
-msgid "Warnings:"
-msgstr ""
-
-#: templates/backend/dashboard.php:902
-msgid "These are less serious but may indicate potential problems. They should be reviewed and addressed when possible."
-msgstr ""
-
-#: templates/backend/dashboard.php:906
-msgid "What to do:"
-msgstr ""
-
-#: templates/backend/dashboard.php:907
-msgid "Switch to Developer View to see detailed information about each error, including where it occurred and how to fix it. If you're not technical, consider contacting your developer or hosting support."
-msgstr ""
-
-#: templates/backend/dashboard.php:922
-msgid "Error Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:946
-msgid "Performance Warnings"
-msgstr ""
-
-#: templates/backend/dashboard.php:948
-msgid "Plugins, themes and external requests that slowed down your site in the last 24 hours"
-msgstr ""
-
-#: templates/backend/dashboard.php:962
-msgid "Load Time Performance Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:971
-msgid "Current Load Time:"
-msgstr ""
-
-#: templates/backend/dashboard.php:991
-msgid "Top Performance Issue"
-msgstr ""
-
-#: templates/backend/dashboard.php:994
-msgid "Slowest Item:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1008
-msgid "own time per page load, last 24 hours"
-msgstr ""
-
-#: templates/backend/dashboard.php:1013
-msgid "Hook:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1018
-msgid "Location:"
-msgstr ""
-
-#. translators: %1$d: number of critical issues, %2$d: number of warning issues
-#: templates/backend/dashboard.php:1047
-#, php-format
-msgid "%1$d Critical and %2$d Warning Issues Found"
-msgstr ""
-
-#. translators: %d: number of critical issues
-#: templates/backend/dashboard.php:1054
-#, php-format
-msgid "%d Critical Issue Found"
-msgid_plural "%d Critical Issues Found"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of performance warnings
-#: templates/backend/dashboard.php:1060
-#, php-format
-msgid "%d Performance Warning"
-msgid_plural "%d Performance Warnings"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/backend/dashboard.php:1068
-msgid "Critical Issues:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1069
-msgid "These plugins or themes are taking more than 1 second to load, which significantly slows down your site. Consider replacing or optimizing them."
-msgstr ""
-
-#: templates/backend/dashboard.php:1075
-msgid "These items are taking longer than ideal to load (over 0.5 seconds). While not critical, optimizing them can improve your site speed."
-msgstr ""
-
-#: templates/backend/dashboard.php:1080
-msgid "Slow items in the last 24 hours:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1102
-#: templates/backend/dashboard.php:1337
-msgid "Very Slow"
-msgstr ""
-
-#. translators: %d: number of additional slow items not shown
-#. translators: %d: number of additional slow API requests not shown
-#: templates/backend/dashboard.php:1115
-#: templates/backend/dashboard.php:1204
-#, php-format
-msgid "... and %d more. Switch to Developer View to see all."
-msgstr ""
-
-#. translators: %1$d: number of critical slow API requests, %2$d: number of warning slow API requests
-#: templates/backend/dashboard.php:1146
-#, php-format
-msgid "%1$d Critical and %2$d Warning Slow API Requests"
-msgstr ""
-
-#. translators: %d: number of critical slow API requests
-#: templates/backend/dashboard.php:1153
-#, php-format
-msgid "%d Critical Slow API Request"
-msgid_plural "%d Critical Slow API Requests"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of slow API requests
-#: templates/backend/dashboard.php:1159
-#, php-format
-msgid "%d Slow API Request"
-msgid_plural "%d Slow API Requests"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/backend/dashboard.php:1166
-msgid "Your site is making requests to external services (like payment processors, analytics, or social media) that are responding slowly. This can delay page loading."
-msgstr ""
-
-#: templates/backend/dashboard.php:1169
-msgid "Slow API requests in the last 24 hours:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1218
-msgid "Possible Causes & Recommendations"
-msgstr ""
-
-#. translators: %d: number of slow plugins or themes
-#: templates/backend/dashboard.php:1228
-#, php-format
-msgid "<strong>Slow Plugins/Themes:</strong> %d plugin(s) or theme(s) are taking too long to load. Consider deactivating unused ones, updating them, or finding faster alternatives."
-msgstr ""
-
-#. translators: %d: number of slow external service connections
-#: templates/backend/dashboard.php:1237
-#, php-format
-msgid "<strong>Slow External Connections:</strong> %d external service(s) are responding slowly. These might be payment processors, analytics, or social media APIs. Consider using asynchronous loading or removing unnecessary integrations."
-msgstr ""
-
-#: templates/backend/dashboard.php:1244
-msgid "<strong>Overall Slow Performance:</strong> Your site is taking more than 2 seconds to load. This could be due to multiple factors including hosting, database queries, or too many active plugins."
-msgstr ""
-
-#: templates/backend/dashboard.php:1246
-msgid "<strong>Moderate Performance Issues:</strong> Your site load time is above 2 seconds. While acceptable, optimizing could significantly improve user experience."
-msgstr ""
-
-#. translators: %d: number of active plugins
-#: templates/backend/dashboard.php:1253
-#, php-format
-msgid "<strong>Too Many Plugins:</strong> You have %d active plugins. Each plugin adds overhead. Review and deactivate unused plugins."
-msgstr ""
-
-#: templates/backend/dashboard.php:1260
-msgid "<strong>High Memory Usage:</strong> Your site is using a lot of server memory. This can slow down page loading. Consider reducing plugins or upgrading hosting."
-msgstr ""
-
-#: templates/backend/dashboard.php:1265
-msgid "<strong>General Optimization:</strong> While no major issues were detected, you can still improve performance by using caching, optimizing images, and keeping everything updated."
-msgstr ""
-
-#: templates/backend/dashboard.php:1282
-msgid "Recommended Actions:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1286
-msgid "Review and optimize the slow plugins/themes listed above"
-msgstr ""
-
-#: templates/backend/dashboard.php:1291
-msgid "Consider using asynchronous loading for external API calls"
-msgstr ""
-
-#: templates/backend/dashboard.php:1293
-msgid "Review if all external integrations are necessary"
-msgstr ""
-
-#: templates/backend/dashboard.php:1295
-msgid "Install and configure a caching plugin"
-msgstr ""
-
-#: templates/backend/dashboard.php:1296
-msgid "Optimize images and reduce file sizes"
-msgstr ""
-
-#: templates/backend/dashboard.php:1297
-msgid "Deactivate and delete unused plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:1298
-msgid "Keep WordPress, themes, and plugins updated"
-msgstr ""
-
-#: templates/backend/dashboard.php:1300
-#: templates/backend/dashboard.php:1370
-msgid "Consider upgrading your hosting plan for better performance"
-msgstr ""
-
-#: templates/backend/dashboard.php:1303
-msgid "Switch to Developer View for detailed technical analysis"
-msgstr ""
-
-#: templates/backend/dashboard.php:1313
-msgid "Overall Site Performance"
-msgstr ""
-
-#: templates/backend/dashboard.php:1317
-msgid "Total Load Time:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1328
-msgid "Performance Score:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1350
-msgid "Very Slow Performance:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1351
-msgid "Your site is loading very slowly. This significantly impacts user experience and search engine rankings. Visitors may leave before your site finishes loading. This needs immediate attention."
-msgstr ""
-
-#: templates/backend/dashboard.php:1353
-msgid "Slow Performance:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1354
-msgid "Your site is loading slower than ideal. Most visitors expect sites to load in under 3 seconds. Improving this will help keep visitors on your site and improve your search rankings."
-msgstr ""
-
-#: templates/backend/dashboard.php:1356
-msgid "Moderate Performance:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1357
-msgid "Your site load time is acceptable but could be improved. Aim for under 2 seconds for the best user experience and better search engine rankings."
-msgstr ""
-
-#: templates/backend/dashboard.php:1361
-msgid "To improve load time:"
-msgstr ""
-
-#: templates/backend/dashboard.php:1364
-msgid "Address the slow plugins and themes listed above"
-msgstr ""
-
-#: templates/backend/dashboard.php:1367
-msgid "Use a caching plugin to speed up page delivery"
-msgstr ""
-
-#: templates/backend/dashboard.php:1368
-msgid "Optimize images and reduce their file sizes"
-msgstr ""
-
-#: templates/backend/dashboard.php:1373
-msgid "Use a Content Delivery Network (CDN) to serve content faster"
-msgstr ""
-
-#: templates/backend/dashboard.php:1376
-msgid "Minimize the number of active plugins and remove unused ones"
-msgstr ""
-
-#: templates/backend/dashboard.php:1396
-msgid "Quick Tips to Improve Your Site Performance"
-msgstr ""
-
-#: templates/backend/dashboard.php:1398
-msgid "Actionable advice to make your site faster and more efficient"
-msgstr ""
-
-#: templates/backend/dashboard.php:1412
-msgid "Optimize Images"
-msgstr ""
-
-#: templates/backend/dashboard.php:1415
-msgid "Large images slow down your site. Use image optimization plugins or compress images before uploading."
-msgstr ""
-
-#: templates/backend/dashboard.php:1425
-msgid "Review Plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:1428
-msgid "Deactivate and delete plugins you don't use. Each plugin uses resources even when inactive."
-msgstr ""
-
-#: templates/backend/dashboard.php:1438
-msgid "Use Caching"
-msgstr ""
-
-#: templates/backend/dashboard.php:1441
-msgid "Install a caching plugin to store frequently accessed pages and make them load faster."
-msgstr ""
-
-#: templates/backend/dashboard.php:1451
-msgid "Keep Updated"
-msgstr ""
-
-#: templates/backend/dashboard.php:1454
-msgid "Keep WordPress, themes, and plugins updated. Updates often include performance improvements."
-msgstr ""
-
-#: templates/backend/dashboard.php:1464
-msgid "Quality Hosting"
-msgstr ""
-
-#: templates/backend/dashboard.php:1467
-msgid "Choose a reliable hosting provider with good performance. Cheap hosting often means slow sites."
-msgstr ""
-
-#: templates/backend/dashboard.php:1477
-msgid "Monitor Regularly"
-msgstr ""
-
-#: templates/backend/dashboard.php:1480
-msgid "Check this dashboard regularly to catch performance issues early before they become problems."
-msgstr ""
-
-#: templates/backend/dashboard.php:1503
-msgid "Site Insights"
-msgstr ""
-
-#: templates/backend/dashboard.php:1512
-msgid "Live"
-msgstr ""
-
-#: templates/backend/dashboard.php:1513
-#: templates/backend/dashboard.php:1550
-#: templates/backend/dashboard.php:1595
-#: templates/backend/settings.php:38
-#: templates/easy/views/system.php:163
-msgid "Inactive"
-msgstr ""
-
-#: templates/backend/dashboard.php:1545
-msgid "Plugin Activity Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:1590
-msgid "External Requests Score"
-msgstr ""
-
-#: templates/backend/dashboard.php:1654
-#: templates/easy/views/security.php:215
-msgid "Error Log"
-msgstr ""
-
-#. translators: %d: fatal error count
-#: templates/backend/dashboard.php:1665
-#, php-format
-msgid "%d error"
-msgid_plural "%d errors"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: warning count
-#: templates/backend/dashboard.php:1672
-#, php-format
-msgid "%d warning"
-msgid_plural "%d warns"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/backend/dashboard.php:1679
-msgid ", details in settings."
-msgstr ""
-
-#: templates/backend/dashboard.php:1684
-#: templates/backend/settings.php:355
-msgid "No errors in the last 2 days"
-msgstr ""
-
-#: templates/backend/dashboard.php:1722
-#: templates/backend/dashboard.php:1922
-msgid "PageSpeed Insights"
-msgstr ""
-
-#: templates/backend/dashboard.php:1724
-#: templates/backend/dashboard.php:1924
-msgid "Google PageSpeed performance analysis"
-msgstr ""
-
-#: templates/backend/dashboard.php:1759
-#: templates/easy/views/insights.php:126
-msgid "Accessibility"
-msgstr ""
-
-#: templates/backend/dashboard.php:1763
-#: templates/easy/views/insights.php:130
-msgid "Best Practices"
-msgstr ""
-
-#: templates/backend/dashboard.php:1767
-#: templates/easy/views/insights.php:134
-msgid "SEO"
-msgstr ""
-
-#: templates/backend/dashboard.php:1819
-msgid "Core Web Vitals"
-msgstr ""
-
-#: templates/backend/dashboard.php:1828
-msgid "First Contentful Paint"
-msgstr ""
-
-#: templates/backend/dashboard.php:1832
-msgid "Largest Contentful Paint"
-msgstr ""
-
-#: templates/backend/dashboard.php:1836
-msgid "Total Blocking Time"
-msgstr ""
-
-#: templates/backend/dashboard.php:1840
-msgid "Cumulative Layout Shift"
-msgstr ""
-
-#: templates/backend/dashboard.php:1844
-msgid "Speed Index"
-msgstr ""
-
-#: templates/backend/dashboard.php:1848
-msgid "Time to Interactive"
-msgstr ""
-
-#: templates/backend/dashboard.php:1900
-#: templates/backend/dashboard.php:1904
-msgid "Page Screenshot"
-msgstr ""
-
-#: templates/backend/dashboard.php:1935
-msgid "Analyzing Your Site"
-msgstr ""
-
-#: templates/backend/dashboard.php:1937
-msgid "SitePulse is collecting performance data."
-msgstr ""
-
-#: templates/backend/dashboard.php:1938
-msgid "Come back tomorrow for your detailed PageSpeed report!"
-msgstr ""
-
-#: templates/backend/dashboard.php:2217
-msgid "Plugins/Themes Hooks"
-msgstr ""
-
-#: templates/backend/dashboard.php:2219
-#: templates/backend/resource_load.php:42
-msgid "Time each plugin and theme adds to a page load, over the last 24 hours"
-msgstr ""
-
-#: templates/backend/dashboard.php:2226
-#: templates/backend/dashboard.php:2658
-#: templates/backend/resource_load.php:48
-#: templates/easy/views/performance.php:97
-#: templates/easy/views/performance.php:233
-msgid "Plugins"
-msgstr ""
-
-#: templates/backend/dashboard.php:2254
-#: templates/backend/resource_load.php:76
-msgid "No plugin or theme activity in the last 24 hours. Make sure the Performance Monitor is on, then visit a few pages of your site."
-msgstr ""
-
-#: templates/backend/dashboard.php:2296
-#: templates/backend/resource_load.php:116
-msgid "Own time per page load"
-msgstr ""
-
-#: templates/backend/dashboard.php:2305
-#: templates/backend/resource_load.php:136
-msgid "Avg per call"
-msgstr ""
-
-#: templates/backend/dashboard.php:2310
-#: templates/backend/resource_load.php:140
-#: templates/easy/views/resource-load.php:128
-msgid "Calls"
-msgstr ""
-
-#: templates/backend/dashboard.php:2325
-#: templates/backend/dashboard.php:2429
-msgid "View full report"
-msgstr ""
-
-#: templates/backend/dashboard.php:2341
-msgid "API / cURL Requests"
-msgstr ""
-
-#: templates/backend/dashboard.php:2343
-msgid "Remote connections and external requests"
-msgstr ""
-
-#: templates/backend/dashboard.php:2372
-msgid "No slow external requests in the last 24 hours."
-msgstr ""
-
-#: templates/backend/dashboard.php:2540
-#: templates/backend/resource_load.php:170
-msgid "Disk Write Test"
-msgstr ""
-
-#: templates/backend/dashboard.php:2542
-#: templates/backend/resource_load.php:171
-msgid "Performance of writing to disk (log directory)"
-msgstr ""
-
-#: templates/backend/dashboard.php:2550
-#: templates/backend/resource_load.php:177
-msgid "Avg (ms)"
-msgstr ""
-
-#: templates/backend/dashboard.php:2554
-#: templates/backend/resource_load.php:181
-msgid "OK"
-msgstr ""
-
-#: templates/backend/dashboard.php:2554
-#: templates/backend/resource_load.php:181
-#: templates/easy/views/system.php:131
-msgid "FAIL"
-msgstr ""
-
-#: templates/backend/dashboard.php:2570
-#: templates/backend/resource_load.php:197
-msgid "Directory"
-msgstr ""
-
-#: templates/backend/dashboard.php:2580
-#: templates/backend/resource_load.php:207
-msgid "Test Results"
-msgstr ""
-
-#: templates/backend/dashboard.php:2582
-#: templates/backend/resource_load.php:209
-msgid "Iterations"
-msgstr ""
-
-#: templates/backend/dashboard.php:2585
-#: templates/backend/resource_load.php:211
-msgid "File Size"
-msgstr ""
-
-#: templates/backend/dashboard.php:2594
-#: templates/backend/resource_load.php:236
-msgid "Summary"
-msgstr ""
-
-#: templates/backend/dashboard.php:2600
-#: templates/backend/resource_load.php:242
-msgid "Avg"
-msgstr ""
-
-#: templates/backend/dashboard.php:2606
-#: templates/backend/resource_load.php:246
-msgid "Min"
-msgstr ""
-
-#: templates/backend/dashboard.php:2612
-#: templates/backend/resource_load.php:250
-msgid "Max"
-msgstr ""
-
-#: templates/backend/dashboard.php:2618
-#: templates/backend/resource_load.php:254
-msgid "Total Written"
-msgstr ""
-
-#: templates/backend/dashboard.php:2649
-msgid "Top Plugins Load"
-msgstr ""
-
-#: templates/backend/dashboard.php:2651
-msgid "RAM and loading time per plugin"
-msgstr ""
-
-#: templates/backend/dashboard.php:2667
-msgid "Manually collect fresh plugin performance data"
-msgstr ""
-
-#: templates/backend/dashboard.php:2669
-msgid "Collect Data"
-msgstr ""
-
-#: templates/backend/dashboard.php:2708
-msgid "v"
-msgstr ""
-
-#: templates/backend/dashboard.php:2740
-msgid "Slow Query Test"
-msgstr ""
-
-#: templates/backend/dashboard.php:2742
-msgid "MySQL queries & autoloaded options"
-msgstr ""
-
-#: templates/backend/dashboard.php:2750
-#: templates/easy/views/home.php:837
-msgid "Queries"
-msgstr ""
-
-#: templates/backend/dashboard.php:2755
-#: templates/easy/views/home.php:839
-msgid "ON"
-msgstr ""
-
-#: templates/backend/dashboard.php:2755
-#: templates/easy/views/home.php:839
-msgid "OFF"
-msgstr ""
-
-#: templates/backend/dashboard.php:2771
-#: templates/easy/views/home.php:846
-msgid "Slow Queries"
-msgstr ""
-
-#: templates/backend/dashboard.php:2775
-#: templates/easy/views/home.php:849
-msgid "Autoload Options"
-msgstr ""
-
-#: templates/backend/dashboard.php:2789
-msgid "Error:"
-msgstr ""
-
-#: templates/backend/dashboard.php:2795
-msgid "Fix Issue"
-msgstr ""
-
-#: templates/backend/dashboard.php:2831
-msgid "No slow queries detected."
-msgstr ""
-
-#: templates/backend/dashboard.php:2844
-#: templates/easy/views/home.php:895
-msgid "Loading autoloaded options..."
-msgstr ""
-
-#: templates/backend/dashboard.php:2854
-msgid "Refresh"
-msgstr ""
-
-#: templates/backend/header.php:42
-msgid "Switch to the simple dashboard with plain-language explanations"
-msgstr ""
-
-#: templates/backend/header.php:45
-msgid "Simple view"
-msgstr ""
-
-#: templates/backend/header.php:48
-msgid "Snapshot:"
-msgstr ""
-
-#: templates/backend/header.php:49
-#: templates/easy/views/resource-load.php:192
-#: templates/easy/views/security.php:146
-#: templates/easy/views/security.php:164
-#: templates/easy/views/system.php:50
-msgid "Unknown"
-msgstr ""
-
-#. translators: %d: total number of events (plugins/themes + cURL requests) in the snapshot
-#: templates/backend/header.php:67
-#, php-format
-msgid "Total: %d"
 msgstr ""
 
 #: templates/backend/onboarding.php:24
@@ -2963,174 +1499,116 @@ msgid "Welcome to SitePulse!"
 msgstr ""
 
 #: templates/backend/onboarding.php:25
-msgid "Three quick steps, and you will know what slows your site down."
+msgid "Two quick steps, and you will know what slows your site down."
 msgstr ""
 
 #: templates/backend/onboarding.php:35
-msgid "Your dashboard"
-msgstr ""
-
-#: templates/backend/onboarding.php:39
 msgid "Tracking"
 msgstr ""
 
-#: templates/backend/onboarding.php:43
+#: templates/backend/onboarding.php:39
 msgid "First check-up"
 msgstr ""
 
-#: templates/backend/onboarding.php:53
-msgid "How do you want to see your site's health?"
-msgstr ""
-
-#: templates/backend/onboarding.php:54
-msgid "Pick the dashboard that suits you. Both measure exactly the same things."
-msgstr ""
-
-#: templates/backend/onboarding.php:63
-msgid "Simple"
-msgstr ""
-
-#: templates/backend/onboarding.php:64
-msgid "Recommended"
-msgstr ""
-
-#: templates/backend/onboarding.php:67
-msgid "A clear dashboard that explains what each number means and what to do next."
-msgstr ""
-
-#: templates/backend/onboarding.php:69
-msgid "Health score at a glance"
-msgstr ""
-
-#: templates/backend/onboarding.php:70
-msgid "Guided checklist and plain-English tips"
-msgstr ""
-
-#: templates/backend/onboarding.php:71
-msgid "Light and dark themes"
-msgstr ""
-
-#: templates/backend/onboarding.php:80
-msgid "Advanced"
-msgstr ""
-
-#: templates/backend/onboarding.php:81
-msgid "For developers"
-msgstr ""
-
-#: templates/backend/onboarding.php:84
-msgid "Every metric on one screen, with the technical detail developers expect."
-msgstr ""
-
-#: templates/backend/onboarding.php:86
-msgid "Hook-level timings"
-msgstr ""
-
-#: templates/backend/onboarding.php:87
-msgid "Slow queries and autoloaded options"
-msgstr ""
-
-#: templates/backend/onboarding.php:88
-msgid "Full PageSpeed data"
-msgstr ""
-
-#: templates/backend/onboarding.php:98
-msgid "You can switch at any time: \"Advanced View\" at the bottom of the Simple sidebar, \"Simple view\" at the top of the Advanced dashboard."
-msgstr ""
-
-#: templates/backend/onboarding.php:110
+#: templates/backend/onboarding.php:49
 msgid "What should SitePulse watch?"
 msgstr ""
 
-#: templates/backend/onboarding.php:111
+#: templates/backend/onboarding.php:50
 msgid "Both trackers are on by default. You can pause them later without losing any data."
 msgstr ""
 
-#: templates/backend/onboarding.php:128
+#: templates/backend/onboarding.php:66
+#: templates/easy/views/home.php:42
+#: templates/easy/views/resource-load.php:45
+msgid "Performance Monitor"
+msgstr ""
+
+#: templates/backend/onboarding.php:67
 msgid "Measures how long each plugin and your theme take while pages load."
 msgstr ""
 
-#: templates/backend/onboarding.php:142
+#: templates/backend/onboarding.php:81
 msgid "Records slow calls your site makes to outside services and APIs."
 msgstr ""
 
-#: templates/backend/onboarding.php:149
+#: templates/backend/onboarding.php:88
 msgid "Optional"
 msgstr ""
 
-#: templates/backend/onboarding.php:153
+#: templates/backend/onboarding.php:92
 msgid "Track slow database queries"
 msgstr ""
 
-#: templates/backend/onboarding.php:155
+#: templates/backend/onboarding.php:94
 msgid "Turns on WordPress query logging (adds SAVEQUERIES to wp-config.php). Best for troubleshooting sessions."
 msgstr ""
 
-#: templates/backend/onboarding.php:160
+#: templates/backend/onboarding.php:99
 msgid "PageSpeed and AI reports"
 msgstr ""
 
-#: templates/backend/onboarding.php:162
+#: templates/backend/onboarding.php:101
 msgid "Sends performance metrics (never content or personal data) to api.sitepulse.me for PageSpeed scores and AI recommendations."
 msgstr ""
 
-#: templates/backend/onboarding.php:171
+#: templates/backend/onboarding.php:110
 msgid "Your first check-up"
 msgstr ""
 
-#: templates/backend/onboarding.php:172
+#: templates/backend/onboarding.php:111
 msgid "SitePulse is loading your homepage as a visitor would and measuring everything WordPress does to build it."
 msgstr ""
 
-#: templates/backend/onboarding.php:180
+#: templates/backend/onboarding.php:119
 msgid "Getting ready…"
 msgstr ""
 
-#: templates/backend/onboarding.php:190
+#: templates/backend/onboarding.php:129
 msgid "The quick check could not run on this server."
 msgstr ""
 
-#: templates/backend/onboarding.php:192
+#: templates/backend/onboarding.php:131
 msgid "No problem: you can analyze any page from Page Analysis, and it can measure your own visit instead."
 msgstr ""
 
-#: templates/backend/onboarding.php:197
+#: templates/backend/onboarding.php:136
 msgid "What next?"
 msgstr ""
 
-#: templates/backend/onboarding.php:201
+#: templates/backend/onboarding.php:140
 msgid "Analyze another page"
 msgstr ""
 
-#: templates/backend/onboarding.php:202
+#: templates/backend/onboarding.php:141
 msgid "A product, a post, your shop: any page that feels slow."
 msgstr ""
 
-#: templates/backend/onboarding.php:207
+#: templates/backend/onboarding.php:146
 msgid "Rankings across your whole site, updated as visitors browse."
 msgstr ""
 
-#: templates/backend/onboarding.php:211
+#: templates/backend/onboarding.php:150
 msgid "Open your dashboard"
 msgstr ""
 
-#: templates/backend/onboarding.php:212
+#: templates/backend/onboarding.php:151
 msgid "Health score, PageSpeed results and AI recommendations."
 msgstr ""
 
-#: templates/backend/onboarding.php:224
+#: templates/backend/onboarding.php:163
 msgid "Skip Setup"
 msgstr ""
 
-#: templates/backend/onboarding.php:228
+#: templates/backend/onboarding.php:167
 msgid "Previous"
 msgstr ""
 
-#: templates/backend/onboarding.php:231
+#: templates/backend/onboarding.php:170
 msgid "Next"
 msgstr ""
 
-#: templates/backend/onboarding.php:234
+#: templates/backend/onboarding.php:173
 msgid "Finish and open dashboard"
 msgstr ""
 
@@ -3223,7 +1701,6 @@ msgid "Set the site's SitePulse license"
 msgstr ""
 
 #: templates/backend/remote_connection.php:84
-#: templates/backend/remote_management.php:38
 #: templates/easy/partials/remote-management.php:46
 msgid "Save"
 msgstr ""
@@ -3232,331 +1709,43 @@ msgstr ""
 msgid "Your SitePulse dashboard shows the license of each of your sites. The site checks in with the license you enter, and keeps it only if SitePulse accepts it."
 msgstr ""
 
-#: templates/backend/remote_management.php:23
-#: templates/easy/partials/remote-management.php:17
-msgid "Remote Management"
+#: templates/easy/layout.php:48
+msgid "Email Blocking was switched off"
 msgstr ""
 
-#: templates/backend/remote_management.php:28
-#: templates/easy/partials/remote-management.php:28
-msgid "Backup plugin:"
+#: templates/easy/layout.php:49
+msgid "Pause Background Tasks was switched off"
 msgstr ""
 
-#: templates/backend/remote_management.php:29
-#: templates/easy/partials/remote-management.php:30
-msgid "Last check-in:"
+#: templates/easy/layout.php:53
+msgid "Earlier versions of SitePulse saved these switches but never applied them, so this site kept sending email and running its scheduled tasks. They work from this version on. To keep the site running as it was, what was switched on has been switched off: turn it on again under Settings if you want it."
 msgstr ""
 
-#: templates/backend/remote_management.php:36
-msgid "Block remote management on this site"
+#: templates/easy/layout.php:56
+#: templates/easy/layout.php:66
+msgid "Got it"
 msgstr ""
 
-#: templates/backend/remote_management.php:43
-msgid "Once you set this site up in your SitePulse dashboard with its connection key, the dashboard can show the updates of this site and update plugins, themes and WordPress, each checked so a broken update is rolled back. With UpdraftPlus or BackWPup active, it can also show the backups, start or cancel a backup, apply backup settings saved there, and back up before each update. Updates come from WordPress.org or a plugin's own updater, as in wp-admin. It restores a backup only when you undo a safe update there, and never deletes backups. Blocking it here always wins."
+#: templates/easy/layout.php:63
+msgid "The Advanced view has been retired"
 msgstr ""
 
-#: templates/backend/remote_management.php:44
-msgid "While PageSpeed & AI Reports is on, this site checks in with api.sitepulse.me every hour, and every 5 minutes while remote management is on. It sends plugin and theme names, versions and available updates, the WordPress, PHP and database versions, the backup schedules and recent backups (dates, sizes, storage types), the time plugins, themes and WordPress take per page load, PHP fatal errors (message, file and line), and whether this server can reach its own wp-admin. It never sends backup files, passwords, storage credentials or site content."
+#: templates/easy/layout.php:64
+msgid "SitePulse now has a single dashboard. You will find hook timings in Plugin Activity, outgoing requests in External Requests, and slow queries and autoloaded options on the Dashboard."
 msgstr ""
 
-#: templates/backend/remote_management.php:49
-#: templates/easy/partials/remote-management.php:55
-msgid "Activity"
-msgstr ""
-
-#: templates/backend/resource_load.php:12
-msgid "Clear Load Events"
-msgstr ""
-
-#: templates/backend/resource_load.php:29
-msgid "These numbers cover your whole site over the last 24 hours. To see what slows down one particular page, use Page Analysis."
-msgstr ""
-
-#: templates/backend/resource_load.php:123
-msgid "High Impact"
-msgstr ""
-
-#: templates/backend/resource_load.php:125
-#: templates/easy/views/performance.php:274
-msgid "Average"
-msgstr ""
-
-#: templates/backend/resource_load.php:222
-msgid "Run"
-msgstr ""
-
-#: templates/backend/settings.php:19
-msgid "Configure SitePulse functionality and behavior"
-msgstr ""
-
-#: templates/backend/settings.php:34
-#: templates/easy/views/settings.php:56
-msgid "Email Blocking"
-msgstr ""
-
-#: templates/backend/settings.php:43
-msgid "Block all outgoing emails from this site"
-msgstr ""
-
-#: templates/backend/settings.php:47
-#: templates/backend/settings.php:99
-#: templates/backend/settings.php:230
-msgid "Warning:"
-msgstr ""
-
-#: templates/backend/settings.php:48
-msgid "Enabling this will stop ALL outgoing emails, including password resets, order confirmations, contact form submissions, and admin notifications. Only use on development or staging sites."
-msgstr ""
-
-#: templates/backend/settings.php:52
-msgid "Email Blocking Mode"
-msgstr ""
-
-#: templates/backend/settings.php:62
-msgid "Choose how to block emails: disable wp_mail function or disable SMTP settings."
-msgstr ""
-
-#: templates/backend/settings.php:73
-msgid "WP Cron"
-msgstr ""
-
-#: templates/backend/settings.php:81
-msgid "Failing"
-msgstr ""
-
-#. translators: %d: number of scheduled cron events
-#: templates/backend/settings.php:88
+#. translators: %s: link to the setup wizard
+#: templates/easy/layout.php:76
 #, php-format
-msgid "Events: %d"
+msgid "Want to get started with SitePulse? Run the %s to configure the plugin."
 msgstr ""
 
-#: templates/backend/settings.php:96
-msgid "Disable WP Cron jobs"
+#: templates/easy/layout.php:77
+msgid "setup wizard"
 msgstr ""
 
-#: templates/backend/settings.php:100
-msgid "Disabling WP Cron stops all scheduled tasks, including publishing scheduled posts, running backups, sending email digests, and checking for updates. Only disable if you have set up a real server-side cron job."
-msgstr ""
-
-#: templates/backend/settings.php:107
-msgid "There may be a problem with WP-Cron."
-msgstr ""
-
-#: templates/backend/settings.php:120
-msgid "PageSpeed & AI Reports"
-msgstr ""
-
-#: templates/backend/settings.php:123
-msgid "Enabled"
-msgstr ""
-
-#: templates/backend/settings.php:123
-#: templates/backend/settings.php:472
-msgid "Disabled"
-msgstr ""
-
-#: templates/backend/settings.php:127
-msgid "Enable external API to receive PageSpeed Insights and AI diagnostic reports"
-msgstr ""
-
-#: templates/backend/settings.php:131
-msgid "What data is sent:"
-msgstr ""
-
-#: templates/backend/settings.php:133
-msgid "Plugin names, versions, and load times"
-msgstr ""
-
-#: templates/backend/settings.php:134
-msgid "Hook execution times and memory usage"
-msgstr ""
-
-#: templates/backend/settings.php:135
-msgid "API request URLs and response times"
-msgstr ""
-
-#: templates/backend/settings.php:136
-msgid "Site domain name"
-msgstr ""
-
-#: templates/backend/settings.php:138
-msgid "What is NOT sent:"
-msgstr ""
-
-#: templates/backend/settings.php:140
-msgid "❌ No personal user data (emails, passwords, IP addresses)"
-msgstr ""
-
-#: templates/backend/settings.php:141
-msgid "❌ No user content (posts, pages, comments)"
-msgstr ""
-
-#: templates/backend/settings.php:142
-msgid "❌ No database content or sensitive information"
-msgstr ""
-
-#: templates/backend/settings.php:145
-msgid "Data is sent once daily to api.sitepulse.me for analysis. Disabling this will stop PageSpeed and AI diagnostic features."
-msgstr ""
-
-#: templates/backend/settings.php:155
-msgid "Recovery Mode Email Address"
-msgstr ""
-
-#: templates/backend/settings.php:159
-msgid "Email address to receive fatal error and warning notifications"
-msgstr ""
-
-#: templates/backend/settings.php:167
-msgid "email@example.com"
-msgstr ""
-
-#: templates/backend/settings.php:169
-msgid "Enter a single email address to receive notifications when fatal errors or critical warnings occur on your site."
-msgstr ""
-
-#: templates/backend/settings.php:175
-#: templates/easy/views/settings.php:166
-msgid "Save Settings"
-msgstr ""
-
-#: templates/backend/settings.php:195
-#: templates/easy/views/settings.php:188
-msgid "Setup Wizard"
-msgstr ""
-
-#: templates/backend/settings.php:196
-msgid "Run the onboarding wizard again"
-msgstr ""
-
-#: templates/backend/settings.php:212
-msgid "Onboarding Status"
-msgstr ""
-
-#: templates/backend/settings.php:214
-msgid "Completed"
-msgstr ""
-
-#: templates/backend/settings.php:216
-msgid "Skipped"
-msgstr ""
-
-#: templates/backend/settings.php:218
-msgid "Not Started"
-msgstr ""
-
-#: templates/backend/settings.php:223
-msgid "The setup wizard helps you configure SitePulse with recommended settings. You can run it again at any time to reconfigure the plugin."
-msgstr ""
-
-#: templates/backend/settings.php:231
-msgid "Resetting the onboarding will allow you to run the setup wizard again. Your current settings will remain unchanged."
-msgstr ""
-
-#: templates/backend/settings.php:239
-msgid "Reset & Run Again Setup Wizard"
-msgstr ""
-
-#: templates/backend/settings.php:258
-msgid "System Information"
-msgstr ""
-
-#: templates/backend/settings.php:259
-msgid "Current system status and configuration details"
-msgstr ""
-
-#: templates/backend/settings.php:273
-msgid "SitePulse Version"
-msgstr ""
-
-#: templates/backend/settings.php:283
-msgid "Email Status"
-msgstr ""
-
-#: templates/backend/settings.php:295
-msgid "Cron Status"
-msgstr ""
-
-#. translators: %d: number of scheduled cron events
-#: templates/backend/settings.php:300
-#, php-format
-msgid "%d scheduled events"
-msgstr ""
-
-#: templates/backend/settings.php:317
-msgid "Error Log & List below"
-msgstr ""
-
-#. translators: %1$d: current error count, %2$d: total error count
-#: templates/backend/settings.php:327
-#, php-format
-msgid "%1$d errors (last 2 days), %2$d total"
-msgstr ""
-
-#. translators: %s: last error date
-#: templates/backend/settings.php:334
-#, php-format
-msgid "Last error: %s"
-msgstr ""
-
-#: templates/backend/settings.php:370
-msgid "PHP Version"
-msgstr ""
-
-#: templates/backend/settings.php:380
-#: templates/easy/views/home.php:647
-msgid "WordPress Version"
-msgstr ""
-
-#: templates/backend/settings.php:390
-msgid "Active Theme"
-msgstr ""
-
-#. translators: %d: number of remaining plugins
-#: templates/backend/settings.php:414
-#, php-format
-msgid "... and %d more"
-msgstr ""
-
-#: templates/backend/settings.php:419
-msgid "No active plugins found."
-msgstr ""
-
-#: templates/backend/settings.php:435
-msgid "N/A"
-msgstr ""
-
-#: templates/backend/settings.php:457
-msgid "Whitelabel"
-msgstr ""
-
-#: templates/backend/settings.php:458
-msgid "Custom branding from your license"
-msgstr ""
-
-#: templates/backend/settings.php:468
-msgid "Whitelabel Status"
-msgstr ""
-
-#: templates/backend/settings.php:482
-msgid "Company Name"
-msgstr ""
-
-#: templates/backend/settings.php:494
-msgid "Plugin Name"
-msgstr ""
-
-#: templates/backend/settings.php:506
-#: templates/backend/settings.php:509
-msgid "Custom Logo"
-msgstr ""
-
-#: templates/backend/settings.php:520
-msgid "Last Updated"
-msgstr ""
-
-#: templates/backend/settings.php:535
-msgid "No whitelabel data received from API. Contact your provider to enable custom branding."
+#: templates/easy/layout.php:81
+msgid "Dismiss"
 msgstr ""
 
 #: templates/easy/partials/admin-access.php:22
@@ -3565,6 +1754,18 @@ msgstr ""
 
 #: templates/easy/partials/admin-access.php:31
 msgid "Every hour, this server opens its own wp-admin and login page, the way WordPress checks an edited plugin for errors. Updates from your SitePulse dashboard need this to check the site after each update."
+msgstr ""
+
+#: templates/easy/partials/admin-access.php:32
+msgid "Checking…"
+msgstr ""
+
+#: templates/easy/partials/admin-access.php:32
+msgid "The check could not run. Reload the page and try again."
+msgstr ""
+
+#: templates/easy/partials/admin-access.php:32
+msgid "Check now"
 msgstr ""
 
 #: templates/easy/partials/pet-assistant.php:53
@@ -4069,8 +2270,20 @@ msgstr ""
 msgid "Monitoring..."
 msgstr ""
 
+#: templates/easy/partials/remote-management.php:17
+msgid "Remote Management"
+msgstr ""
+
 #: templates/easy/partials/remote-management.php:22
 msgid "Updates & Backups from Your Dashboard"
+msgstr ""
+
+#: templates/easy/partials/remote-management.php:28
+msgid "Backup plugin:"
+msgstr ""
+
+#: templates/easy/partials/remote-management.php:30
+msgid "Last check-in:"
 msgstr ""
 
 #: templates/easy/partials/remote-management.php:38
@@ -4089,31 +2302,41 @@ msgstr ""
 msgid "While Cloud Services are on, this site checks in with api.sitepulse.me every hour, and every 5 minutes while remote management is on. It sends plugin and theme names, versions and available updates, the WordPress, PHP and database versions, the backup schedules and recent backups (dates, sizes, storage types), the time plugins, themes and WordPress take per page load, PHP fatal errors (message, file and line), and whether this server can reach its own wp-admin. It never sends backup files, passwords, storage credentials or site content."
 msgstr ""
 
+#: templates/easy/partials/remote-management.php:55
+msgid "Activity"
+msgstr ""
+
+#: templates/easy/partials/score-ring.php:23
+msgid "Excellent"
+msgstr ""
+
+#: templates/easy/partials/score-ring.php:26
+#: templates/easy/views/home.php:639
+#: templates/easy/views/home.php:651
+msgid "Good"
+msgstr ""
+
 #: templates/easy/partials/score-ring.php:29
 msgid "Fair"
 msgstr ""
 
-#: templates/easy/partials/sidebar.php:34
+#: templates/easy/partials/score-ring.php:32
+msgid "Needs Work"
+msgstr ""
+
+#: templates/easy/partials/sidebar.php:33
 msgid "Navigate"
 msgstr ""
 
+#: templates/easy/partials/sidebar.php:57
 #: templates/easy/partials/sidebar.php:58
-#: templates/easy/partials/sidebar.php:59
 msgid "Live Status"
 msgstr ""
 
-#: templates/easy/partials/sidebar.php:73
+#: templates/easy/partials/sidebar.php:72
 #: templates/easy/views/performance.php:87
 #: templates/easy/views/performance.php:301
 msgid "Memory"
-msgstr ""
-
-#: templates/easy/partials/sidebar.php:89
-msgid "Switch to the advanced dashboard view"
-msgstr ""
-
-#: templates/easy/partials/sidebar.php:91
-msgid "Advanced View"
 msgstr ""
 
 #: templates/easy/partials/topbar.php:24
@@ -4148,6 +2371,17 @@ msgstr ""
 msgid "Total Connections"
 msgstr ""
 
+#: templates/easy/views/api-monitor.php:67
+msgid "Slow Connections"
+msgstr ""
+
+#: templates/easy/views/api-monitor.php:77
+#: templates/easy/views/home.php:566
+#: templates/easy/views/resource-load.php:77
+#: templates/easy/views/system.php:68
+msgid "Active Plugins"
+msgstr ""
+
 #: templates/easy/views/api-monitor.php:87
 msgid "Last Checked"
 msgstr ""
@@ -4174,23 +2408,36 @@ msgid "Source"
 msgstr ""
 
 #: templates/easy/views/api-monitor.php:125
+#: templates/easy/views/resource-load.php:126
+msgid "File"
+msgstr ""
+
+#: templates/easy/views/api-monitor.php:126
 msgid "Type"
 msgstr ""
 
-#: templates/easy/views/api-monitor.php:127
+#: templates/easy/views/api-monitor.php:128
 msgid "Duration"
 msgstr ""
 
-#: templates/easy/views/api-monitor.php:164
+#: templates/easy/views/api-monitor.php:129
+msgid "Date"
+msgstr ""
+
+#: templates/easy/views/api-monitor.php:172
 msgid "No Connections Recorded Yet"
 msgstr ""
 
-#: templates/easy/views/api-monitor.php:165
+#: templates/easy/views/api-monitor.php:173
 msgid "Turn on \"External Requests\" tracking on the Dashboard to see what your site connects to."
 msgstr ""
 
 #: templates/easy/views/home.php:24
 msgid "Your site's health at a glance — everything you need to know"
+msgstr ""
+
+#: templates/easy/views/home.php:30
+msgid "Updated"
 msgstr ""
 
 #: templates/easy/views/home.php:64
@@ -4211,8 +2458,17 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
+#: templates/easy/views/home.php:107
+msgid "Why is a page slow?"
+msgstr ""
+
 #: templates/easy/views/home.php:108
 msgid "Paste any address from your site: a product, a post, your shop or an archive."
+msgstr ""
+
+#: templates/easy/views/home.php:111
+#: templates/easy/views/page-analysis.php:27
+msgid "Page address"
 msgstr ""
 
 #: templates/easy/views/home.php:113
@@ -4241,6 +2497,10 @@ msgstr ""
 msgid "AI Diagnostic"
 msgstr ""
 
+#: templates/easy/views/home.php:161
+msgid "Beta"
+msgstr ""
+
 #: templates/easy/views/home.php:163
 msgid "Smart recommendations powered by AI"
 msgstr ""
@@ -4261,8 +2521,16 @@ msgstr ""
 msgid "This usually takes a minute. You can safely navigate away."
 msgstr ""
 
+#: templates/easy/views/home.php:195
+msgid "Diagnostic Failed"
+msgstr ""
+
 #: templates/easy/views/home.php:196
 msgid "Something went wrong while checking your site. Please try again."
+msgstr ""
+
+#: templates/easy/views/home.php:198
+msgid "Reason:"
 msgstr ""
 
 #: templates/easy/views/home.php:201
@@ -4273,12 +2541,29 @@ msgstr ""
 msgid "Healthy"
 msgstr ""
 
+#: templates/easy/views/home.php:217
+#: templates/easy/views/home.php:626
+msgid "Needs Attention"
+msgstr ""
+
 #: templates/easy/views/home.php:218
 msgid "Critical"
 msgstr ""
 
 #: templates/easy/views/home.php:219
 msgid "Analyzed"
+msgstr ""
+
+#: templates/easy/views/home.php:239
+msgid "Health"
+msgstr ""
+
+#: templates/easy/views/home.php:249
+msgid "Speed"
+msgstr ""
+
+#: templates/easy/views/home.php:251
+msgid "Errors"
 msgstr ""
 
 #: templates/easy/views/home.php:252
@@ -4357,8 +2642,25 @@ msgstr ""
 msgid "Key Numbers"
 msgstr ""
 
+#: templates/easy/views/home.php:556
+#: templates/easy/views/system.php:57
+msgid "Memory Usage"
+msgstr ""
+
 #: templates/easy/views/home.php:577
 msgid "Errors (2 days)"
+msgstr ""
+
+#: templates/easy/views/home.php:587
+msgid "Manage every site from one dashboard"
+msgstr ""
+
+#: templates/easy/views/home.php:588
+msgid "SitePulse Pro puts all your sites on one screen, with safe updates, backups and client reports. Connect this site and start a 14-day trial, with no card needed on Founders."
+msgstr ""
+
+#: templates/easy/views/home.php:593
+msgid "Start my free trial"
 msgstr ""
 
 #: templates/easy/views/home.php:621
@@ -4379,6 +2681,10 @@ msgstr ""
 
 #: templates/easy/views/home.php:639
 msgid "Update Recommended"
+msgstr ""
+
+#: templates/easy/views/home.php:647
+msgid "WordPress Version"
 msgstr ""
 
 #: templates/easy/views/home.php:651
@@ -4473,6 +2779,26 @@ msgstr ""
 msgid "Database lookups and site settings"
 msgstr ""
 
+#: templates/easy/views/home.php:837
+msgid "Queries"
+msgstr ""
+
+#: templates/easy/views/home.php:839
+msgid "ON"
+msgstr ""
+
+#: templates/easy/views/home.php:839
+msgid "OFF"
+msgstr ""
+
+#: templates/easy/views/home.php:846
+msgid "Slow Queries"
+msgstr ""
+
+#: templates/easy/views/home.php:849
+msgid "Autoload Options"
+msgstr ""
+
 #: templates/easy/views/home.php:857
 msgid "Slow query collection is currently unavailable."
 msgstr ""
@@ -4483,6 +2809,10 @@ msgstr ""
 
 #: templates/easy/views/home.php:888
 msgid "No slow queries detected"
+msgstr ""
+
+#: templates/easy/views/home.php:895
+msgid "Loading autoloaded options..."
 msgstr ""
 
 #: templates/easy/views/home.php:978
@@ -4549,6 +2879,18 @@ msgstr ""
 
 #: templates/easy/views/insights.php:115
 msgid "Website Speed Scores"
+msgstr ""
+
+#: templates/easy/views/insights.php:126
+msgid "Accessibility"
+msgstr ""
+
+#: templates/easy/views/insights.php:130
+msgid "Best Practices"
+msgstr ""
+
+#: templates/easy/views/insights.php:134
+msgid "SEO"
 msgstr ""
 
 #: templates/easy/views/insights.php:163
@@ -4625,47 +2967,47 @@ msgstr ""
 msgid "No additional details"
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:24
+#: templates/easy/views/page-analysis.php:23
 msgid "Find out exactly what slows down any page on your site: products, posts, archives, your shop or search results."
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:46
+#: templates/easy/views/page-analysis.php:45
 msgid "Try:"
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:54
+#: templates/easy/views/page-analysis.php:53
 msgid "SitePulse loads the page a few times as a logged-out visitor and measures everything WordPress does to build it. It takes a few seconds and does not affect your visitors."
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:72
+#: templates/easy/views/page-analysis.php:71
 msgid "Cancel"
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:84
+#: templates/easy/views/page-analysis.php:83
 msgid "How long each plugin and your theme take on that page, not on average across the site."
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:88
+#: templates/easy/views/page-analysis.php:87
 msgid "What the page waits for"
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:89
+#: templates/easy/views/page-analysis.php:88
 msgid "Every external request, database query count and memory peak while the page is built."
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:93
+#: templates/easy/views/page-analysis.php:92
 msgid "What to do about it"
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:94
+#: templates/easy/views/page-analysis.php:93
 msgid "Plain-English findings that point at the cause and the fix, ordered by impact."
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:100
+#: templates/easy/views/page-analysis.php:99
 msgid "Recent analyses"
 msgstr ""
 
-#: templates/easy/views/page-analysis.php:101
+#: templates/easy/views/page-analysis.php:100
 msgid "The latest result for each page you analyzed."
 msgstr ""
 
@@ -4675,6 +3017,11 @@ msgstr ""
 
 #: templates/easy/views/performance.php:46
 msgid "API Score"
+msgstr ""
+
+#: templates/easy/views/performance.php:97
+#: templates/easy/views/performance.php:233
+msgid "Plugins"
 msgstr ""
 
 #: templates/easy/views/performance.php:107
@@ -4731,6 +3078,10 @@ msgstr ""
 
 #: templates/easy/views/performance.php:236
 msgid "Measure Plugins"
+msgstr ""
+
+#: templates/easy/views/performance.php:274
+msgid "Average"
 msgstr ""
 
 #: templates/easy/views/performance.php:278
@@ -4791,12 +3142,12 @@ msgstr ""
 msgid "Activity Details"
 msgstr ""
 
-#: templates/easy/views/resource-load.php:126
-msgid "File"
-msgstr ""
-
 #: templates/easy/views/resource-load.php:127
 msgid "Signature"
+msgstr ""
+
+#: templates/easy/views/resource-load.php:128
+msgid "Calls"
 msgstr ""
 
 #: templates/easy/views/resource-load.php:129
@@ -4819,15 +3170,28 @@ msgstr ""
 msgid "Last run"
 msgstr ""
 
-#: templates/easy/views/resource-load.php:184
+#: templates/easy/views/resource-load.php:188
 msgid "Inactive since "
 msgstr ""
 
-#: templates/easy/views/resource-load.php:227
+#: templates/easy/views/resource-load.php:196
+#: templates/easy/views/security.php:146
+#: templates/easy/views/security.php:164
+#: templates/easy/views/system.php:50
+msgid "Unknown"
+msgstr ""
+
+#. translators: %d: number of rows
+#: templates/easy/views/resource-load.php:231
+#, php-format
+msgid "Show all %d"
+msgstr ""
+
+#: templates/easy/views/resource-load.php:238
 msgid "No Activity in the Last 24 Hours"
 msgstr ""
 
-#: templates/easy/views/resource-load.php:228
+#: templates/easy/views/resource-load.php:239
 msgid "Make sure the Performance Monitor is on, then visit a few pages of your site to see what runs behind the scenes."
 msgstr ""
 
@@ -4907,6 +3271,10 @@ msgstr ""
 msgid "Scan for Threats"
 msgstr ""
 
+#: templates/easy/views/security.php:215
+msgid "Error Log"
+msgstr ""
+
 #: templates/easy/views/security.php:216
 msgid "Recent errors and warnings from your site"
 msgstr ""
@@ -4931,116 +3299,108 @@ msgstr ""
 msgid "Clear Error Log"
 msgstr ""
 
-#: templates/easy/views/settings.php:27
+#: templates/easy/views/settings.php:31
 msgid "Customize how your site is monitored and how you get notified"
 msgstr ""
 
-#: templates/easy/views/settings.php:34
+#: templates/easy/views/settings.php:38
 msgid "Settings saved successfully!"
 msgstr ""
 
-#: templates/easy/views/settings.php:49
+#: templates/easy/views/settings.php:53
 msgid "Monitoring"
 msgstr ""
 
-#: templates/easy/views/settings.php:61
+#: templates/easy/views/settings.php:60
+msgid "Email Blocking"
+msgstr ""
+
+#: templates/easy/views/settings.php:65
 msgid "Pause Outgoing Emails"
 msgstr ""
 
-#: templates/easy/views/settings.php:62
+#: templates/easy/views/settings.php:66
 msgid "Temporarily stop your site from sending emails"
 msgstr ""
 
-#: templates/easy/views/settings.php:71
-msgid "Which emails to pause"
+#: templates/easy/views/settings.php:75
+msgid "Email Blocking Mode"
 msgstr ""
 
-#: templates/easy/views/settings.php:73
-msgid "All Emails"
-msgstr ""
-
-#: templates/easy/views/settings.php:74
-msgid "Only Non-Admin Emails"
-msgstr ""
-
-#: templates/easy/views/settings.php:83
+#: templates/easy/views/settings.php:88
 msgid "Background Tasks"
 msgstr ""
 
-#: templates/easy/views/settings.php:85
+#: templates/easy/views/settings.php:90
 msgid "Issue"
 msgstr ""
 
-#: templates/easy/views/settings.php:91
+#: templates/easy/views/settings.php:96
 msgid "Pause Background Tasks"
 msgstr ""
 
-#: templates/easy/views/settings.php:92
+#: templates/easy/views/settings.php:97
 msgid "Stop automatic tasks like scheduled posts, updates, and cleanups"
 msgstr ""
 
-#: templates/easy/views/settings.php:104
+#: templates/easy/views/settings.php:109
 msgid "Background Task Issue Found"
 msgstr ""
 
-#: templates/easy/views/settings.php:105
+#: templates/easy/views/settings.php:110
 msgid "Automatic background tasks may not be running properly."
 msgstr ""
 
-#: templates/easy/views/settings.php:122
+#: templates/easy/views/settings.php:127
 msgid "Cloud Services & Notifications"
 msgstr ""
 
-#: templates/easy/views/settings.php:129
+#: templates/easy/views/settings.php:134
 msgid "Cloud Services"
 msgstr ""
 
-#: templates/easy/views/settings.php:134
+#: templates/easy/views/settings.php:139
 msgid "Connect to Cloud Services"
 msgstr ""
 
-#: templates/easy/views/settings.php:135
+#: templates/easy/views/settings.php:140
 msgid "Allow SitePulse to use online tools for deeper analysis"
 msgstr ""
 
-#: templates/easy/views/settings.php:148
+#: templates/easy/views/settings.php:153
 msgid "Notifications"
 msgstr ""
 
-#: templates/easy/views/settings.php:152
+#: templates/easy/views/settings.php:157
 msgid "Emergency Contact Email"
 msgstr ""
 
-#: templates/easy/views/settings.php:155
+#: templates/easy/views/settings.php:160
 msgid "admin@example.com"
 msgstr ""
 
-#: templates/easy/views/settings.php:156
+#: templates/easy/views/settings.php:161
 msgid "We'll notify this email address if your site has a critical issue."
 msgstr ""
 
-#: templates/easy/views/settings.php:181
-msgid "Preferences & Tools"
+#: templates/easy/views/settings.php:171
+msgid "Save Settings"
 msgstr ""
 
-#: templates/easy/views/settings.php:191
+#: templates/easy/views/settings.php:186
+msgid "Tools"
+msgstr ""
+
+#: templates/easy/views/settings.php:193
+msgid "Setup Wizard"
+msgstr ""
+
+#: templates/easy/views/settings.php:196
 msgid "Walk through the guided setup again to reconfigure SitePulse step by step."
 msgstr ""
 
-#: templates/easy/views/settings.php:197
+#: templates/easy/views/settings.php:202
 msgid "Restart Wizard"
-msgstr ""
-
-#: templates/easy/views/settings.php:206
-msgid "Interface Mode"
-msgstr ""
-
-#: templates/easy/views/settings.php:210
-msgid "You're using the simplified view. Switch to Advanced for more detailed controls."
-msgstr ""
-
-#: templates/easy/views/settings.php:213
-msgid "Switch to Advanced"
 msgstr ""
 
 #: templates/easy/views/system.php:24
@@ -5118,6 +3478,10 @@ msgstr ""
 msgid "Min/Max: %1$s ms / %2$s ms"
 msgstr ""
 
+#: templates/easy/views/system.php:131
+msgid "FAIL"
+msgstr ""
+
 #: templates/easy/views/system.php:134
 #, php-format
 msgid "Error: %s"
@@ -5135,6 +3499,23 @@ msgstr ""
 msgid "Custom Name"
 msgstr ""
 
-#: templates/easy/views/system.php:165
+#: templates/easy/views/system.php:163
+msgid "Company Name"
+msgstr ""
+
+#: templates/easy/views/system.php:169
+#: templates/easy/views/system.php:170
+msgid "Custom Logo"
+msgstr ""
+
+#: templates/easy/views/system.php:175
+msgid "Last Updated"
+msgstr ""
+
+#: templates/easy/views/system.php:182
+msgid "Inactive"
+msgstr ""
+
+#: templates/easy/views/system.php:184
 msgid "Custom branding is not enabled."
 msgstr ""

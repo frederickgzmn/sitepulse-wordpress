@@ -2,10 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { browser, jsonResponse, flush } = require('./helpers/browser.cjs');
 
-// The wp-admin row as the Advanced dashboard renders it, showing a reachable wp-admin.
+// The wp-admin card as Site Information renders it, showing a reachable wp-admin.
 const row = `
   <div id="sitepulse-wp-admin" data-sitepulse-admin-access data-url="https://sitepulse.test/wp-admin/admin-ajax.php" data-action="sitepulse_admin_access_check" data-nonce="nonce-check">
-    <span class="badge bg-success" data-admin-access-badge data-success="badge bg-success" data-danger="badge bg-danger" data-neutral="badge bg-secondary">Reachable</span>
+    <span class="sp-badge sp-badge-success" data-admin-access-badge data-success="sp-badge sp-badge-success" data-danger="sp-badge sp-badge-danger" data-neutral="sp-badge sp-badge-neutral">Reachable</span>
     <div data-admin-access-detail>HTTP 302 → login · 184 ms · checked 5 mins ago</div>
     <div data-admin-access-message hidden></div>
     <div data-admin-access-note hidden></div>
@@ -43,7 +43,7 @@ test('check now asks WordPress to check again and shows the new result in place'
   answer(jsonResponse({ success: true, data: { label: 'Not reachable', tone: 'danger', detail: 'A PHP fatal error stopped wp-admin or its login page.', message: 'Uncaught Error: boom', note: 'Checked 1 min ago. Was reachable until 2 hours ago.' } }));
   await settle();
   const badge = find('[data-admin-access-badge]');
-  assert.equal(badge.className, 'badge bg-danger');
+  assert.equal(badge.className, 'sp-badge sp-badge-danger');
   assert.equal(badge.textContent, 'Not reachable');
   assert.equal(line('detail'), 'A PHP fatal error stopped wp-admin or its login page.');
   assert.equal(line('message'), 'Uncaught Error: boom');
@@ -55,7 +55,7 @@ test('check now asks WordPress to check again and shows the new result in place'
   click();
   answer(jsonResponse({ success: true, data: { label: 'Reachable', tone: 'success', detail: 'HTTP 302 → login · 90 ms · checked 1 min ago', message: '', note: '' } }));
   await settle();
-  assert.equal(badge.className, 'badge bg-success');
+  assert.equal(badge.className, 'sp-badge sp-badge-success');
   assert.equal(line('detail'), 'HTTP 302 → login · 90 ms · checked 1 min ago');
   assert.equal(line('message'), null, 'Empty lines are hidden.');
   assert.equal(line('note'), null);

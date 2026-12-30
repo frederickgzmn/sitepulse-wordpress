@@ -6,6 +6,18 @@ final class SetupOnboardingTest extends Sitepulse_Test_Case {
         $setup = new Sitepulse_Setup(); $setup->activate(); $this->assertSame($expected, get_option('wpsp_version'));
     }
     public static function versions(): array { return array(array(null, '1.4.6'), array('1.0.0', '1.4.6'), array('1.4.5', '1.4.6'), array('1.4.6', '1.4.6'), array('99.0.0', '99.0.0')); }
+    /** @dataProvider wizardReminderCases */
+    public function test_the_dashboard_reminds_of_a_skipped_wizard_until_it_is_run_or_the_reminder_dismissed($completed, $skipped, $dismissed, $shown): void {
+        update_option('sitepulse_onboarding_completed', $completed); update_option('sitepulse_onboarding_dismissed', $skipped);
+        if ($dismissed) { update_user_meta(1, 'sitepulse_onboarding_notice_dismissed', true); }
+        $this->assertSame($shown, (new Sitepulse_Onboarding())->shows_wizard_reminder());
+        // The reminder is dismissed per user.
+        Sitepulse_Test_WP::$user_id = 2; $this->assertSame(!$completed && $skipped, (new Sitepulse_Onboarding())->shows_wizard_reminder());
+    }
+    public static function wizardReminderCases(): array {
+        return array('skipped' => array(false, true, false, true), 'skipped, reminder dismissed' => array(false, true, true, false), 'never opened' => array(false, false, false, false),
+            'completed' => array(true, false, false, false), 'skipped, then completed' => array(true, true, false, false));
+    }
     public function test_options_are_namespaced_without_affecting_unrelated_options(): void {
         $setup = new Sitepulse_Setup(); update_option('theme', 'unrelated'); $setup->setOption('theme', 'dark');
         $this->assertSame('dark', get_option('wpsp_theme')); $this->assertSame('unrelated', get_option('theme'));

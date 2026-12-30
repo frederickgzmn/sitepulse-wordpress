@@ -1,7 +1,7 @@
 /**
  * SitePulse Onboarding JavaScript
- * Handles the interactive onboarding wizard: interface choice, tracking
- * configuration, and a real first check-up of the homepage.
+ * Handles the interactive onboarding wizard: tracking configuration and a
+ * real first check-up of the homepage.
  *
  * @package SitePulse
  */
@@ -14,12 +14,11 @@ jQuery(function ($) {
 
     // Onboarding state
     var currentStep = 1;
-    var totalSteps = 3;
+    var totalSteps = 2;
     var checkupStarted = false;
 
     // Configuration state
     var config = {
-        interface: 'simple',
         profiler_enabled: true,
         curl_enabled: true,
         savequeries: false,
@@ -43,17 +42,6 @@ jQuery(function ($) {
         $('#prevStep').on('click', handlePrev);
         $('#finishOnboarding').on('click', handleFinish);
         $('#skipOnboarding').on('click', handleSkip);
-
-        // Interface selection (cards behave like radio buttons)
-        $('.view-mode-card').on('click', function () {
-            selectInterface($(this).data('view'));
-        }).on('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation();
-                selectInterface($(this).data('view'));
-            }
-        });
 
         // Configuration toggles
         $('#onboarding_profiler_enabled').on('change', function () {
@@ -129,17 +117,6 @@ jQuery(function ($) {
     }
 
     /**
-     * Select the dashboard interface
-     */
-    function selectInterface(view) {
-        config.interface = view;
-        $('#onboarding_view_mode').val(view);
-
-        $('.view-mode-card').removeClass('selected').attr('aria-checked', 'false');
-        $('.view-mode-card[data-view="' + view + '"]').addClass('selected').attr('aria-checked', 'true');
-    }
-
-    /**
      * Analyze the homepage with the Page Analysis engine and show the result.
      */
     function runCheckup() {
@@ -203,8 +180,8 @@ jQuery(function ($) {
             // Save configuration
             await saveConfiguration();
 
-            // Mark onboarding as completed and save the chosen interface
-            await makeRequest('sitepulse/v1/onboarding/complete', { interface: config.interface });
+            // Mark onboarding as completed
+            await makeRequest('sitepulse/v1/onboarding/complete', {});
 
             showNotification(i18n.finished, 'success');
 
@@ -325,7 +302,7 @@ jQuery(function ($) {
      * Keyboard navigation (ignored while typing or on focused controls)
      */
     function handleKeys(e) {
-        if ($(e.target).is('input, textarea, select, button, a, [role="radio"]')) {
+        if ($(e.target).is('input, textarea, select, button, a')) {
             return;
         }
 

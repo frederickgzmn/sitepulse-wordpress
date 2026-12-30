@@ -481,12 +481,10 @@ final class RemoteManagementTest extends Sitepulse_Test_Case {
         $this->assertEqualsWithDelta(time() + 300, $this->nextCheckIn(), 2);
         $this->assertSame('http_401', Sitepulse_Remote_Management::state()['last_error']);
         $this->assertSame(sprintf($refused, 401), Sitepulse_Remote_Management::state()['last_error_message']);
-        // The status says why, on both dashboards.
+        // The status says why.
         $this->assertSame('The last check-in with SitePulse failed: ' . sprintf($refused, 401), Sitepulse_Remote_Management::view_data()['message']);
-        foreach (array('advanced', 'easy') as $context) {
-            ob_start(); Sitepulse_Remote_Management::render_settings($context); $html = ob_get_clean();
-            $this->assertStringContainsString('The last check-in with SitePulse failed: SitePulse refused this site&#039;s request (HTTP 401). Check the server&#039;s date and time,', $html);
-        }
+        ob_start(); Sitepulse_Remote_Management::render_settings(); $html = ob_get_clean();
+        $this->assertStringContainsString('The last check-in with SitePulse failed: SitePulse refused this site&#039;s request (HTTP 401). Check the server&#039;s date and time,', $html);
         Sitepulse_Remote_Management::check_in();
         Sitepulse_Remote_Management::check_in();
         Sitepulse_Remote_Management::check_in();
@@ -519,12 +517,10 @@ final class RemoteManagementTest extends Sitepulse_Test_Case {
         $this->assertSame(array('error', 'The last check-in with SitePulse failed: ' . $sentence), array(Sitepulse_Remote_Management::view_data()['status'], Sitepulse_Remote_Management::view_data()['message']));
         // Only a refused license opens the license form, whose sentence says "below".
         $this->assertSame('invalid_signature' === $refusal, Sitepulse_Remote_Management::view_data()['connection']['license_open']);
-        foreach (array('advanced', 'easy') as $context) {
-            ob_start(); Sitepulse_Remote_Management::render_settings($context); $html = ob_get_clean();
-            $this->assertStringContainsString('The last check-in with SitePulse failed: ' . str_replace("'", '&#039;', $sentence), $html);
-            $this->assertStringContainsString('invalid_signature' === $refusal ? '<details style="margin: 8px 0 0;" open>' : '<details style="margin: 8px 0 0;">', $html);
-            $this->assertStringContainsString('>Activity</summary>', $html);
-        }
+        ob_start(); Sitepulse_Remote_Management::render_settings(); $html = ob_get_clean();
+        $this->assertStringContainsString('The last check-in with SitePulse failed: ' . str_replace("'", '&#039;', $sentence), $html);
+        $this->assertStringContainsString('invalid_signature' === $refusal ? '<details style="margin: 8px 0 0;" open>' : '<details style="margin: 8px 0 0;">', $html);
+        $this->assertStringContainsString('>Activity</summary>', $html);
     }
 
     public function test_a_new_reason_for_the_same_status_is_logged_and_a_successful_check_in_forgets_it(): void {
@@ -708,50 +704,40 @@ final class RemoteManagementTest extends Sitepulse_Test_Case {
         $this->assertSame('UpdraftPlus 1.25.8. Backups from your SitePulse dashboard need UpdraftPlus 1.26 or later.', Sitepulse_Remote_Management::view_data()['provider']);
     }
 
-    /** @dataProvider dashboards */
-    public function test_settings_render_on_both_dashboards(string $context, string $badge, string $toggle): void {
+    public function test_settings_render_below_the_settings_form(): void {
         $this->connect();
         Sitepulse_Test_Backups::updraftplus();
         update_option('sitepulse_settings', array('remote_management_blocked' => true));
         update_option(Sitepulse_Remote_Management::LOG_OPTION, array(array('time' => 1760544000, 'message' => 'Blocked <b>here</b>')));
 
         ob_start();
-        do_action('sitepulse_settings_after_form', $context);
+        do_action('sitepulse_settings_after_form', 'easy');
         $this->assertSame('', ob_get_clean(), 'Nothing renders before init() hooks the settings.');
 
         Sitepulse_Remote_Management::init();
         ob_start();
-        do_action('sitepulse_settings_after_form', $context);
+        do_action('sitepulse_settings_after_form', 'easy');
         $html = ob_get_clean();
 
         $this->assertStringContainsString('id="sitepulse-remote-management"', $html);
-        $this->assertStringContainsString($badge, $html);
+        $this->assertStringContainsString('<span class="sp-badge sp-badge-warning">Blocked</span>', $html);
         $this->assertStringContainsString('UpdraftPlus 1.26.9', $html);
         $this->assertStringContainsString('action="https://example.test/wp-admin/admin-post.php"', $html);
         $this->assertStringContainsString('name="action" value="sitepulse_remote_management"', $html);
         $this->assertStringContainsString('name="_wpnonce" value="nonce-sitepulse_remote_management"', $html);
         $this->assertMatchesRegularExpression('/name="sitepulse_remote_blocked"[^>]*checked="checked"/', $html);
-        $this->assertStringContainsString($toggle, $html);
+        $this->assertStringContainsString('Block Remote Management', $html);
         $this->assertStringContainsString('Blocked &lt;b&gt;here&lt;/b&gt;', $html);
         $this->assertStringContainsString('It never sends backup files, passwords, storage credentials or site content.', $html);
         $this->assertStringContainsString('It restores a backup only when you undo a safe update there, and never deletes backups.', $html);
     }
 
-    public static function dashboards(): array {
-        return array(
-            'Advanced' => array('advanced', '<span class="badge bg-warning text-dark">Blocked</span>', 'Block remote management on this site'),
-            'Simple' => array('easy', '<span class="sp-badge sp-badge-warning">Blocked</span>', 'Block Remote Management'),
-        );
-    }
-
     public function test_settings_hide_the_activity_without_entries_and_from_users_who_cannot_manage_the_site(): void {
-        foreach (array('advanced', 'easy') as $context) {
-            ob_start(); Sitepulse_Remote_Management::render_settings($context); $html = ob_get_clean();
-            $this->assertStringNotContainsString('>Activity</summary>', $html);
-            $this->assertStringContainsString('Off', $html);
-            $this->assertStringContainsString('Get connection key', $html);
-            $this->assertDoesNotMatchRegularExpression('/name="sitepulse_remote_blocked"[^>]*checked/', $html);
-        }
+        ob_start(); Sitepulse_Remote_Management::render_settings(); $html = ob_get_clean();
+        $this->assertStringNotContainsString('>Activity</summary>', $html);
+        $this->assertStringContainsString('Off', $html);
+        $this->assertStringContainsString('Get connection key', $html);
+        $this->assertDoesNotMatchRegularExpression('/name="sitepulse_remote_blocked"[^>]*checked/', $html);
 
         Sitepulse_Test_WP::$capabilities['manage_options'] = false;
         ob_start(); Sitepulse_Remote_Management::render_settings(); $this->assertSame('', ob_get_clean());

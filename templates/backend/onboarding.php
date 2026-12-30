@@ -1,8 +1,8 @@
 <?php
 /**
  * SitePulse Onboarding Template
- * Welcome wizard for first-time users: choose an interface, configure
- * tracking, then get a real first check-up of the homepage.
+ * Welcome wizard for first-time users: configure tracking, then get a real
+ * first check-up of the homepage.
  *
  * @package SitePulse
  */
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 				<div class="onboarding-hero-text">
 					<h1><?php echo esc_html__( 'Welcome to SitePulse!', 'sitepulse' ); ?></h1>
-					<p><?php echo esc_html__( 'Three quick steps, and you will know what slows your site down.', 'sitepulse' ); ?></p>
+					<p><?php echo esc_html__( 'Two quick steps, and you will know what slows your site down.', 'sitepulse' ); ?></p>
 				</div>
 			</div>
 		</div>
@@ -32,14 +32,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<ul class="stepper-steps">
 				<li class="stepper-step active" data-step="1">
 					<div class="stepper-step-number">1</div>
-					<div class="stepper-step-label"><?php echo esc_html__( 'Your dashboard', 'sitepulse' ); ?></div>
+					<div class="stepper-step-label"><?php echo esc_html__( 'Tracking', 'sitepulse' ); ?></div>
 				</li>
 				<li class="stepper-step" data-step="2">
 					<div class="stepper-step-number">2</div>
-					<div class="stepper-step-label"><?php echo esc_html__( 'Tracking', 'sitepulse' ); ?></div>
-				</li>
-				<li class="stepper-step" data-step="3">
-					<div class="stepper-step-number">3</div>
 					<div class="stepper-step-label"><?php echo esc_html__( 'First check-up', 'sitepulse' ); ?></div>
 				</li>
 			</ul>
@@ -47,65 +43,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 		<!-- Onboarding Steps Content -->
 		<div class="onboarding-content">
-			<!-- Step 1: Interface -->
+			<!-- Step 1: Tracking & Configuration -->
 			<div class="onboarding-step active" data-step="1">
-				<div class="step-header">
-					<h2><?php echo esc_html__( 'How do you want to see your site\'s health?', 'sitepulse' ); ?></h2>
-					<p><?php echo esc_html__( 'Pick the dashboard that suits you. Both measure exactly the same things.', 'sitepulse' ); ?></p>
-				</div>
-
-				<div class="step-body">
-					<div class="view-mode-selector" role="radiogroup" aria-label="<?php echo esc_attr__( 'Dashboard', 'sitepulse' ); ?>">
-						<!-- Simple (Easy Mode) -->
-						<div class="view-mode-card selected" data-view="simple" role="radio" tabindex="0" aria-checked="true">
-							<div class="view-mode-header">
-								<div class="view-mode-icon dashicons dashicons-visibility"></div>
-								<h3><?php echo esc_html__( 'Simple', 'sitepulse' ); ?></h3>
-								<span class="badge bg-info"><?php echo esc_html__( 'Recommended', 'sitepulse' ); ?></span>
-							</div>
-							<div class="view-mode-body">
-								<p class="view-mode-description"><?php echo esc_html__( 'A clear dashboard that explains what each number means and what to do next.', 'sitepulse' ); ?></p>
-								<ul class="view-mode-features">
-									<li><span class="dashicons dashicons-yes"></span><span><?php echo esc_html__( 'Health score at a glance', 'sitepulse' ); ?></span></li>
-									<li><span class="dashicons dashicons-yes"></span><span><?php echo esc_html__( 'Guided checklist and plain-English tips', 'sitepulse' ); ?></span></li>
-									<li><span class="dashicons dashicons-yes"></span><span><?php echo esc_html__( 'Light and dark themes', 'sitepulse' ); ?></span></li>
-								</ul>
-							</div>
-						</div>
-
-						<!-- Advanced (classic) -->
-						<div class="view-mode-card" data-view="advanced" role="radio" tabindex="0" aria-checked="false">
-							<div class="view-mode-header">
-								<div class="view-mode-icon dashicons dashicons-editor-code"></div>
-								<h3><?php echo esc_html__( 'Advanced', 'sitepulse' ); ?></h3>
-								<span class="badge bg-primary"><?php echo esc_html__( 'For developers', 'sitepulse' ); ?></span>
-							</div>
-							<div class="view-mode-body">
-								<p class="view-mode-description"><?php echo esc_html__( 'Every metric on one screen, with the technical detail developers expect.', 'sitepulse' ); ?></p>
-								<ul class="view-mode-features">
-									<li><span class="dashicons dashicons-yes"></span><span><?php echo esc_html__( 'Hook-level timings', 'sitepulse' ); ?></span></li>
-									<li><span class="dashicons dashicons-yes"></span><span><?php echo esc_html__( 'Slow queries and autoloaded options', 'sitepulse' ); ?></span></li>
-									<li><span class="dashicons dashicons-yes"></span><span><?php echo esc_html__( 'Full PageSpeed data', 'sitepulse' ); ?></span></li>
-								</ul>
-							</div>
-						</div>
-					</div>
-
-					<div class="view-mode-notice">
-						<div class="alert alert-info">
-							<span class="dashicons dashicons-info"></span>
-							<div>
-								<?php echo esc_html__( 'You can switch at any time: "Advanced View" at the bottom of the Simple sidebar, "Simple view" at the top of the Advanced dashboard.', 'sitepulse' ); ?>
-							</div>
-						</div>
-					</div>
-
-					<input type="hidden" id="onboarding_view_mode" value="simple">
-				</div>
-			</div>
-
-			<!-- Step 2: Tracking & Configuration -->
-			<div class="onboarding-step" data-step="2">
 				<div class="step-header">
 					<h2><?php echo esc_html__( 'What should SitePulse watch?', 'sitepulse' ); ?></h2>
 					<p><?php echo esc_html__( 'Both trackers are on by default. You can pause them later without losing any data.', 'sitepulse' ); ?></p>
@@ -165,8 +104,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 				</div>
 			</div>
 
-			<!-- Step 3: First check-up of the homepage -->
-			<div class="onboarding-step" data-step="3">
+			<!-- Step 2: First check-up of the homepage -->
+			<div class="onboarding-step" data-step="2">
 				<div class="step-header">
 					<h2><?php echo esc_html__( 'Your first check-up', 'sitepulse' ); ?></h2>
 					<p><?php echo esc_html__( 'SitePulse is loading your homepage as a visitor would and measuring everything WordPress does to build it.', 'sitepulse' ); ?></p>

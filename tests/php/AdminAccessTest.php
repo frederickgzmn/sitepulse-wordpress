@@ -49,9 +49,9 @@ final class AdminAccessTest extends Sitepulse_Test_Case {
         update_option(SITEPULSE_ADMIN_ACCESS_OPTION, array('last' => $last, 'previous' => $previous), false);
     }
 
-    private function render(string $context = 'advanced'): string {
+    private function render(): string {
         ob_start();
-        try { Sitepulse_Admin_Access::render($context); return ob_get_contents(); }
+        try { Sitepulse_Admin_Access::render(); return ob_get_contents(); }
         finally { ob_end_clean(); }
     }
 
@@ -289,25 +289,25 @@ final class AdminAccessTest extends Sitepulse_Test_Case {
         $this->assertSame(array(false, array('message' => 'A check is already running. Try again in a moment.'), 409), array($response->success, $response->data, $response->status));
     }
 
-    public function test_the_advanced_dashboard_shows_the_result_and_the_check_now_button(): void {
+    public function test_site_information_shows_a_failed_check_with_its_reason_and_the_check_now_button(): void {
         $this->store(self::result(false, 300, array('status' => 500, 'error' => 'fatal_error', 'message' => '<b>boom</b>')), self::result(true, 7200));
 
         $html = $this->render();
 
-        $this->assertStringContainsString('<div class="sp-detail-item" id="sitepulse-wp-admin" data-sitepulse-admin-access data-url="https://example.test/wp-admin/admin-ajax.php" data-action="sitepulse_admin_access_check" data-nonce="nonce-sitepulse_admin_access_check">', $html);
-        $this->assertStringContainsString('<span class="badge bg-danger" data-admin-access-badge data-success="badge bg-success" data-danger="badge bg-danger" data-neutral="badge bg-secondary">Not reachable</span>', $html);
-        $this->assertStringContainsString('<div class="sp-detail-meta" data-admin-access-detail>A PHP fatal error stopped wp-admin or its login page.</div>', $html);
-        $this->assertStringContainsString('<div class="sp-detail-meta font-monospace" data-admin-access-message>&lt;b&gt;boom&lt;/b&gt;</div>', $html);
-        $this->assertStringContainsString('<div class="sp-detail-meta" data-admin-access-note>Checked 5 mins ago. Was reachable until 2 hours ago.</div>', $html);
-        $this->assertStringContainsString('<div class="sp-detail-meta text-danger" data-admin-access-error hidden></div>', $html);
+        $this->assertStringContainsString('<div class="sp-card sp-mb-16" id="sitepulse-wp-admin" data-sitepulse-admin-access data-url="https://example.test/wp-admin/admin-ajax.php" data-action="sitepulse_admin_access_check" data-nonce="nonce-sitepulse_admin_access_check">', $html);
+        $this->assertStringContainsString('<span class="sp-badge sp-badge-danger" data-admin-access-badge data-success="sp-badge sp-badge-success" data-danger="sp-badge sp-badge-danger" data-neutral="sp-badge sp-badge-neutral">Not reachable</span>', $html);
+        $this->assertStringContainsString('<p class="sp-text-sm sp-mb-8" data-admin-access-detail>A PHP fatal error stopped wp-admin or its login page.</p>', $html);
+        $this->assertStringContainsString('<p class="sp-text-xs sp-mono sp-mb-8" data-admin-access-message>&lt;b&gt;boom&lt;/b&gt;</p>', $html);
+        $this->assertStringContainsString('<p class="sp-text-xs sp-text-muted sp-mb-8" data-admin-access-note>Checked 5 mins ago. Was reachable until 2 hours ago.</p>', $html);
+        $this->assertStringContainsString('<p class="sp-text-sm sp-fw-500 sp-mb-8" data-admin-access-error hidden></p>', $html);
         $this->assertStringContainsString('data-checking="Checking…" data-failed="The check could not run. Reload the page and try again.">Check now</button>', $html);
         $this->assertSame(array('src' => 'https://example.test/wp-content/plugins/sitepulse/assets/js/admin-access.js', 'deps' => array(), 'ver' => SITEPULSE_VERSION, 'args' => true), Sitepulse_Test_WP::$scripts['sitepulse-admin-access']);
     }
 
-    public function test_the_simple_dashboard_shows_the_result_and_hides_empty_lines(): void {
+    public function test_site_information_shows_a_passed_check_and_hides_empty_lines(): void {
         $this->store(self::result(true, 300));
 
-        $html = $this->render('easy');
+        $html = $this->render();
 
         $this->assertStringContainsString('<div class="sp-card sp-mb-16" id="sitepulse-wp-admin" data-sitepulse-admin-access data-url="https://example.test/wp-admin/admin-ajax.php"', $html);
         $this->assertStringContainsString('wp-admin Access</h3>', $html);
@@ -325,8 +325,8 @@ final class AdminAccessTest extends Sitepulse_Test_Case {
     }
 
     public function test_the_toolbar_links_to_the_page_that_shows_it(): void {
-        $this->assertSame('https://example.test/wp-admin/admin.php?page=wpsp_sitepulse&sp_view=system#sitepulse-wp-admin', Sitepulse_Admin_Access::page_url(), 'Site Information on the Simple dashboard.');
+        $this->assertSame('https://example.test/wp-admin/admin.php?page=wpsp_sitepulse&sp_view=system#sitepulse-wp-admin', Sitepulse_Admin_Access::page_url(), 'Site Information.');
         update_user_meta(1, 'sitepulse_easy_mode', '0');
-        $this->assertSame('https://example.test/wp-admin/admin.php?page=wpsp_sitepulse_settings#sitepulse-wp-admin', Sitepulse_Admin_Access::page_url(), 'The settings on the Advanced one.');
+        $this->assertSame('https://example.test/wp-admin/admin.php?page=wpsp_sitepulse&sp_view=system#sitepulse-wp-admin', Sitepulse_Admin_Access::page_url(), 'A stored choice of the retired Advanced view changes nothing.');
     }
 }

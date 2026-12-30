@@ -5,25 +5,15 @@ const { browser, jsonResponse } = require('./helpers/browser.cjs');
 const backend = (t, html, options = {}) => browser(t, { html, scripts: ['sitepulse_global.js', 'backend.js'], ...options });
 const memory = { success: true, memory: { formatted: '32 MB', percent: '25%', percent_class: 'normal' } };
 
-test('every dashboard score tier has a distinct usable progress color and angle', async t => {
-  const tiers = [[95, '#00ff88'], [90, '#00ff88'], [85, '#00ff88'], [80, '#00e676'], [75, '#5a7ce8'], [70, '#6c5ce7'], [65, '#6c5ce7'], [60, '#d49a5a'], [55, '#ffb86b'], [50, '#ff8a5c'], [45, '#ff6b6b'], [40, '#ff5555'], [35, '#ff4444'], [30, '#e63939'], [25, '#cc2e2e'], [20, '#b32424'], [15, '#991a1a'], [10, '#801010'], [5, '#660808'], [0, '#4d0606']];
-  const { $ } = await backend(t, tiers.map(([score]) => `<div class="sp-pagespeed-metric" data-score="${score}"></div>`).join(''));
-  for (const [score, color] of tiers) {
-    const style = $(`[data-score="${score}"]`)[0].style;
-    assert.equal(style.getPropertyValue('--progress-color'), color);
-    assert.ok(parseFloat(style.getPropertyValue('--progress-angle')) >= 0);
-    assert.ok(parseFloat(style.getPropertyValue('--progress-angle')) <= 360);
-  }
-});
-
 for (const percent of ['not-a-percentage', null]) {
-  test(`malformed memory percentage ${percent} preserves the last score and clears heat spikes`, async t => {
-    const { $, clock, window } = await backend(t, '<span id="sp_js_memory"></span><span id="sp-memory-score">80</span>', {
+  test(`malformed memory percentage ${percent} keeps the usage bar and clears heat spikes`, async t => {
+    const { $, clock, window } = await backend(t, '<span id="sp_js_memory">80%</span><div id="sp_js_memory_progress"></div>', {
       fetch: () => jsonResponse({ success: true, memory: { formatted: 'Unknown', percent, percent_class: 'warning' } })
     });
     window.setHeatmonitorSpike(4);
     await clock.advance(10000);
-    assert.equal($('#sp-memory-score').text(), '80');
+    assert.equal($('#sp_js_memory').text(), 'Unknown');
+    assert.equal($('#sp_js_memory_progress')[0].style.width, '80%');
     assert.equal(window.__sitepulse_active_pulse, 'pulse-v0');
   });
 }
@@ -32,7 +22,6 @@ for (const [selector, element] of [
   ['.sp_profiler', '<input class="sp_profiler" type="checkbox">'],
   ['.sp_http_load', '<input class="sp_http_load" type="checkbox">'],
   ['.sp_dark_mode', '<input class="sp_dark_mode" type="checkbox">'],
-  ['.sp_curl_api_clear_events', '<button class="sp_curl_api_clear_events">Clear</button>'],
   ['.sp-collect-plugin-data', '<button class="sp-collect-plugin-data">Collect</button>']
 ]) {
   test(`${selector} handles a server failure containing a non-JSON error page`, async t => {
@@ -47,11 +36,8 @@ for (const [selector, element] of [
 }
 
 for (const [selector, element, expected] of [
-  ['.sp_curl_and_profiler_clear_events', '<button class="sp_curl_and_profiler_clear_events">Clear</button>', 2],
   ['.sp_profiler', '<input id="sp-profiler" class="sp_profiler" type="checkbox">', 1],
   ['.sp_http_load', '<input id="sp-http-load" class="sp_http_load" type="checkbox">', 1],
-  ['.fix_enable_savequeries', '<button class="fix_enable_savequeries">Enable</button>', 1],
-  ['.sp-new-experience-cta', '<button class="sp-new-experience-cta" data-ajax-url="https://sitepulse.test/wp-admin/admin-ajax.php">Switch</button>', 1],
   ['#sp_reset_onboarding', '<button id="sp_reset_onboarding">Reset</button>', 1],
   ['.sp-collect-plugin-data', '<button class="sp-collect-plugin-data">Collect</button>', 1],
   ['.sp-request-ai-diagnostic-btn', '<button class="sp-request-ai-diagnostic-btn">Diagnose</button>', 1]
@@ -68,14 +54,6 @@ for (const [selector, element, expected] of [
     assert.ok($('.sitepulse-alert-danger').length === 0);
   });
 }
-
-test('run-onboarding action navigates without resetting server settings', async t => {
-  const { $, navigation, network } = await backend(t, '<button id="sp_run_onboarding">Run wizard</button>');
-  navigation.expected = 1;
-  $('#sp_run_onboarding').trigger('click');
-  assert.equal(navigation.attempts, 1);
-  assert.equal(network.fetch.length, 0);
-});
 
 test('heat monitor rebuilds its SVG points, animates through rise and rest, and changes intensity', async t => {
   const points = [];
@@ -114,17 +92,6 @@ test('heat monitor rebuilds its SVG points, animates through rise and rest, and 
   assert.equal(window.__sitepulse_active_pulse, 'pulse-v0');
   window.dispatchEvent(new window.Event('sitepulse:refresh'));
   assert.equal(points.length, 400, 'refresh replaces existing points instead of duplicating them');
-});
-
-test('collapsible widget icon follows the resulting Bootstrap visibility state', async t => {
-  const { $, clock } = await backend(t, '<button class="sp-widget-header" data-bs-target="#widget"><span class="sp-toggle-btn"><i class="dashicons"></i></span></button><section id="widget" class="show"></section>');
-  $('.sp-widget-header').trigger('click');
-  await clock.advance(100);
-  assert.equal($('.dashicons')[0].style.transform, 'rotate(0deg)');
-  $('#widget').removeClass('show');
-  $('.sp-widget-header').trigger('click');
-  await clock.advance(100);
-  assert.equal($('.dashicons')[0].style.transform, 'rotate(-90deg)');
 });
 
 test('server rejection of a vulnerability check releases all scan controls', async t => {

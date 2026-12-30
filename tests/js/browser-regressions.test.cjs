@@ -13,13 +13,3 @@ test('a completed confirmation must not invoke its callback again on a later Esc
   assert.deepEqual(decisions, [true]);
 });
 
-test('a failed SAVEQUERIES request reports a retryable error without an unhandled rejection', async t => {
-  const { $, flush } = await browser(t, {
-    scripts: ['sitepulse_global.js', 'backend.js'],
-    html: '<button class="fix_enable_savequeries">Enable</button>',
-    fetch: () => jsonResponse({ message: 'Cannot update wp-config.php' }, 500)
-  });
-  $('.fix_enable_savequeries').trigger('click');
-  await flush();
-  assert.match($('.sitepulse-alert-danger').text(), /Cannot update wp-config\.php/);
-});
