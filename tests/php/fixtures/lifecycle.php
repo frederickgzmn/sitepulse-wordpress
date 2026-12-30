@@ -30,9 +30,31 @@ if ($input['mode'] === 'uninstall') {
         'sitepulse_easy_mode' => '0', 'sitepulse_easy_mode_theme' => 'light', 'sitepulse_dashboard_view' => 'basic', 'sitepulse_getting_started_dismissed' => 1, 'sitepulse_getting_started_visited' => array('api-monitor')));
     set_transient('sitepulse_activation_redirect', true, 30);
     set_transient('sitepulse_load_single_page_list', array('legacy')); set_transient('sitepulse_single_page_list', array('legacy'));
-    set_transient('sitepulse_cron_healthy', 1); set_transient('sitepulse_cron_fallback_frontend_check', 1); set_transient('sitepulse_remote_update_lock', 1); set_transient('sitepulse_remote_install_lock', 1); set_transient('sitepulse_remote_recovery_lock', 1); set_transient('sitepulse_remote_late_check_in', 1); set_transient('sitepulse_admin_access_lock', 1);
+    set_transient('sitepulse_cron_healthy', 1); set_transient('sitepulse_cron_fallback_frontend_check', 1); set_transient('sitepulse_remote_update_lock', 1); set_transient('sitepulse_remote_install_lock', 1); set_transient('sitepulse_remote_recovery_lock', 1); set_transient('sitepulse_remote_late_check_in', 1); set_transient('sitepulse_admin_access_lock', 1); set_transient('sitepulse_plugin_activated', 'other/other.php');
+    if (isset($input['network'])) {
+        // A multisite network: what the uninstall starts on is site 1, the other sites hold the given options and a lock.
+        Sitepulse_Test_WP::$multisite = true;
+        $GLOBALS['sitepulse_test_large_network'] = ! empty($input['large']);
+        $GLOBALS['sitepulse_test_blog'] = 1; $GLOBALS['sitepulse_test_blog_stack'] = array();
+        $GLOBALS['sitepulse_test_blogs'] = array(1 => array());
+        foreach ($input['network'] as $id => $options) { $GLOBALS['sitepulse_test_blogs'][(int) $id] = array('options' => $options, 'transients' => array('sitepulse_remote_install_lock' => 1, 'other_plugin_lock' => 1)); }
+        function sitepulse_test_load_blog($id) {
+            $GLOBALS['sitepulse_test_blogs'][$GLOBALS['sitepulse_test_blog']] = array('options' => Sitepulse_Test_WP::$options, 'transients' => Sitepulse_Test_WP::$transients);
+            Sitepulse_Test_WP::$options = $GLOBALS['sitepulse_test_blogs'][$id]['options']; Sitepulse_Test_WP::$transients = $GLOBALS['sitepulse_test_blogs'][$id]['transients'];
+            $GLOBALS['sitepulse_test_blog'] = $id;
+        }
+        function get_sites($args = array()) { $GLOBALS['sitepulse_test_get_sites'] = $args; return array_keys($GLOBALS['sitepulse_test_blogs']); }
+        function switch_to_blog($id) { $GLOBALS['sitepulse_test_blog_stack'][] = $GLOBALS['sitepulse_test_blog']; sitepulse_test_load_blog($id); return true; }
+        function restore_current_blog() { sitepulse_test_load_blog(array_pop($GLOBALS['sitepulse_test_blog_stack'])); return true; }
+        function wp_is_large_network() { return $GLOBALS['sitepulse_test_large_network']; }
+    }
     require $root . '/uninstall.php';
-    echo json_encode(array('options' => Sitepulse_Test_WP::$options, 'user_meta' => Sitepulse_Test_WP::$user_meta, 'redirect' => get_transient('sitepulse_activation_redirect'), 'transients' => array_keys(Sitepulse_Test_WP::$transients)));
+    $result = array('options' => Sitepulse_Test_WP::$options, 'user_meta' => Sitepulse_Test_WP::$user_meta, 'redirect' => get_transient('sitepulse_activation_redirect'), 'transients' => array_keys(Sitepulse_Test_WP::$transients));
+    if (isset($input['network'])) {
+        $result += array('ended_on' => $GLOBALS['sitepulse_test_blog'], 'asked_for' => $GLOBALS['sitepulse_test_get_sites'] ?? null, 'others' => array());
+        foreach ($GLOBALS['sitepulse_test_blogs'] as $id => $blog) { if (1 !== $id) { $result['others'][$id] = array('options' => $blog['options'], 'transients' => array_keys($blog['transients'])); } }
+    }
+    echo json_encode($result);
     exit;
 }
 Sitepulse_Test_WP::$options['active_plugins'] = $input['plugins'] ?? array('sitepulse/loader.php');

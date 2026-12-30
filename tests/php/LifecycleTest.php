@@ -111,6 +111,31 @@ final class LifecycleTest extends Sitepulse_Test_Case {
         $this->assertSame(array('unrelated' => 'keep'), $result['user_meta'][1]);
         $this->assertFalse($result['redirect']); $this->assertSame(array(), $result['transients']);
     }
+    public function test_uninstall_on_a_network_removes_the_data_of_every_site(): void {
+        $site = array('sitepulse_settings' => array('cron_disabled' => true), 'sitepulse_profiler_stats' => array('data'), 'sitepulse_remote_install_job' => array('command' => 'z'), 'sitepulse_schema_version' => 3, 'unrelated' => 'keep');
+        $result = $this->runLifecycle(array('mode' => 'uninstall', 'options' => $site, 'network' => array(2 => $site, 3 => array('sitepulse_error_log' => array('entry'), 'unrelated' => 'keep'))));
+
+        // The site the uninstall runs on, as on a single site.
+        $this->assertSame(array('unrelated' => 'keep'), $result['options']);
+        $this->assertSame(array(), $result['transients']);
+        $this->assertSame(array('unrelated' => 'keep'), $result['user_meta'][1]);
+        // Every other site of the network, and nothing of another plugin.
+        $this->assertSame(array('unrelated' => 'keep'), $result['others'][2]['options']);
+        $this->assertSame(array('other_plugin_lock'), $result['others'][2]['transients']);
+        $this->assertSame(array('unrelated' => 'keep'), $result['others'][3]['options']);
+        $this->assertSame(array('other_plugin_lock'), $result['others'][3]['transients']);
+        // All sites are asked for, not WordPress's first hundred, and it ends on the site it started on.
+        $this->assertSame(array('fields' => 'ids', 'number' => 0), $result['asked_for']);
+        $this->assertSame(1, $result['ended_on']);
+    }
+    public function test_uninstall_on_a_network_too_large_for_one_request_cleans_the_site_it_runs_on(): void {
+        $site = array('sitepulse_settings' => array('cron_disabled' => true), 'unrelated' => 'keep');
+        $result = $this->runLifecycle(array('mode' => 'uninstall', 'options' => $site, 'network' => array(2 => $site), 'large' => true));
+
+        $this->assertSame(array('unrelated' => 'keep'), $result['options']);
+        $this->assertSame($site, $result['others'][2]['options']);
+        $this->assertNull($result['asked_for']);
+    }
     public function test_loader_direct_access_guard_terminates_without_initializing_wordpress(): void {
         $result = sitepulse_test_subprocess($this, __DIR__ . '/fixtures/lifecycle.php', array('mode' => 'direct_access'));
         $this->assertSame(0, $result['status']); $this->assertSame('', $result['output']);

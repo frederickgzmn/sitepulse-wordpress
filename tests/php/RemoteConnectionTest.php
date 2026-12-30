@@ -616,6 +616,16 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->assertFalse(Sitepulse_Remote_Management::view_data()['connection']['available']);
     }
 
+    public function test_a_site_of_a_network_is_told_that_networks_cannot_connect_not_to_turn_on_cloud_services(): void {
+        Sitepulse_Test_WP::$multisite = true;
+
+        $html = $this->render();
+        $this->assertStringContainsString('A site of a multisite network cannot connect to a SitePulse dashboard yet.', $html);
+        $this->assertStringNotContainsString('Turn on Cloud Services', $html);
+        $this->assertStringNotContainsString('Get connection key', $html);
+        $this->assertFalse(Sitepulse_Remote_Management::view_data()['connection']['available']);
+    }
+
     public function test_sends_nothing_for_an_unknown_button_or_without_cloud_services(): void {
         $this->connect();
         $this->press('delete-everything');

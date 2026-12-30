@@ -246,6 +246,8 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 * Fixed: SitePulse no longer interferes with the recovery email WordPress sends after a fatal error, which carries the link to recovery mode.
 * Fixed: the SitePulse Pro banner is no longer shown on a white-labelled site, on a site the dashboard already manages, or on a multisite network.
 * Fixed: when code throws an error during a remote update, the site leaves maintenance mode and goes back to the previous version at once.
+* Fixed: on a multisite network, uninstalling SitePulse removed its data from the main site only. It now removes it from every site of the network (a network of more than 10,000 sites keeps the old behavior).
+* Fixed: on a multisite network, the connection box asked to turn on Cloud Services, which were on. It now says that a site of a network cannot connect to a SitePulse dashboard yet.
 
 = 1.5.2 =
 * Fixed: a fatal error on the site shows WordPress's "There has been a critical error on this website" page again, and recovery mode can start. With SitePulse active, visitors got a blank page instead.

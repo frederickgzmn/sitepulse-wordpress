@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-30T04:09:47+00:00\n"
+"POT-Creation-Date: 2026-12-30T13:41:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sitepulse\n"
@@ -1187,7 +1187,7 @@ msgid "The license was not saved: SitePulse could not check it. %s"
 msgstr ""
 
 #: class/remote_management.php:664
-#: templates/backend/remote_connection.php:45
+#: templates/backend/remote_connection.php:47
 msgid "Connection key"
 msgstr ""
 
@@ -1631,95 +1631,99 @@ msgid "Connect this site to your SitePulse dashboard"
 msgstr ""
 
 #: templates/backend/remote_connection.php:20
-msgid "Turn on Cloud Services so this site can connect to your SitePulse dashboard."
+msgid "A site of a multisite network cannot connect to a SitePulse dashboard yet."
 msgstr ""
 
 #: templates/backend/remote_connection.php:22
+msgid "Turn on Cloud Services so this site can connect to your SitePulse dashboard."
+msgstr ""
+
+#: templates/backend/remote_connection.php:24
 msgid "SitePulse still knows this site by a SitePulse Pro license, and the SitePulse Pro plugin is discontinued. SitePulse registers the site again by itself with its next site report; after that, get a connection key here to connect it to your dashboard."
 msgstr ""
 
 #. translators: 1: plan name, 2: date
-#: templates/backend/remote_connection.php:30
+#: templates/backend/remote_connection.php:32
 #, php-format
 msgid "Connected to a SitePulse account (%1$s plan) by SitePulse since %2$s."
 msgstr ""
 
 #. translators: 1: account email (masked), 2: plan name, 3: date
-#: templates/backend/remote_connection.php:32
+#: templates/backend/remote_connection.php:34
 #, php-format
 msgid "Connected to %1$s (%2$s plan) since %3$s."
 msgstr ""
 
-#: templates/backend/remote_connection.php:39
+#: templates/backend/remote_connection.php:41
 msgid "Copy this connection key."
 msgstr ""
 
-#: templates/backend/remote_connection.php:40
+#: templates/backend/remote_connection.php:42
 msgid "In your SitePulse dashboard, open Remote Management and choose Connect a site."
 msgstr ""
 
 #. translators: %s: this site's address, such as example.com
-#: templates/backend/remote_connection.php:42
+#: templates/backend/remote_connection.php:44
 #, php-format
 msgid "Enter this site's address (%s) and the key. SitePulse sets the site up at once; a key works once."
 msgstr ""
 
-#: templates/backend/remote_connection.php:47
+#: templates/backend/remote_connection.php:49
 msgid "Copied"
 msgstr ""
 
-#: templates/backend/remote_connection.php:47
+#: templates/backend/remote_connection.php:49
 msgid "Copy"
 msgstr ""
 
-#: templates/backend/remote_connection.php:49
+#: templates/backend/remote_connection.php:51
 msgid "Your SitePulse dashboard used the key. Updating…"
 msgstr ""
 
-#: templates/backend/remote_connection.php:49
+#: templates/backend/remote_connection.php:51
 msgid "Waiting for your SitePulse dashboard. This page updates by itself once you enter the key there."
 msgstr ""
 
-#: templates/backend/remote_connection.php:51
+#: templates/backend/remote_connection.php:53
 msgid "Get a connection key and enter it in your SitePulse dashboard to manage this site from there: its updates, and its backups with UpdraftPlus or BackWPup."
 msgstr ""
 
-#: templates/backend/remote_connection.php:57
+#: templates/backend/remote_connection.php:59
 msgid "Get connection key"
 msgstr ""
 
-#: templates/backend/remote_connection.php:57
+#: templates/backend/remote_connection.php:59
 msgid "Get a new key"
 msgstr ""
 
-#: templates/backend/remote_connection.php:58
+#: templates/backend/remote_connection.php:60
 msgid "Check connection"
 msgstr ""
 
-#: templates/backend/remote_connection.php:60
+#: templates/backend/remote_connection.php:62
 msgid "Disconnect from SitePulse accounts"
 msgstr ""
 
 #. translators: %s: how long ago, such as "5 mins ago"
-#: templates/backend/remote_connection.php:65
+#: templates/backend/remote_connection.php:67
 #, php-format
 msgid "Checked %s."
 msgstr ""
 
-#: templates/backend/remote_connection.php:77
+#: templates/backend/remote_connection.php:79
 msgid "Change the license this site uses"
 msgstr ""
 
-#: templates/backend/remote_connection.php:81
+#: templates/backend/remote_connection.php:83
 msgid "Set the site's SitePulse license"
 msgstr ""
 
-#: templates/backend/remote_connection.php:84
+#: templates/backend/remote_connection.php:86
 #: templates/easy/partials/remote-management.php:46
 msgid "Save"
 msgstr ""
 
-#: templates/backend/remote_connection.php:86
+#: templates/backend/remote_connection.php:88
 msgid "Your SitePulse dashboard shows the license of each of your sites. The site checks in with the license you enter, and keeps it only if SitePulse accepts it."
 msgstr ""
 
