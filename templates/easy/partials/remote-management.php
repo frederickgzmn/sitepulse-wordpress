@@ -1,6 +1,6 @@
 <?php
 /**
- * Remote management settings on the Simple dashboard.
+ * Remote management settings on the Settings screen.
  *
  * @package SitePulse
  *

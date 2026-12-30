@@ -364,7 +364,7 @@ final class ApiServiceTest extends Sitepulse_Test_Case {
     public static function refusedScans(): array {
         return array(
             'daily limit' => array(array('success' => false, 'message' => 'License limit reached try tomorrow'), 402, "This site has reached today's limit of free SitePulse requests. Please try again tomorrow."),
-            'Pro license' => array(array('success' => false, 'error' => 'pro_endpoint_required', 'message' => 'Pro licenses must use the Pro API endpoints for entitlement validation.'), 409, 'This site has a SitePulse Pro license. Activate the SitePulse Pro plugin to use it.'),
+            'Pro license' => array(array('success' => false, 'error' => 'pro_endpoint_required', 'message' => 'Pro licenses must use the Pro API endpoints for entitlement validation.'), 409, "This site is still registered under the discontinued SitePulse Pro plugin. SitePulse registers it again by itself with its next site report, as soon as it can open the site's home page from the internet. Please try again after that."),
             'invalid field' => array(array('message' => 'The given data was invalid.', 'errors' => array('website_info' => array('The website info field is required.'))), 422, 'The website info field is required.'),
             'invalid field as text' => array(array('errors' => array('domain' => 'The domain is not valid.')), 422, 'The domain is not valid.'),
             'rate limit' => array(array('message' => 'Too Many Attempts.'), 429, 'Too many requests to SitePulse. Please wait a minute and try again.'),
@@ -457,7 +457,7 @@ final class ApiServiceTest extends Sitepulse_Test_Case {
         return array(
             'server error' => array(Sitepulse_Test_WP::response(array('message' => 'Bad gateway'), 502), 'SitePulse is temporarily unavailable (HTTP 502). Please try again in a few minutes.'),
             'unreadable answer' => array(Sitepulse_Test_WP::response('<html>Proxy page</html>'), 'SitePulse sent an answer that could not be read. Please try again in a few minutes.'),
-            'Pro license' => array(Sitepulse_Test_WP::response(array('message' => 'Pro licenses must use the Pro AI diagnostic endpoint.'), 409), 'This site has a SitePulse Pro license. Activate the SitePulse Pro plugin to use it.'),
+            'Pro license' => array(Sitepulse_Test_WP::response(array('message' => 'Pro licenses must use the Pro AI diagnostic endpoint.'), 409), "This site is still registered under the discontinued SitePulse Pro plugin. SitePulse registers it again by itself with its next site report, as soon as it can open the site's home page from the internet. Please try again after that."),
         );
     }
 

@@ -73,11 +73,12 @@ final class StoredDataRobustnessTest extends Sitepulse_Test_Case {
         $rows = array();
         foreach (array('legacy', 'corrupt', 'nested') as $scenario) {
             foreach (array('home', 'performance', 'resource-load', 'security', 'insights', 'api-monitor', 'system', 'settings') as $view) {
-                $rows["$scenario simple $view"] = array($scenario, true, 'render_dashboard_section', $view);
+                $rows["$scenario $view"] = array($scenario, true, 'render_dashboard_section', $view);
             }
             foreach (array('render_dashboard_section', 'render_resource_load', 'render_curl_api', 'render_page_sitepulse_settings', 'render_page_analysis') as $method) {
-                $rows["$scenario advanced $method"] = array($scenario, false, $method, 'home');
-                $rows["$scenario simple $method"] = array($scenario, true, $method, 'home');
+                // Someone who had chosen the retired Advanced view gets the same screens, with the note about it.
+                $rows["$scenario had the Advanced view $method"] = array($scenario, false, $method, 'home');
+                $rows["$scenario $method"] = array($scenario, true, $method, 'home');
             }
             $rows["$scenario toolbar"] = array($scenario, false, 'toolbar', 'home');
         }
@@ -85,9 +86,9 @@ final class StoredDataRobustnessTest extends Sitepulse_Test_Case {
     }
 
     /** @dataProvider screens */
-    public function test_screen_renders_stored_data_without_php_warnings_or_errors($scenario, $easy, $method, $view): void {
+    public function test_screen_renders_stored_data_without_php_warnings_or_errors($scenario, $chose_simple, $method, $view): void {
         $this->seed($scenario);
-        update_user_meta(1, 'sitepulse_easy_mode', $easy ? '1' : '0');
+        update_user_meta(1, 'sitepulse_easy_mode', $chose_simple ? '1' : '0');
         $_GET = array('page' => 'wpsp_sitepulse', 'sp_view' => $view);
 
         $bar = new class { public $nodes = array(); public function add_node($node) { $this->nodes[] = $node['id']; } };
@@ -102,7 +103,7 @@ final class StoredDataRobustnessTest extends Sitepulse_Test_Case {
 
         $this->assertSame(array(), $problems);
         if ($method === 'toolbar') { $this->assertSame(array('wpsp', 'wpsp_dashboard', 'wpsp_analyze_page', 'wpsp_monitoring', 'wpsp_wp_admin'), $bar->nodes); }
-        else { $this->assertNotSame('', trim($html)); }
+        else { $this->assertNotSame('', trim($html)); $this->assertSame($chose_simple ? 0 : 1, substr_count($html, 'sp-advanced-retired-note')); }
     }
 
     public static function scenarios(): array {

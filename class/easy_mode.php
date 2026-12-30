@@ -1,11 +1,11 @@
 <?php
 /**
- * Easy Mode — the default SitePulse dashboard experience.
+ * The SitePulse dashboard (named Easy Mode in code).
  *
- * Controls template routing, user preference storage, and asset loading
- * for the modern UI layer. The classic dashboard remains available as the
- * "Advanced view". All data-gathering logic is reused from Sitepulse_Backend;
- * this class only handles presentation.
+ * Controls template routing, user preference storage, and asset loading.
+ * It is the only dashboard since 1.5.3, which retired the classic "Advanced
+ * view". All data-gathering logic is reused from Sitepulse_Backend; this
+ * class only handles presentation.
  *
  * @package SitePulse
  */
@@ -15,13 +15,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Sitepulse_Easy_Mode {
 
-	/** User meta key that stores the preference (boolean). */
+	/**
+	 * User meta key of the retired choice between the Simple and the Advanced view.
+	 * A stored "off" value marks a user who had chosen the Advanced view.
+	 */
 	const META_KEY = 'sitepulse_easy_mode';
 
 	/** User meta key for color scheme (dark / light). */
 	const THEME_META_KEY = 'sitepulse_easy_mode_theme';
 
-	/** User meta key for the classic dashboard view (basic / developer). */
+	/** User meta key of the retired Advanced view's layout (basic / developer). */
 	const DASHBOARD_VIEW_META_KEY = 'sitepulse_dashboard_view';
 
 	/** Base path for Easy Mode templates. */
@@ -34,7 +37,7 @@ class Sitepulse_Easy_Mode {
 	public static function init() {
 		self::$template_base = SITEPULSE_PATH . 'templates/easy/';
 
-		// AJAX handlers for toggling mode and theme
+		// AJAX handlers: the retired view choice (see ajax_toggle_mode) and the theme
 		add_action( 'wp_ajax_sitepulse_toggle_easy_mode', array( __CLASS__, 'ajax_toggle_mode' ) );
 		add_action( 'wp_ajax_sitepulse_toggle_theme', array( __CLASS__, 'ajax_toggle_theme' ) );
 		add_action( 'wp_ajax_sitepulse_clear_error_log', array( __CLASS__, 'ajax_clear_error_log' ) );
@@ -42,61 +45,28 @@ class Sitepulse_Easy_Mode {
 	}
 
 	/**
-	 * Check whether the current user uses Easy Mode.
+	 * Whether the current user sees this dashboard.
 	 *
-	 * Easy Mode is the default; only an explicit choice of the advanced
-	 * (classic) view turns it off.
+	 * @deprecated 1.5.3 Always true: the Advanced view was retired and this is the only
+	 *             dashboard. Kept for code that still asks.
 	 *
 	 * @return bool
 	 */
 	public static function is_enabled(): bool {
-		if ( ! is_user_logged_in() ) {
-			return false;
-		}
-
-		$user_id = get_current_user_id();
-		$value   = get_user_meta( $user_id, self::META_KEY, true );
-
-		if ( '' === $value && ! metadata_exists( 'user', $user_id, self::META_KEY ) ) {
-			return true;
-		}
-
-		return (bool) $value;
-	}
-
-	/**
-	 * Store the current user's choice between Easy Mode and the advanced view.
-	 *
-	 * @param bool $enabled True for Easy Mode
-	 */
-	public static function set_enabled( bool $enabled ) {
-		update_user_meta( get_current_user_id(), self::META_KEY, $enabled ? '1' : '0' );
-	}
-
-	/**
-	 * The classic dashboard view the current user prefers.
-	 *
-	 * @return string "basic" or "developer"
-	 */
-	public static function get_dashboard_view(): string {
-		$view = get_user_meta( get_current_user_id(), self::DASHBOARD_VIEW_META_KEY, true );
-
-		return 'basic' === $view ? 'basic' : 'developer';
-	}
-
-	/**
-	 * Store the classic dashboard view the current user prefers.
-	 *
-	 * @param string $view "basic" or "developer"
-	 * @return bool False for an unknown view
-	 */
-	public static function set_dashboard_view( string $view ): bool {
-		if ( ! in_array( $view, array( 'basic', 'developer' ), true ) ) {
-			return false;
-		}
-
-		update_user_meta( get_current_user_id(), self::DASHBOARD_VIEW_META_KEY, $view );
 		return true;
+	}
+
+	/**
+	 * Whether to tell the current user that the Advanced view they had chosen was retired.
+	 *
+	 * @return bool True until the user dismisses the note
+	 */
+	public static function shows_advanced_view_retired_note(): bool {
+		$user_id = get_current_user_id();
+
+		return $user_id > 0
+			&& metadata_exists( 'user', $user_id, self::META_KEY )
+			&& ! get_user_meta( $user_id, self::META_KEY, true );
 	}
 
 	/**
@@ -113,7 +83,11 @@ class Sitepulse_Easy_Mode {
 	}
 
 	/**
-	 * AJAX: toggle Easy Mode on or off for the current user.
+	 * AJAX: forget the current user's retired choice of the Advanced view.
+	 *
+	 * The note about the retired view dismisses itself here. Pages opened before the
+	 * update to 1.5.3 still call this action from their view switch: they get a success
+	 * answer, reload, and show this dashboard.
 	 */
 	public static function ajax_toggle_mode() {
 		check_ajax_referer( 'wp_rest', 'nonce' );
@@ -122,15 +96,11 @@ class Sitepulse_Easy_Mode {
 			wp_send_json_error( array( 'message' => 'Insufficient permissions.' ), 403 );
 		}
 
-		$new_val = ! self::is_enabled();
-		self::set_enabled( $new_val );
+		$user_id = get_current_user_id();
+		delete_user_meta( $user_id, self::META_KEY );
+		delete_user_meta( $user_id, self::DASHBOARD_VIEW_META_KEY );
 
-		wp_send_json_success( array(
-			'enabled' => $new_val,
-			'message' => $new_val
-				? __( 'Simple view enabled. Refreshing…', 'sitepulse' )
-				: __( 'Advanced view enabled. Refreshing…', 'sitepulse' ),
-		) );
+		wp_send_json_success( array( 'enabled' => true ) );
 	}
 
 	/**
@@ -162,7 +132,7 @@ class Sitepulse_Easy_Mode {
 
 	/**
 	 * Enqueue Easy Mode assets (CSS + JS).
-	 * Called from Sitepulse_Backend::enqueue_styles_and_scripts() when Easy Mode is active.
+	 * Called from Sitepulse_Backend::enqueue_styles_and_scripts() on SitePulse screens.
 	 */
 	public static function enqueue_assets() {
 		$css_path = SITEPULSE_ADMIN_ASSETS_CSS_PATH . 'easy-mode.css';
@@ -202,7 +172,6 @@ class Sitepulse_Easy_Mode {
 				'confirm_cron'     => __( 'Are you sure you want to disable WordPress cron?', 'sitepulse' ),
 				'confirm_email'    => __( 'Are you sure you want to block all outgoing emails?', 'sitepulse' ),
 				'confirm_clear_errors' => __( 'Clear all PHP error logs?', 'sitepulse' ),
-				'switching'        => __( 'Switching…', 'sitepulse' ),
 				'saved'            => __( 'Saved!', 'sitepulse' ),
 				'clearing'         => __( 'Clearing…', 'sitepulse' ),
 				'installing'       => __( 'Installing…', 'sitepulse' ),
@@ -223,10 +192,8 @@ class Sitepulse_Easy_Mode {
 		);
 
 		wp_localize_script( 'sitepulse-backend-script', 'SitePulse', array(
-			'rest_url'                        => esc_url_raw( rest_url() ),
-			'nonce'                           => wp_create_nonce( 'wp_rest' ),
-			'cron_confirm_message'            => esc_js( __( 'Are you sure you want to disable WordPress cron? This will stop all scheduled tasks including updates, backups, and other automated processes.', 'sitepulse' ) ),
-			'email_blocking_confirm_message'  => esc_js( __( 'Are you sure you want to block all outgoing emails? This will prevent password resets, notifications, and other important emails from being sent.', 'sitepulse' ) ),
+			'rest_url' => esc_url_raw( rest_url() ),
+			'nonce'    => wp_create_nonce( 'wp_rest' ),
 		) );
 
 		// Bootstrap 5
@@ -280,6 +247,7 @@ class Sitepulse_Easy_Mode {
 			'plugin_percent', 'disk_write',
 			'analysis_suggestions', 'analysis_recent', 'analysis_request',
 			'getting_started_steps', 'show_getting_started',
+			'ai_diagnostic_error', 'vulnerability_scan_queued_at',
 		);
 		foreach ( $sp_allowed_vars as $sp_var_name ) {
 			if ( array_key_exists( $sp_var_name, $data ) ) {

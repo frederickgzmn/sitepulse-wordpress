@@ -114,7 +114,7 @@ class Sitepulse_Remote_Updates {
 		if ( ! $items || count( $items ) > self::MAX_ITEMS || ! is_int( $wait ) || $wait < 5 || $wait > 240 || null === $what || ! ( null === $safe || ( is_string( $safe ) && '' !== $safe ) ) ) {
 			return self::failed( 'invalid_arguments' );
 		}
-		if ( self::running() || Sitepulse_Remote_Recovery::running() ) {
+		if ( self::running() || Sitepulse_Remote_Recovery::running() || Sitepulse_Remote_Install::running() ) {
 			return self::failed( 'update_running' );
 		}
 
@@ -527,7 +527,12 @@ class Sitepulse_Remote_Updates {
 		// A PHP time limit or crash can end this request in the middle of the update. WordPress
 		// still runs its shutdown actions then: leave maintenance mode, put the previous version
 		// back before WordPress deletes its copy (at priority 100), and free the job for its next step.
-		$recover = static function () use ( $upgrader, $kind, $id ) {
+		$recovered = false;
+		$recover   = static function () use ( $upgrader, $kind, $id, &$recovered ) {
+			if ( $recovered ) {
+				return;
+			}
+			$recovered = true;
 			$upgrader->maintenance_mode( false );
 			$job = self::job();
 			if ( null !== $job && null !== $job['current'] ) {
@@ -539,6 +544,12 @@ class Sitepulse_Remote_Updates {
 		add_action( 'shutdown', $recover, 1 );
 		try {
 			return self::install_and_check( $job, $upgrader, $offer, $id, $from );
+		} catch ( Throwable $error ) {
+			// Code that throws during the update (a hook of the updated plugin, most often) ends the
+			// request like a crash, but PHP still runs the finally block below, which would take the
+			// recovery away before the request ends. Recover now, then let the error go on.
+			$recover();
+			throw $error;
 		} finally {
 			remove_action( 'shutdown', $recover, 1 );
 		}

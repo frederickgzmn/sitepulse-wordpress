@@ -27,10 +27,13 @@ if ($input['mode'] === 'api_base') {
 } elseif ($input['mode'] === 'disk') {
     $recovery = Sitepulse_Remote_Recovery::run_command('01JDISKRECOVERY00000000000', 'rollback_item', array('kind' => 'plugin', 'item' => 'seo/seo.php', 'version' => '1.0'));
     delete_option(Sitepulse_Remote_Recovery::JOB_OPTION);
+    $install = Sitepulse_Remote_Install::run_command('01JDISKINSTALL000000000000', array('provider' => 'updraftplus'));
+    delete_option(Sitepulse_Remote_Install::JOB_OPTION);
     echo json_encode(array(
         'disk_free' => Sitepulse_Remote_Inventory::collect()['site']['disk_free'],
         'update' => Sitepulse_Remote_Updates::run_command('01JDISK0000000000000000000', 'update_plugins', array('plugins' => array('seo/seo.php'))),
         'recovery' => $recovery,
+        'install' => $install,
     ));
 } elseif ($input['mode'] === 'pro') {
     ob_start();

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SitePulse - Performance Monitor and AI Diagnostics
  * Description:       SitePulse gives you real-time insights into your WordPress site’s performance, slow queries, and bottlenecks - so you can keep your site fast, healthy, and optimized.
- * Version:           1.5.2
+ * Version:           1.5.3
  * Author:            Frederic Guzman
  * Author URI:        https://www.nilbug.com
  * Text Domain:       sitepulse
@@ -16,13 +16,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Prevent to load this plugin if Pro version is active
+// SitePulse stays off while the discontinued SitePulse Pro plugin is active: both carry the same classes.
 if ( defined( 'SITEPULSE_PRO_IS_ACTIVE' ) && true === SITEPULSE_PRO_IS_ACTIVE ) {
-	// admin notice if SitePulse Pro is already active
+	// Tell the administrator what replaces SitePulse Pro and what to do.
 	add_action( 'admin_notices', function() {
 		?>
 		<div class="notice notice-error">
-			<p><?php printf( esc_html__( 'SitePulse Pro is already active. SitePulse Free need to be deactivated.', 'sitepulse' ) ); ?></p>
+			<p>
+				<?php esc_html_e( 'The SitePulse Pro plugin is discontinued, and SitePulse stays off while it is active. SitePulse Pro is now the dashboard at sitepulse.me, which works with this plugin: deactivate and delete SitePulse Pro to go on with SitePulse.', 'sitepulse' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'Open Plugins', 'sitepulse' ); ?></a>
+			</p>
 		</div>
 		<?php
 	} );
@@ -40,7 +43,7 @@ if ( ! defined( 'SITEPULSE_STRESS_MODE' ) ) {
 	define( 'SITEPULSE_STRESS_MODE', false );
 }
 
-define( 'SITEPULSE_VERSION',               '1.5.2' );
+define( 'SITEPULSE_VERSION',               '1.5.3' );
 define( 'SITEPULSE_NAME',                  'SitePulse' );
 define( 'SITEPULSE_SLUG',                  'sitepulse' );
 define( 'SITEPULSE_PREFIX',                'wpsp' );
@@ -202,6 +205,9 @@ require_once SITEPULSE_CLASS_PATH . 'easy_mode.php';
 
 // Only load api_service, cron_manager, and cron_fallback when pro is not active.
 require_once SITEPULSE_CLASS_PATH . 'api_service.php';
+// While the site registers without its license, the SitePulse API opens the site to check that
+// the request was its own: answer that check before anything else loads.
+Sitepulse_Api_Service::serve_registration_proof();
 require_once SITEPULSE_PATH . 'inc/cron_manager.php';
 // Cron fallback runner — catches stale cron tasks and executes them non-blocking.
 require_once SITEPULSE_PATH . 'inc/cron_fallback.php';
@@ -218,15 +224,18 @@ require_once SITEPULSE_CLASS_PATH . 'remote_health.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_activity.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_updates.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_recovery.php';
+require_once SITEPULSE_CLASS_PATH . 'remote_install.php';
 require_once SITEPULSE_CLASS_PATH . 'remote_management.php';
 // Whether the site's own server can reach its wp-admin.
 require_once SITEPULSE_CLASS_PATH . 'admin_access.php';
+// Email blocking and the WP-Cron pause, applied on every request.
+require_once SITEPULSE_CLASS_PATH . 'settings.php';
 
 class Sitepulse_Loader {
 	/**
 	 * Version of the stored data layout; raise it when an update needs to migrate data.
 	 */
-	const SCHEMA_VERSION = 2;
+	const SCHEMA_VERSION = 3;
 
 	// Constructor
 	public function __construct() {
@@ -278,7 +287,11 @@ class Sitepulse_Loader {
 		// Hourly check that the site's own server can reach its wp-admin
 		Sitepulse_Admin_Access::init();
 
-		// Initialize Easy Mode (toggleable dashboard experience)
+		// Email blocking and the WP-Cron pause take effect on every request, not only on
+		// the screens that happen to read the settings
+		Sitepulse_Settings::getInstance();
+
+		// Initialize the dashboard (Easy Mode)
 		if ( class_exists( 'Sitepulse_Easy_Mode' ) ) {
 			Sitepulse_Easy_Mode::init();
 		}
@@ -289,8 +302,6 @@ class Sitepulse_Loader {
 		register_deactivation_hook(SITEPULSE_PLUGIN_FILE, [ $this, 'deactivate']);
 		// Admin dismissable notice when trackers are disabled
 		add_action( 'admin_notices', [ $this, 'admin_notice_trackers_disabled' ] );
-		// Admin notice for onboarding
-		add_action( 'admin_notices', [ $this, 'admin_notice_onboarding' ] );
 		// Migrate stored data after updates
 		add_action( 'admin_init', [ $this, 'maybe_upgrade' ] );
 		
@@ -343,6 +354,7 @@ class Sitepulse_Loader {
 		Sitepulse_Remote_Management::unschedule();
 		Sitepulse_Remote_Updates::unschedule();
 		Sitepulse_Remote_Recovery::unschedule();
+		Sitepulse_Remote_Install::unschedule();
 
 		// Stop checking that wp-admin can be reached
 		Sitepulse_Admin_Access::unschedule();
@@ -377,10 +389,12 @@ class Sitepulse_Loader {
 	}
 
 	/**
-	 * Remove state of the retired single-page tracking mode, repair the stored
-	 * External Requests switch and record the schema version.
+	 * Remove state of the retired single-page tracking mode and of the retired Advanced
+	 * view, repair the stored External Requests switch and record the schema version.
 	 */
 	public function upgrade_data() {
+		$from = (int) get_option( 'sitepulse_schema_version', 0 );
+
 		foreach ( array( 'sitepulse_report_mode_active', 'sitepulse_pageloadhttp_curlstatus', 'sitepulse_pageloadhttp_loadstatus', 'sitepulse_current_tracked_pageid' ) as $legacy_option ) {
 			delete_option( $legacy_option );
 		}
@@ -390,6 +404,19 @@ class Sitepulse_Loader {
 		// Earlier versions saved a switched-off External Requests tracker as the string "disabled", which reads as on.
 		if ( 'disabled' === get_option( SITEPULSE_CURL_API_ENABLED ) ) {
 			update_option( SITEPULSE_CURL_API_ENABLED, false, false );
+		}
+
+		// 1.5.3 retired the Advanced view. Its layout choice and a stored choice of the Simple
+		// view mean nothing now; a stored choice of the Advanced view stays until that user
+		// has read the note about it (Sitepulse_Easy_Mode::shows_advanced_view_retired_note()).
+		delete_metadata( 'user', 0, Sitepulse_Easy_Mode::DASHBOARD_VIEW_META_KEY, '', true );
+		delete_metadata( 'user', 0, Sitepulse_Easy_Mode::META_KEY, '1', true );
+
+		// Email Blocking and the WP-Cron pause were stored but never applied before 1.5.3. A site
+		// that has one switched on kept sending mail and running its tasks, and goes on doing so:
+		// the switch is turned off and the dashboard says so once. Later activations skip this.
+		if ( $from < Sitepulse_Settings::APPLIED_SINCE_SCHEMA ) {
+			Sitepulse_Settings::getInstance()->switch_off_never_applied();
 		}
 
 		update_option( 'sitepulse_schema_version', self::SCHEMA_VERSION );
@@ -430,45 +457,6 @@ class Sitepulse_Loader {
 		}
 
 		printf( '<div id="sitepulse-trackers-disabled-notice" class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), esc_html( $message ) ); 
-	}
-
-	/**
-	 * Admin notice to run onboarding wizard
-	 */
-	public function admin_notice_onboarding() {
-		// Only show on SitePulse pages
-		$screen = get_current_screen();
-		if ( ! $screen || strpos( $screen->id, 'sitepulse' ) === false ) {
-			return;
-		}
-
-		$onboarding = Sitepulse_Onboarding::getInstance();
-		
-		// Don't show if completed
-		if ( $onboarding->is_onboarding_completed() ) {
-			return;
-		}
-
-		// Only show if dismissed
-		if ( ! $onboarding->is_onboarding_dismissed() ) {
-			return;
-		}
-
-		// check if notice was dismissed
-		$dismissed = get_user_meta( get_current_user_id(), 'sitepulse_onboarding_notice_dismissed', true );
-		if ( $dismissed ) {
-			return;
-		}
-
-		$class = 'notice notice-info is-dismissible';
-		$onboarding_url = admin_url( 'admin.php?page=wpsp_sitepulse_onboarding' );
-		$message = sprintf(
-			/* translators: %s: URL to onboarding page */
-			esc_html__( 'Want to get started with SitePulse? Run the %s to configure the plugin.', 'sitepulse' ),
-			'<a href="' . esc_url( $onboarding_url ) . '">' . esc_html__( 'setup wizard', 'sitepulse' ) . '</a>'
-		);
-
-		printf( '<div id="sitepulse-onboarding-notice" class="%1$s"><p>%2$s</p></div>', esc_attr( $class ), wp_kses_post( $message ) ); 
 	}
 }
 

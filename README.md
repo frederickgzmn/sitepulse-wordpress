@@ -21,11 +21,11 @@ Activate it, visit a few pages as you normally would, then open **SitePulse → 
 
 ## Screenshots
 
-| Dashboard | Basic View | Onboarding Wizard |
+| Dashboard | Performance Overview | Onboarding Wizard |
 | --- | :---: | :---: |
 | ![Real-time Admin Dashboard](https://ps.w.org/sitepulse/assets/screenshot-1.png) | ![Simple Performance Overview](https://ps.w.org/sitepulse/assets/screenshot-2.png) | ![Interactive Setup Wizard](https://ps.w.org/sitepulse/assets/screenshot-5.png) |
 
-More views — including Developer Mode, settings, and single-page analytics — are available in the [PluginTests report](https://plugintests.com/plugins/wporg/sitepulse/latest) and on [WordPress.org](https://wordpress.org/plugins/sitepulse/#screenshots).
+More views — including Plugin Activity, settings, and Page Analysis — are available in the [PluginTests report](https://plugintests.com/plugins/wporg/sitepulse/latest) and on [WordPress.org](https://wordpress.org/plugins/sitepulse/#screenshots).
 
 ## Key Features
 
@@ -52,8 +52,8 @@ More views — including Developer Mode, settings, and single-page analytics —
 ### Smart Experience
 
 * **Page Analysis** — paste any address (product, post, archive, shop, search) or click *Analyze this page* in the toolbar to see which plugins, theme code and external requests slow that page, with plain-English findings.
-* **Simple and Advanced dashboards** — a guided Simple dashboard by default, the classic dashboard as the *Advanced view*; preferences are saved per user.
-* **3-step onboarding wizard** that ends with a real check-up of your homepage.
+* **One guided dashboard** — a health score, a getting-started checklist and plain-English tips, in light or dark (saved per user), with hook-level detail under *Plugin Activity*.
+* **2-step onboarding wizard** that ends with a real check-up of your homepage.
 * **Admin bar widget** for quick metrics, page analysis and pausing monitoring from anywhere.
 * **Google PageSpeed Insights & AI diagnostics** as optional cloud features.
 
@@ -140,7 +140,7 @@ If you find an issue, [let us know here](https://github.com/frederickgzmn/sitepu
 
 * WordPress version, PHP version, and active plugin list
 * Steps to reproduce
-* Relevant entries from the SitePulse dashboard (Developer View → error logs)
+* Relevant entries from the SitePulse dashboard (Security → error log)
 
 ## Contributing
 

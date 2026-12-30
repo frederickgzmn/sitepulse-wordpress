@@ -2,20 +2,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { browser, jsonResponse } = require('./helpers/browser.cjs');
 
-test('notices dismiss through distinct authenticated REST endpoints', async t => {
+test('the trackers notice is dismissed through its authenticated REST endpoint', async t => {
   const { $, network, flush } = await browser(t, {
     scripts: ['sitepulse_global.js'],
     html: '<div id="sitepulse-trackers-disabled-notice"><button class="notice-dismiss"></button></div><div id="sitepulse-onboarding-notice"><button class="notice-dismiss"></button></div>'
   });
-  $('#sitepulse-onboarding-notice').trigger('click');
-  assert.equal(network.fetch.length, 0);
-  $('#sitepulse-trackers-disabled-notice .notice-dismiss').trigger('click');
+  // The setup wizard reminder moved into the dashboard: a leftover notice with its id is plain markup here.
   $('#sitepulse-onboarding-notice .notice-dismiss').trigger('click');
   await flush();
-  assert.deepEqual(network.fetch.map(call => call.url), [
-    'https://sitepulse.test/wp-json/sitepulse/v1/trackers_disabled_notice/dismiss',
-    'https://sitepulse.test/wp-json/sitepulse/v1/onboarding_notice/dismiss'
-  ]);
+  assert.equal(network.fetch.length, 0);
+  $('#sitepulse-trackers-disabled-notice .notice-dismiss').trigger('click');
+  await flush();
+  assert.deepEqual(network.fetch.map(call => call.url), ['https://sitepulse.test/wp-json/sitepulse/v1/trackers_disabled_notice/dismiss']);
   for (const call of network.fetch) {
     assert.equal(call.method, 'POST');
     assert.equal(call.headers['X-WP-Nonce'], 'nonce-test');
@@ -29,7 +27,7 @@ for (const [name, response, message] of [
   ['network failure', () => { throw new Error('Offline'); }, 'Offline']
 ]) {
   test(`notice dismissal handles ${name} without an unhandled rejection`, async t => {
-    const { $, logs, flush } = await browser(t, { scripts: ['sitepulse_global.js'], html: '<div id="sitepulse-onboarding-notice"><button class="notice-dismiss"></button></div>', fetch: response });
+    const { $, logs, flush } = await browser(t, { scripts: ['sitepulse_global.js'], html: '<div id="sitepulse-trackers-disabled-notice"><button class="notice-dismiss"></button></div>', fetch: response });
     $('.notice-dismiss').trigger('click');
     await flush();
     assert.equal(logs.error.length, 1);

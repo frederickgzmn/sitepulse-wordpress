@@ -67,7 +67,7 @@ class Sitepulse_Remote_Management {
 	const REFUSALS = array( 'malformed_headers', 'request_expired', 'invalid_signature', 'request_replayed', 'site_blocked' );
 
 	/** What this version runs beyond the base commands, reported at check-in: the API offers safe updates only to sites that report safe_update. */
-	const FEATURES = array( 'safe_update' );
+	const FEATURES = array( 'safe_update', 'install_backup_plugin' );
 
 	/** Seconds until the first check-in once the site can connect. */
 	const FIRST_CHECK_IN_DELAY = 60;
@@ -124,6 +124,7 @@ class Sitepulse_Remote_Management {
 		Sitepulse_Remote_Backups::init();
 		Sitepulse_Remote_Updates::init();
 		Sitepulse_Remote_Recovery::init();
+		Sitepulse_Remote_Install::init();
 
 		// Keep the check-in scheduled from dashboard and cron requests; page views skip the check.
 		if ( is_admin() || wp_doing_cron() ) {
@@ -237,6 +238,17 @@ class Sitepulse_Remote_Management {
 	}
 
 	/**
+	 * Whether the plugin's dashboards offer SitePulse Pro, the paid dashboard. Not on a
+	 * white-labelled site, which carries an agency's name; not on a site the dashboard already
+	 * manages; not on a multisite network, which cannot connect to it.
+	 *
+	 * @return bool
+	 */
+	public static function offers_dashboard() {
+		return ! Sitepulse_Whitelabel_Service::is_whitelabel_enabled() && ! is_multisite() && ! self::is_active();
+	}
+
+	/**
 	 * @return bool Whether the dashboard manages the site right now.
 	 */
 	public static function is_active() {
@@ -280,8 +292,14 @@ class Sitepulse_Remote_Management {
 	/**
 	 * Check in with the API: report the site, then, while the dashboard manages the
 	 * site, run the commands, send the inventory when it is due and deliver events.
+	 *
+	 * @param bool $register_again False: a site whose key SitePulse refuses for the first time does
+	 *                             not send its site report at once to register again, as while the
+	 *                             administrator tries a license, which is kept only when accepted.
+	 *                             Anything else, such as the empty text do_action() passes when
+	 *                             the hook is fired by hand, leaves it on.
 	 */
-	public static function check_in() {
+	public static function check_in( $register_again = true ) {
 		if ( ! self::can_connect() ) {
 			self::unschedule();
 			return;
@@ -316,11 +334,19 @@ class Sitepulse_Remote_Management {
 				/* translators: %s: why the check-in failed */
 				self::log( sprintf( __( 'Check-in with SitePulse failed: %s', 'sitepulse' ), $reason ) );
 			}
+			$key_refused                 = 'invalid_signature' === $refusal && 'invalid_signature' !== $state['last_refusal'];
 			$state['last_error']         = $response->get_error_code();
 			$state['last_error_message'] = $reason;
 			$state['last_refusal']       = $refusal;
 			self::save_state( $state );
 			self::schedule_next( (int) $state['check_in_seconds'] );
+			// SitePulse refuses the site's key for the first time: the site sends its site report
+			// now, with the proof that registers it again, and checks in once more when that worked.
+			// Only when the refusal is new: a site that stays refused sends no extra report, and its
+			// scheduled site reports go on carrying the proof.
+			if ( false !== $register_again && $key_refused && self::registered_again() ) {
+				self::check_in();
+			}
 			return;
 		}
 
@@ -494,8 +520,20 @@ class Sitepulse_Remote_Management {
 			'disconnect' => 'connection/disconnect',
 		);
 		$response  = ( new Sitepulse_Remote_Client( self::signing_key() ) )->post( $endpoints[ $operation ], array() );
+		// SitePulse refuses the site's key: the license or the rotated key does not match its record
+		// for the domain (a cloned or restored site, a plugin installed again). The site sends its
+		// site report, with which the API registers it again once the site proves the request is
+		// its own, and the button is pressed once more.
+		$unproven = '';
+		if ( is_wp_error( $response ) && 'invalid_signature' === self::refusal( $response ) && self::registered_again( $unproven ) ) {
+			if ( 'key' === $operation ) {
+				self::check_in();
+			}
+			$response = ( new Sitepulse_Remote_Client( self::signing_key() ) )->post( $endpoints[ $operation ], array() );
+		}
 		if ( is_wp_error( $response ) ) {
-			$stored['error']      = self::connection_error_message( $response );
+			// Why the site could not register again says more than the refusal of its key.
+			$stored['error']      = '' !== $unproven ? $unproven : self::connection_error_message( $response );
 			$stored['error_code'] = self::refusal( $response );
 			return $stored;
 		}
@@ -511,8 +549,31 @@ class Sitepulse_Remote_Management {
 	}
 
 	/**
+	 * Send the site report with the proof that it comes from this site, which registers the site
+	 * again when the API knows its domain under another license, or holds a rotated key the site
+	 * no longer has (docs/remote-management.md, "Registering again without the license").
+	 *
+	 * @param string $unproven Set to why the site did not register again, for the administrator.
+	 * @return bool Whether the API accepts another key of the site now: it issued a license, or
+	 *              said which key signs from now on (the license, or the key made from the proof).
+	 */
+	private static function registered_again( &$unproven = '' ) {
+		$key    = self::signing_key();
+		$report = Sitepulse_Api_Service::send_website_data( true );
+		if ( ! empty( $report['remote_key_reset'] ) || self::signing_key() !== $key ) {
+			return true;
+		}
+
+		$unproven = empty( $report['success'] )
+			? (string) $report['message']
+			: __( 'SitePulse does not accept this site\'s key, and it could not check that this site runs on its domain. SitePulse must be able to open the site\'s home page over HTTPS from the internet, with no login, maintenance mode, page cache or firewall in front of it. Press Check connection again after that.', 'sitepulse' );
+		return false;
+	}
+
+	/**
 	 * Set the site's license from the connection box, for a site whose license no longer matches
-	 * SitePulse's record for its domain: such a site cannot disconnect or register again by itself.
+	 * SitePulse's record for its domain and that could not register again by itself (the API could
+	 * not open the site to check the registration).
 	 * The site checks in with the new license, without the key the dashboard may have rotated (it
 	 * was issued with the old license). The license is kept only when SitePulse accepts it: after a
 	 * refusal, the license, the key and the state go back to what they were, so a wrong license
@@ -535,7 +596,7 @@ class Sitepulse_Remote_Management {
 		}
 		update_option( 'sitepulse_license_key', $license, false );
 		delete_option( self::KEY_OPTION );
-		self::check_in();
+		self::check_in( false );
 
 		$state = self::state();
 		if ( '' === $state['last_error'] ) {
@@ -662,20 +723,18 @@ class Sitepulse_Remote_Management {
 
 	/**
 	 * Show the remote management settings below the SitePulse settings form.
-	 *
-	 * @param string $context easy for the Simple dashboard, advanced otherwise.
 	 */
-	public static function render_settings( $context = 'advanced' ) {
+	public static function render_settings() {
 		if ( SITEPULSE_PRO_IS_ACTIVE || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
 		$sp_remote                          = self::view_data();
-		$sp_remote['connection']['button'] = 'easy' === $context ? 'sp-btn sp-btn-outline sp-btn-sm' : 'button';
+		$sp_remote['connection']['button'] = 'sp-btn sp-btn-outline sp-btn-sm';
 		if ( '' !== $sp_remote['connection']['key'] ) {
 			wp_enqueue_script( 'sitepulse-remote-connection', SITEPULSE_ADMIN_ASSETS_JS_URL . 'remote-connection.js', array(), SITEPULSE_VERSION, true );
 		}
-		include SITEPULSE_PATH . ( 'easy' === $context ? 'templates/easy/partials/remote-management.php' : 'templates/backend/remote_management.php' );
+		include SITEPULSE_PATH . 'templates/easy/partials/remote-management.php';
 	}
 
 	/**
@@ -1040,6 +1099,10 @@ class Sitepulse_Remote_Management {
 			return Sitepulse_Remote_Recovery::run_command( $id, $type, $args );
 		}
 
+		if ( in_array( $type, Sitepulse_Remote_Install::COMMANDS, true ) ) {
+			return Sitepulse_Remote_Install::run_command( $id, $args );
+		}
+
 		return self::command_result( 'failed', null, 'unsupported_command' );
 	}
 
@@ -1081,6 +1144,8 @@ class Sitepulse_Remote_Management {
 			'restore_backup'      => sprintf( __( 'restore %s and the database from the backup taken before its update', 'sitepulse' ), is_string( $args['item'] ?? null ) ? $args['item'] : '' ),
 			/* translators: 1: plugin file or theme folder, 2: version */
 			'rollback_item'       => sprintf( __( 'roll %1$s back to %2$s', 'sitepulse' ), is_string( $args['item'] ?? null ) ? $args['item'] : '', is_string( $args['version'] ?? null ) ? $args['version'] : '' ),
+			/* translators: %s: name of a backup plugin */
+			'install_backup_plugin' => sprintf( __( 'install and activate %s', 'sitepulse' ), Sitepulse_Remote_Install::name( is_string( $args['provider'] ?? null ) ? $args['provider'] : '' ) ),
 		);
 
 		return $labels[ $type ] ?? $type;

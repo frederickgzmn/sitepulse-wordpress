@@ -17,8 +17,16 @@ class Sitepulse_Settings extends Sitepulse_Setup {
     const EMAIL_MODE_SMTP = 'smtp_block';
     const EMAIL_MODE_BOTH = 'both';
     
+    /** Stored data version from which Email Blocking and the WP-Cron pause are applied (see apply_active_settings()). */
+    const APPLIED_SINCE_SCHEMA = 3;
+
+    /** Option that lists the switches the update to 1.5.3 switched off ("email", "cron"), until the note about it is dismissed. */
+    const RESET_NOTE_OPTION = 'sitepulse_blocking_reset';
+
     private static $instance = null;
     private $hooks_initialized = false;
+    /** Whether this request took WordPress's own start of WP-Cron off its hook. */
+    private $cron_unhooked = false;
     
     /**
      * Get singleton instance
@@ -31,10 +39,15 @@ class Sitepulse_Settings extends Sitepulse_Setup {
     }
     
     /**
-     * Simple constructor
+     * Apply the settings before WordPress starts WP-Cron (init, priority 10) and before
+     * anything sends mail.
      */
     public function __construct() {
-        add_action('init', array($this, 'maybe_apply_settings'), 5);
+        if (did_action('init')) {
+            $this->maybe_apply_settings();
+        } else {
+            add_action('init', array($this, 'maybe_apply_settings'), 5);
+        }
     }
     
     /**
@@ -254,6 +267,12 @@ class Sitepulse_Settings extends Sitepulse_Setup {
      * Apply active settings
      */
     private function apply_active_settings() {
+        // Versions before 1.5.3 stored these switches but never applied them. Until the update
+        // routine has dealt with what such a version left switched on, nothing is applied.
+        if ( (int) get_option('sitepulse_schema_version', 0) < self::APPLIED_SINCE_SCHEMA ) {
+            return;
+        }
+
         if ( $this->is_email_blocking_enabled() ) {
             $this->setup_email_blocking();
         }
@@ -271,7 +290,7 @@ class Sitepulse_Settings extends Sitepulse_Setup {
 
         switch ( $mode ) {
             case self::EMAIL_MODE_SENDMAIL:
-                add_filter('wp_mail', '__return_false', 999);
+                $this->block_wp_mail();
                 break;
                 
             case self::EMAIL_MODE_SMTP:
@@ -280,10 +299,33 @@ class Sitepulse_Settings extends Sitepulse_Setup {
                 break;
                 
             case self::EMAIL_MODE_BOTH:
-                add_filter('wp_mail', '__return_false', 999);
+                $this->block_wp_mail();
                 add_filter('wp_mail_smtp_get_mailer', '__return_false', 999);
                 add_filter('wp_mail_smtp_providers_smtp_get_options', '__return_empty_array', 999);
                 break;
+        }
+    }
+
+    /**
+     * Stop wp_mail() from sending.
+     *
+     * WordPress sends nothing when pre_wp_mail answers (5.7 and later); on older versions
+     * the mailer is left without recipients, so it refuses to send. Returning false from
+     * the wp_mail filter, as earlier versions did, stops nothing: WordPress ignores it.
+     */
+    private function block_wp_mail() {
+        add_filter('pre_wp_mail', '__return_false', 999);
+        add_action('phpmailer_init', array($this, 'clear_mail_recipients'), 999);
+    }
+
+    /**
+     * Leave the mailer without recipients (the fallback of block_wp_mail()).
+     *
+     * @param object $phpmailer WordPress's PHPMailer instance.
+     */
+    public function clear_mail_recipients($phpmailer) {
+        if (is_object($phpmailer) && method_exists($phpmailer, 'clearAllRecipients')) {
+            $phpmailer->clearAllRecipients();
         }
     }
     
@@ -291,13 +333,10 @@ class Sitepulse_Settings extends Sitepulse_Setup {
      * Setup cron blocking
      */
     private function setup_cron_blocking() {
-        // Store original setting if not stored
-        if ($this->get_setting('original_cron_setting') === false) {
-            $original = defined('DISABLE_WP_CRON') ? DISABLE_WP_CRON : false;
-            $this->set_setting('original_cron_setting', $original);
-        }
-        
-        add_filter('cron_request', '__return_false', 999);
+        // WordPress starts WP-Cron from page loads through this action. Without it no page
+        // load starts the scheduled tasks; wp-cron.php still runs them when a server cron
+        // job requests it, exactly as with DISABLE_WP_CRON.
+        $this->cron_unhooked = remove_action('init', 'wp_cron') || $this->cron_unhooked;
     }
     
     // ==========================================
@@ -416,10 +455,44 @@ class Sitepulse_Settings extends Sitepulse_Setup {
      * Remove all registered hooks
      */
     private function remove_all_hooks() {
-        remove_filter('wp_mail', '__return_false', 999);
+        remove_filter('pre_wp_mail', '__return_false', 999);
+        remove_action('phpmailer_init', array($this, 'clear_mail_recipients'), 999);
         remove_filter('wp_mail_smtp_get_mailer', '__return_false', 999);
         remove_filter('wp_mail_smtp_providers_smtp_get_options', '__return_empty_array', 999);
-        remove_filter('cron_request', '__return_false', 999);
+        if ($this->cron_unhooked) {
+            add_action('init', 'wp_cron');
+            $this->cron_unhooked = false;
+        }
+    }
+
+    /**
+     * Switch off what a version before 1.5.3 left switched on without ever applying it, so
+     * the site keeps sending mail and running its scheduled tasks as it did.
+     *
+     * @return string[] The switches that were on: "email", "cron".
+     */
+    public function switch_off_never_applied() {
+        $settings = $this->get_settings();
+        $were_on  = array_keys(array_filter(array(
+            'email' => ! empty($settings['email_blocking_enabled']),
+            'cron'  => ! empty($settings['cron_disabled']),
+        )));
+
+        if ($were_on) {
+            $settings['email_blocking_enabled'] = false;
+            $settings['cron_disabled']          = false;
+            $this->save_settings($settings);
+            update_option(self::RESET_NOTE_OPTION, $were_on, false);
+        }
+
+        return $were_on;
+    }
+
+    /**
+     * @return string[] The switches the update switched off, for the note about it; empty once dismissed.
+     */
+    public static function reset_note() {
+        return array_values(array_intersect(array('email', 'cron'), (array) get_option(self::RESET_NOTE_OPTION, array())));
     }
     
     /**

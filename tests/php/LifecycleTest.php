@@ -32,7 +32,9 @@ final class LifecycleTest extends Sitepulse_Test_Case {
     public function test_pro_plugin_prevents_free_loader_initialization_and_displays_notice(): void {
         $result = $this->runLifecycle(array('mode' => 'pro'));
         $this->assertFalse($result['loader_initialized']);
-        $this->assertStringContainsString('SitePulse Pro is already active', $result['notice']);
+        $this->assertStringContainsString('The SitePulse Pro plugin is discontinued, and SitePulse stays off while it is active.', $result['notice']);
+        $this->assertStringContainsString('deactivate and delete SitePulse Pro to go on with SitePulse.', $result['notice']);
+        $this->assertStringContainsString('<a href="https://example.test/wp-admin/plugins.php">Open Plugins</a>', $result['notice']);
     }
 
     public function test_activation_enables_trackers_and_deactivation_removes_cron_tasks(): void {
@@ -49,9 +51,36 @@ final class LifecycleTest extends Sitepulse_Test_Case {
     public function test_updates_clean_up_retired_tracking_data_once(): void {
         $result = $this->runLifecycle(array('mode' => 'upgrade'));
         $this->assertSame(10, $result['hooked']);
-        $this->assertSame(array('page' => false, 'list' => false, 'version' => 2, 'curl' => false), $result['first'], 'A tracker saved as "disabled" is repaired to off.');
+        $this->assertSame(array('page' => false, 'list' => false, 'version' => 3, 'curl' => false), $result['first'], 'A tracker saved as "disabled" is repaired to off.');
+        $this->assertSame(array(
+            1 => array('sitepulse_easy_mode_theme' => 'light'),
+            2 => array('sitepulse_easy_mode' => '0'),
+            3 => array('sitepulse_easy_mode' => '', 'unrelated' => 'keep'),
+        ), $result['user_meta'], 'The retired view choices are removed, except a choice of the Advanced view: it shows that user the note about its retirement.');
         $this->assertSame(7, $result['second_run_kept'], 'The migration runs only once per schema version.');
         $this->assertTrue($this->runLifecycle(array('mode' => 'upgrade', 'curl' => true))['first']['curl'], 'An enabled tracker stays enabled.');
+    }
+
+    public function test_settings_are_part_of_every_request_and_applied_before_wordpress_starts_wp_cron(): void {
+        $result = $this->runLifecycle(array('mode' => 'upgrade', 'schema' => 3, 'settings' => array('email_blocking_enabled' => true, 'cron_disabled' => true)));
+        $this->assertSame(5, $result['bootstrap'], 'The loader creates the settings, which apply themselves on init ahead of wp_cron (priority 10).');
+        $this->assertSame(array('mail' => true, 'cron_paused' => true), $result['before_update'], 'Switched on by a version that applies them: mail is blocked and no page load starts WP-Cron.');
+        $this->assertTrue($result['stored']['email_blocking_enabled']); $this->assertTrue($result['stored']['cron_disabled']); $this->assertNull($result['note'], 'Nothing is switched off on a site that is up to date.');
+    }
+
+    /** @dataProvider switchesLeftOn */
+    public function test_update_switches_off_what_earlier_versions_stored_but_never_applied($settings, $note): void {
+        $result = $this->runLifecycle(array('mode' => 'upgrade', 'schema' => 2, 'settings' => $settings, 'reactivate' => array('email_blocking_enabled' => true)));
+        $this->assertSame(array('mail' => false, 'cron_paused' => false), $result['before_update'], 'Until the update has run, the site sends mail and runs its tasks as it always did.');
+        $this->assertEmpty($result['stored']['email_blocking_enabled'] ?? false); $this->assertEmpty($result['stored']['cron_disabled'] ?? false);
+        $this->assertSame($note, $result['note']); $this->assertSame(3, $result['first']['version']);
+        $this->assertSame(array('mail' => false, 'cron_paused' => false), $result['after_update']);
+        // Switched on again by the administrator, it survives a later activation of the plugin.
+        $this->assertSame(array('email_blocking_enabled' => true, 'cron_disabled' => false), $result['after_reactivation']); $this->assertSame($note, $result['note_after_reactivation']);
+    }
+    public static function switchesLeftOn(): array {
+        return array('both on' => array(array('email_blocking_enabled' => true, 'cron_disabled' => true), array('email', 'cron')), 'email on' => array(array('email_blocking_enabled' => 1), array('email')),
+            'cron on' => array(array('cron_disabled' => true, 'external_api_enabled' => false), array('cron')), 'both off' => array(array('email_blocking_enabled' => false), null), 'no settings stored' => array(null, null));
     }
 
     public function test_page_analysis_request_is_detected_before_the_profilers_start(): void {
@@ -77,10 +106,35 @@ final class LifecycleTest extends Sitepulse_Test_Case {
     }
 
     public function test_uninstall_removes_settings_and_dismissals_but_preserves_other_plugins(): void {
-        $result = $this->runLifecycle(array('mode' => 'uninstall', 'options' => array('sitepulse_settings' => array('cron_disabled' => true), 'sitepulse_profiler_stats' => array('data'), 'sitepulse_curl_api_events' => array('data'), 'sitepulse_onboarding_completed' => true, 'sitepulse_page_analyses' => array(array('id' => 'a')), 'sitepulse_monitoring_paused' => 1, 'sitepulse_schema_version' => 2, 'sitepulse_error_log' => array('entry'), 'sitepulse_plugin_profiler_stats' => array('data'), 'sitepulse_plugin_profiler_current_time' => 'now', 'sitepulse_plugin_profiler_total_time' => 12, 'sitepulse_remote_state' => array('active' => true), 'sitepulse_remote_events' => array(array('id' => 'x')), 'sitepulse_remote_log' => array(array('time' => 1, 'message' => 'm')), 'sitepulse_remote_update_job' => array('command' => 'x'), 'sitepulse_remote_recovery_job' => array('command' => 'y'), 'sitepulse_remote_undone' => array('plugin:seo/seo.php' => array('version' => '1.1')), 'sitepulse_remote_activity' => array('watches' => array()), 'sitepulse_remote_key' => 'rk_x', 'sitepulse_remote_connection' => array('key' => 'spc_x'), 'sitepulse_admin_access' => array('last' => array('reachable' => true)), 'unrelated' => 'keep')));
+        $result = $this->runLifecycle(array('mode' => 'uninstall', 'options' => array('sitepulse_settings' => array('cron_disabled' => true), 'sitepulse_profiler_stats' => array('data'), 'sitepulse_curl_api_events' => array('data'), 'sitepulse_onboarding_completed' => true, 'sitepulse_page_analyses' => array(array('id' => 'a')), 'sitepulse_monitoring_paused' => 1, 'sitepulse_schema_version' => 2, 'sitepulse_error_log' => array('entry'), 'sitepulse_plugin_profiler_stats' => array('data'), 'sitepulse_plugin_profiler_current_time' => 'now', 'sitepulse_plugin_profiler_total_time' => 12, 'sitepulse_remote_state' => array('active' => true), 'sitepulse_remote_events' => array(array('id' => 'x')), 'sitepulse_remote_log' => array(array('time' => 1, 'message' => 'm')), 'sitepulse_remote_update_job' => array('command' => 'x'), 'sitepulse_remote_recovery_job' => array('command' => 'y'), 'sitepulse_remote_install_job' => array('command' => 'z'), 'sitepulse_remote_undone' => array('plugin:seo/seo.php' => array('version' => '1.1')), 'sitepulse_remote_activity' => array('watches' => array()), 'sitepulse_remote_key' => 'rk_x', 'sitepulse_registration_proof' => array('token' => 'x', 'expires' => 1), 'sitepulse_remote_connection' => array('key' => 'spc_x'), 'sitepulse_admin_access' => array('last' => array('reachable' => true)), 'unrelated' => 'keep')));
         $this->assertSame(array('unrelated' => 'keep'), $result['options']);
         $this->assertSame(array('unrelated' => 'keep'), $result['user_meta'][1]);
         $this->assertFalse($result['redirect']); $this->assertSame(array(), $result['transients']);
+    }
+    public function test_uninstall_on_a_network_removes_the_data_of_every_site(): void {
+        $site = array('sitepulse_settings' => array('cron_disabled' => true), 'sitepulse_profiler_stats' => array('data'), 'sitepulse_remote_install_job' => array('command' => 'z'), 'sitepulse_schema_version' => 3, 'unrelated' => 'keep');
+        $result = $this->runLifecycle(array('mode' => 'uninstall', 'options' => $site, 'network' => array(2 => $site, 3 => array('sitepulse_error_log' => array('entry'), 'unrelated' => 'keep'))));
+
+        // The site the uninstall runs on, as on a single site.
+        $this->assertSame(array('unrelated' => 'keep'), $result['options']);
+        $this->assertSame(array(), $result['transients']);
+        $this->assertSame(array('unrelated' => 'keep'), $result['user_meta'][1]);
+        // Every other site of the network, and nothing of another plugin.
+        $this->assertSame(array('unrelated' => 'keep'), $result['others'][2]['options']);
+        $this->assertSame(array('other_plugin_lock'), $result['others'][2]['transients']);
+        $this->assertSame(array('unrelated' => 'keep'), $result['others'][3]['options']);
+        $this->assertSame(array('other_plugin_lock'), $result['others'][3]['transients']);
+        // All sites are asked for, not WordPress's first hundred, and it ends on the site it started on.
+        $this->assertSame(array('fields' => 'ids', 'number' => 0), $result['asked_for']);
+        $this->assertSame(1, $result['ended_on']);
+    }
+    public function test_uninstall_on_a_network_too_large_for_one_request_cleans_the_site_it_runs_on(): void {
+        $site = array('sitepulse_settings' => array('cron_disabled' => true), 'unrelated' => 'keep');
+        $result = $this->runLifecycle(array('mode' => 'uninstall', 'options' => $site, 'network' => array(2 => $site), 'large' => true));
+
+        $this->assertSame(array('unrelated' => 'keep'), $result['options']);
+        $this->assertSame($site, $result['others'][2]['options']);
+        $this->assertNull($result['asked_for']);
     }
     public function test_loader_direct_access_guard_terminates_without_initializing_wordpress(): void {
         $result = sitepulse_test_subprocess($this, __DIR__ . '/fixtures/lifecycle.php', array('mode' => 'direct_access'));
@@ -102,13 +156,6 @@ final class LifecycleTest extends Sitepulse_Test_Case {
         $this->assertStringContainsString($message, $result['notice']);
     }
     public static function oneDisabledTracker(): array { return array(array(false, true, 'Performance Monitor is disabled'), array(true, false, 'External Requests tracker is disabled')); }
-    /** @dataProvider onboardingNoticeCases */
-    public function test_onboarding_notice_respects_page_completion_and_dismissal_state($screen, $completed, $dismissed, $notice_dismissed, $visible): void {
-        $result = $this->runLifecycle(array('mode' => 'onboarding_notice', 'screen' => $screen, 'completed' => $completed, 'dismissed' => $dismissed, 'notice_dismissed' => $notice_dismissed));
-        if ($visible) { $this->assertStringContainsString('setup wizard', $result['notice']); $this->assertStringContainsString('admin.php?page=wpsp_sitepulse_onboarding', $result['notice']); }
-        else { $this->assertSame('', $result['notice']); }
-    }
-    public static function onboardingNoticeCases(): array { return array(array(null, false, true, false, false), array('dashboard', false, true, false, false), array('toplevel_page_wpsp_sitepulse', true, true, false, false), array('toplevel_page_wpsp_sitepulse', false, false, false, false), array('toplevel_page_wpsp_sitepulse', false, true, true, false), array('toplevel_page_wpsp_sitepulse', false, true, false, true)); }
     public function test_translations_load_from_plugin_language_directory_on_disk(): void {
         $result = $this->runLifecycle(array('mode' => 'translation'));
         $this->assertSame('sitepulse', $result['domains'][0][0]);

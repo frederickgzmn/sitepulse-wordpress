@@ -112,7 +112,7 @@ class Sitepulse_Remote_Recovery {
 		if ( ! $valid ) {
 			return self::failed( 'invalid_arguments' );
 		}
-		if ( self::running() || Sitepulse_Remote_Updates::running() ) {
+		if ( self::running() || Sitepulse_Remote_Updates::running() || Sitepulse_Remote_Install::running() ) {
 			return self::failed( 'update_running' );
 		}
 

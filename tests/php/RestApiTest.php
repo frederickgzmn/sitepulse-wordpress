@@ -117,8 +117,6 @@ final class RestApiTest extends Sitepulse_Test_Case {
         return array(
             'http tracker missing' => array('sitepulse_set_wpslowhttp', array(), 'missing_wpslowhttp'),
             'profiler missing' => array('sitepulse_set_sp_profiler', array(), 'missing_profiler_enabled'),
-            'dashboard view missing' => array('sitepulse_set_dashboard_view', array(), 'sitepulse_invalid_view'),
-            'dashboard view unknown' => array('sitepulse_set_dashboard_view', array('view' => 'expert'), 'sitepulse_invalid_view'),
             'analysis url missing' => array('sitepulse_page_analysis_start', array(), 'sitepulse_missing_url'),
             'analysis of another site' => array('sitepulse_page_analysis_start', array('url' => 'https://elsewhere.test/'), 'sitepulse_external_url'),
             'autoload missing' => array('sitepulse_update_autoload_option', array('option_id' => 4), 'missing_params'),
@@ -128,12 +126,13 @@ final class RestApiTest extends Sitepulse_Test_Case {
 
     public function test_retired_single_page_and_simulated_realtime_routes_are_gone(): void {
         (self::$route_initializer)();
-        foreach (array('wpspageloadhttp/set_active', 'sp_report_mode/set_active', 'wpsprealtimemode/set_active', 'wpsprealtimemode/get_active') as $route) {
+        // dashboard_view saved the layout of the Advanced view, retired in 1.5.3.
+        foreach (array('wpspageloadhttp/set_active', 'sp_report_mode/set_active', 'wpsprealtimemode/set_active', 'wpsprealtimemode/get_active', 'dashboard_view') as $route) {
             $this->assertArrayNotHasKey('/sitepulse/v1/' . $route, Sitepulse_Test_WP::$routes);
         }
         foreach (array('page_analysis/start' => 'sitepulse_page_analysis_start', 'page_analysis/sample' => 'sitepulse_page_analysis_sample', 'page_analysis/collect' => 'sitepulse_page_analysis_collect',
             'page_analysis/report' => 'sitepulse_page_analysis_report', 'page_analysis/delete' => 'sitepulse_page_analysis_delete', 'monitoring/pause' => 'sitepulse_pause_monitoring',
-            'monitoring/resume' => 'sitepulse_resume_monitoring', 'dashboard_view' => 'sitepulse_set_dashboard_view', 'getting_started/dismiss' => 'sitepulse_dismiss_getting_started') as $route => $handler) {
+            'monitoring/resume' => 'sitepulse_resume_monitoring', 'getting_started/dismiss' => 'sitepulse_dismiss_getting_started') as $route => $handler) {
             $this->assertSame($handler, Sitepulse_Test_WP::$routes['/sitepulse/v1/' . $route]['callback']);
         }
     }
@@ -157,11 +156,19 @@ final class RestApiTest extends Sitepulse_Test_Case {
         $this->assertFalse(Sitepulse_Monitoring::is_paused());
     }
 
-    public function test_dashboard_view_and_getting_started_preferences_are_saved_per_user(): void {
-        $this->assertSame(array('success' => true, 'view' => 'basic'), sitepulse_set_dashboard_view($this->request(array('view' => 'BASIC')))->get_data());
-        $this->assertSame('basic', get_user_meta(1, 'sitepulse_dashboard_view', true));
+    public function test_dismissing_the_getting_started_checklist_is_saved_per_user(): void {
         $this->assertSame(array('success' => true), sitepulse_dismiss_getting_started($this->request())->get_data());
         $this->assertSame(1, get_user_meta(1, 'sitepulse_getting_started_dismissed', true));
+    }
+
+    public function test_dismissing_the_note_about_switched_off_blocking_forgets_it_for_the_site(): void {
+        (self::$route_initializer)();
+        $this->assertSame('sitepulse_dismiss_blocking_note', Sitepulse_Test_WP::$routes['/sitepulse/v1/blocking_note/dismiss']['callback']);
+        update_option('sitepulse_blocking_reset', array('email', 'cron')); update_option('sitepulse_settings', array('external_api_enabled' => false));
+        $this->assertSame(array('email', 'cron'), Sitepulse_Settings::reset_note());
+        $this->assertSame(array('success' => true), sitepulse_dismiss_blocking_note($this->request())->get_data());
+        $this->assertSame(array(), Sitepulse_Settings::reset_note()); $this->assertArrayNotHasKey('sitepulse_blocking_reset', Sitepulse_Test_WP::$options);
+        $this->assertSame(array('external_api_enabled' => false), get_option('sitepulse_settings'), 'The settings themselves are not touched.');
     }
 
     public function test_disabling_http_tracker_stores_a_real_false_that_stops_tracking(): void {
@@ -215,16 +222,14 @@ final class RestApiTest extends Sitepulse_Test_Case {
         $this->assertSame(array(), Sitepulse_Test_WP::$user_meta[1] ?? array());
     }
 
-    /** @dataProvider onboardingInterfaces */
-    public function test_onboarding_saves_the_chosen_interface($interface, $easy_mode, $view): void {
-        sitepulse_complete_onboarding($this->request(array('interface' => $interface)));
-        $this->assertSame($easy_mode, Sitepulse_Easy_Mode::is_enabled()); $this->assertSame($view, Sitepulse_Easy_Mode::get_dashboard_view());
-        $this->assertSame($easy_mode ? '1' : '0', get_user_meta(1, 'sitepulse_easy_mode', true));
+    /** @dataProvider retiredInterfaces */
+    public function test_onboarding_ignores_the_interface_a_wizard_opened_before_the_update_still_sends($interface): void {
+        $this->assertTrue(sitepulse_complete_onboarding($this->request(array('interface' => $interface)))->get_data()['success']);
+        $this->assertTrue(get_option('sitepulse_onboarding_completed'));
+        $this->assertSame(array(), Sitepulse_Test_WP::$user_meta[1] ?? array(), 'No view choice is stored any more.');
     }
 
-    public static function onboardingInterfaces(): array {
-        return array('simple' => array('simple', true, 'basic'), 'advanced' => array('advanced', false, 'developer'));
-    }
+    public static function retiredInterfaces(): array { return array('simple' => array('simple'), 'advanced' => array('advanced')); }
 
     public function test_resetting_onboarding_clears_all_progress_and_current_users_notice(): void {
         update_option('sitepulse_onboarding_completed', true);

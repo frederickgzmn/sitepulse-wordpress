@@ -126,11 +126,9 @@ class Sitepulse_Admin_Access {
 	}
 
 	/**
-	 * Show the result and the Check now button.
-	 *
-	 * @param string $context easy for the Simple dashboard, advanced otherwise.
+	 * Show the result and the Check now button on Site Information.
 	 */
-	public static function render( $context = 'advanced' ) {
+	public static function render() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -141,15 +139,14 @@ class Sitepulse_Admin_Access {
 			'nonce'  => wp_create_nonce( self::AJAX_ACTION ),
 		);
 		wp_enqueue_script( 'sitepulse-admin-access', SITEPULSE_ADMIN_ASSETS_JS_URL . 'admin-access.js', array(), SITEPULSE_VERSION, true );
-		include SITEPULSE_PATH . ( 'easy' === $context ? 'templates/easy/partials/admin-access.php' : 'templates/backend/admin_access.php' );
+		include SITEPULSE_PATH . 'templates/easy/partials/admin-access.php';
 	}
 
 	/**
-	 * @return string The plugin page that shows the result: Site Information on the Simple
-	 *                dashboard, the settings on the Advanced one.
+	 * @return string The plugin page that shows the result: Site Information.
 	 */
 	public static function page_url() {
-		return admin_url( Sitepulse_Easy_Mode::is_enabled() ? 'admin.php?page=wpsp_sitepulse&sp_view=system#sitepulse-wp-admin' : 'admin.php?page=wpsp_sitepulse_settings#sitepulse-wp-admin' );
+		return admin_url( 'admin.php?page=wpsp_sitepulse&sp_view=system#sitepulse-wp-admin' );
 	}
 
 	/**

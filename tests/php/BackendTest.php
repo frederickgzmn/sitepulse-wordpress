@@ -38,7 +38,6 @@ final class BackendTest extends Sitepulse_Test_Case {
         // Lifetime totals grow with traffic; only the time per page load decides.
         $busy = array('source' => 'busy-plugin', 'calls' => 200000, 'total' => 400.0, 'total_ms' => 400000.0, 'load_ms' => 2.0);
         $this->assertSame(array(), $this->calculate('calculate_slow_items', array($busy)));
-        $this->assertSame(2.0, $this->calculate('get_top_slow_item', array($busy + array('hook' => 'init', 'fileline' => 'busy.php:3')))['time_ms']);
     }
 
     public function test_slow_requests_apply_threshold_sort_and_tolerate_missing_metadata(): void {
@@ -52,15 +51,6 @@ final class BackendTest extends Sitepulse_Test_Case {
             array('url' => 'Unknown URL', 'time_ms' => 1200.0, 'origin' => 'Unknown', 'code' => '', 'severity' => 'critical'),
             array('url' => 'https://slow.test', 'time_ms' => 600.0, 'origin' => 'shop', 'code' => 200, 'severity' => 'warning'),
         ), $result);
-    }
-
-    public function test_top_slow_item_is_the_most_own_time_per_page_load_and_formats_source(): void {
-        $this->assertNull($this->calculate('get_top_slow_item', array()));
-        $this->assertSame(array('name' => 'Slow plugin', 'time_ms' => 900.0, 'hook' => 'init', 'fileline' => 'plugin.php:9', 'type' => 'plugin_or_theme'), $this->calculate('get_top_slow_item', array(
-            array('source' => 'fast', 'load_ms' => 10.0, 'hook' => 'wp', 'fileline' => 'fast.php:1'),
-            array('source' => 'slow-plugin', 'load_ms' => 900.0, 'hook' => 'init', 'fileline' => 'plugin.php:9'),
-            array('source' => 'medium', 'load_ms' => 300.0, 'hook' => 'wp_head', 'fileline' => 'medium.php:4'),
-        )));
     }
 
     public static function memoryPercentages(): array {

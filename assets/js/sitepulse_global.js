@@ -18,38 +18,9 @@ jQuery(function($) {
         }
     });
 
-    // Dismiss SitePulse onboarding notice
-    $('#sitepulse-onboarding-notice').on('click', '.notice-dismiss', async function() {
-        try {
-            await setSPOnboardingNoticeDismissed();
-        } catch (err) {
-            console.error('Failed to dismiss SitePulse onboarding notice:', err);
-        }
-    });
-
     // Dismiss SitePulse trackers disabled notice
     async function setSPTrackersDisabledNotice() {
         const url = SitePulse.rest_url.replace(/\/$/, '') + '/sitepulse/v1/trackers_disabled_notice/dismiss';
-        const res = await fetch(url, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-WP-Nonce': SitePulse.nonce
-            },
-            body: JSON.stringify({ _wpnonce: SitePulse.nonce })
-        });
-
-        if ( ! res.ok ) {
-            const err = await res.json().catch(()=>null);
-            throw new Error( 'Request failed: ' + (err?.message || res.status) );
-        }
-
-        return res.json();
-    }
-
-    // Dismiss onboarding notice
-    async function setSPOnboardingNoticeDismissed() {
-        const url = SitePulse.rest_url.replace(/\/$/, '') + '/sitepulse/v1/onboarding_notice/dismiss';
         const res = await fetch(url, {
             method: 'POST',
             headers: {

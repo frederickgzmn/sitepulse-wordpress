@@ -4,7 +4,7 @@ Tags: performance, speed, optimization, monitoring, profiler
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,11 +48,11 @@ Activate it, and within seconds you will see which plugins are heavy, which exte
 - 📊 **Plugin Count Analysis** – Get recommendations on how many plugins are optimal for your setup
 
 **Smart Features**
-- 🎨 **Simple and Advanced dashboards** – Start with the Simple dashboard and its guided checklist, or switch to the Advanced view for hook-level detail
+- 🎨 **One guided dashboard** – A health score, a getting-started checklist and plain-English tips, in light or dark, with hook-level detail under Plugin Activity
 - 🧠 **AI-Powered Diagnostics** – Get AI recommendations for performance optimization (coming soon)
 - 🎯 **Google PageSpeed Integration** – Built-in PageSpeed Insights reports with actionable recommendations
 - 📧 **Email Alerts** – Customizable alerts for critical errors with team member management
-- ✅ **Smart Onboarding** – A three-step setup that ends with a real check-up of your homepage
+- ✅ **Smart Onboarding** – A two-step setup that ends with a real check-up of your homepage
 
 **Developer-Friendly**
 - 👨‍💻 **Advanced Profiler Data** – Hook-level metrics and detailed execution analysis for developers
@@ -112,6 +112,9 @@ SitePulse is designed with privacy in mind and **does NOT collect**:
 - ❌ Database content or sensitive information
 - ❌ Customer or visitor information
 - ❌ Any personally identifiable information (PII)
+
+### 🪪 Registering the Site
+The first time Cloud Services run, the site registers with api.sitepulse.me and receives a license key. When the site registers without a key, with a key that api.sitepulse.me does not know for the site's address, or after api.sitepulse.me refused the key that signs the site's remote management requests (a new install, a reinstalled plugin, a restored or copied database, or a site that used the discontinued SitePulse Pro plugin), api.sitepulse.me opens the site's home address with `?sitepulse_registration_proof=1` to check that the request came from the site. The site answers with a one-time code for that registration alone, and with nothing else. The check needs a home page that the internet can open over HTTPS.
 
 ### 🔁 Remote Management
 While Cloud Services (PageSpeed & AI Reports) are on, the site checks in with api.sitepulse.me every hour, and every 5 minutes while remote management is on. A check-in sends the SitePulse and WordPress versions, which backup plugin is active, whether remote management is blocked on the site, how WP-Cron runs there: the address of wp-cron.php, whether WP-Cron is turned off and how long scheduled tasks have been waiting, and whether the site's own server can reach its wp-admin, as the plugin's hourly check found it: the HTTP status of wp-admin and the login page, how long they took, when it checked and, when they failed, why (a timeout, a connection error, an HTTP status or a PHP fatal error, with the first line of the error message, up to 200 characters).
@@ -194,13 +197,16 @@ When enhanced features are enabled, SitePulse sends only performance-related dat
 = Can I see my backups and updates in the SitePulse dashboard? =
 Yes, with UpdraftPlus 1.26 or later or BackWPup 5 active. Turn remote management on for the site in your SitePulse dashboard to see its backup schedules, recent backups, plugins, themes and available updates, start or cancel a backup, apply backup settings you saved in the dashboard, and update plugins, themes and WordPress safely: after a backup, one at a time, with a rollback when an update breaks the site. You can block it from SitePulse's settings at any time. It is not available on multisite networks yet.
 
-The check after each update loads wp-admin from the site's own server, so SitePulse checks every hour that it can, and shows the result under Site Information (System Information in the Advanced dashboard's settings) and in the toolbar, with a Check now button. When it cannot (often a host that blocks a server's requests to itself, or a PHP fatal error), your SitePulse dashboard shows it too, since updates would stop until it is fixed.
+The check after each update loads wp-admin from the site's own server, so SitePulse checks every hour that it can, and shows the result under Site Information and in the toolbar, with a Check now button. When it cannot (often a host that blocks a server's requests to itself, or a PHP fatal error), your SitePulse dashboard shows it too, since updates would stop until it is fixed.
 
 = Can it work with WooCommerce or multisite? =
 Yes. Page Analysis works on any front-end address, including WooCommerce product, shop, cart and category pages, and SitePulse runs on multisite environments.
 
 = Is this a "Lite" version with limited features? =
 No. This is the Core version of SitePulse, a fully functional, unlimited performance monitor, and the features you see here will stay free forever. SitePulse Pro is the paid dashboard for managing many sites from one place.
+
+= I use the SitePulse Pro plugin. What happens to it? =
+The SitePulse Pro plugin is discontinued: SitePulse Pro is now the dashboard at sitepulse.me, and it works with this plugin. Deactivate and delete SitePulse Pro and activate SitePulse. SitePulse registers the site again by itself with its next site report, within six hours. After that, choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard.
 
 = How do I start a SitePulse Pro trial? =
 Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=pro-trial), then choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard. The Founders plan needs no card.
@@ -213,8 +219,8 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 3. Advanced Settings & Controls – Customize monitoring features, manage error logs, and toggle services on/off for testing and optimization
 4. Page Analysis – See exactly which plugins, theme code and external requests slow down any page, with plain-English findings
 5. Interactive Setup Wizard – Step-by-step onboarding guide to configure monitoring preferences and get started instantly
-6. Choose the Simple or Advanced dashboard during onboarding; switch any time.
-7. Developer View – Unlock advanced profiler data, hook-level metrics, and detailed execution analysis for power users
+6. Setup Wizard – Choose what SitePulse tracks; you can pause either tracker later.
+7. Plugin Activity – Hook-level metrics and detailed execution analysis for power users
 8. Onboarding ends with a real check-up of your homepage and clear next steps.
 9. Analyze this page – Start a Page Analysis of any product, post or archive from the toolbar, or pause monitoring without deactivating.
 10. Actionable Performance Recommendations – Receive tailored optimization suggestions to quickly identify and resolve bottlenecks
@@ -222,6 +228,27 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 ---
 
 == Changelog ==
+= 1.5.3 =
+* New: your SitePulse dashboard can install and activate a backup plugin, UpdraftPlus or BackWPup, on a connected site that has none. The plugin comes from WordPress.org through WordPress's own installer. SitePulse checks the site's pages before and after, and deactivates the plugin again when a page breaks. A copy that is installed but inactive is only activated, and an outdated copy is refused. A site that blocks remote management is left alone.
+* Changed: SitePulse now has one dashboard. The Advanced view (the classic dashboard) is retired: every SitePulse screen opens in the dashboard that was called the Simple view, and the switch between the two is gone. Hook timings are under Plugin Activity, outgoing requests under External Requests, and slow queries and autoloaded options on the Dashboard. If you had chosen the Advanced view, the dashboard tells you so once. Collected data is not changed.
+* Changed: the setup wizard has two steps, tracking and the first check-up, because there is no dashboard left to choose.
+* Fixed: on the Settings screen, Email Blocking offered two modes that do not exist, so the mode could only be changed in the Advanced view. It now offers the three real modes and shows the one in use.
+* Fixed: the Settings screen showed "Background Task Issue Found" on every site. It now shows it only while WP-Cron is late, and says for how long.
+* Fixed: the Dashboard did not say why an AI diagnosis failed, or that a vulnerability scan was waiting in the queue. Only the Advanced view did.
+* Fixed: Email Blocking and Pause Background Tasks did nothing. The switches were saved and shown as on, but never applied, and Email Blocking relied on a filter WordPress ignores. They work now: with Email Blocking on, WordPress sends no email, and with background tasks paused, page loads no longer start WP-Cron (a server cron job that requests wp-cron.php still runs the tasks). If one of them was switched on, this update switches it off, because your site has been sending email and running its tasks all along, and the dashboard tells you so. Switch it on again under Settings if you want it.
+* Improved: Plugin Activity lists every callback of the last 24 hours (the first 50, then Show all) instead of stopping at 50. External Requests shows the file that made each request and when. Site Info shows the company, logo and date of your custom branding.
+* Improved: after you skip the setup wizard, the dashboard reminds you of it until you dismiss the reminder. The reminder had stopped appearing on SitePulse screens.
+* Fixed: SitePulse refused a site when its license key did not match SitePulse's record for the site's address (a copied or restored database, a cloned site, or a plugin installed again without its key). The site could not send reports or connect to the dashboard. Now the site proves that the request comes from its own address, and SitePulse registers it again by itself with the next site report.
+* Fixed: a site that used the discontinued SitePulse Pro plugin registers again in the same way.
+* Fixed: a site with the right license could stay refused for good when it no longer had the remote management key that the dashboard had replaced (a database restored from an older backup, a plugin deleted and installed again, a copy of another site). The site now proves itself with its next site report, at once when a check-in is refused for the first time, and remote management works again.
+* Changed: when "Get connection key" or "Check connection" is refused because of the license or the key, the site registers again at once and tries one more time. If that fails, the connection box says what SitePulse needs.
+* Changed: the messages about SitePulse Pro now say that the SitePulse Pro plugin is discontinued and that SitePulse Pro is the dashboard at sitepulse.me.
+* Fixed: SitePulse no longer interferes with the recovery email WordPress sends after a fatal error, which carries the link to recovery mode.
+* Fixed: the SitePulse Pro banner is no longer shown on a white-labelled site, on a site the dashboard already manages, or on a multisite network.
+* Fixed: when code throws an error during a remote update, the site leaves maintenance mode and goes back to the previous version at once.
+* Fixed: on a multisite network, uninstalling SitePulse removed its data from the main site only. It now removes it from every site of the network (a network of more than 10,000 sites keeps the old behavior).
+* Fixed: on a multisite network, the connection box asked to turn on Cloud Services, which were on. It now says that a site of a network cannot connect to a SitePulse dashboard yet.
+
 = 1.5.2 =
 * Fixed: a fatal error on the site shows WordPress's "There has been a critical error on this website" page again, and recovery mode can start. With SitePulse active, visitors got a blank page instead.
 * Changed: the dashboard banner and the readme now point to SitePulse Pro, the paid dashboard, and its 14-day trial instead of an early-access waitlist.
@@ -355,6 +382,9 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 ---
 
 == Upgrade Notice ==
+= 1.5.3 =
+The Advanced view (the classic dashboard) is retired: SitePulse opens in its one dashboard for everyone. Email Blocking and Pause Background Tasks, which did nothing before, now work: if one was switched on, the update switches it off and says so, so your site keeps sending email and running its tasks.
+
 = 1.5.0 =
 Adds optional remote management from your SitePulse dashboard: updates, backups, connection keys and safe updates with visual checks and one-click undo. Nothing changes on this site until you connect it with its key. Warnings and rankings now use the last 24 hours.
 

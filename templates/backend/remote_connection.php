@@ -16,10 +16,12 @@ $sp_waiting    = $sp_connection['available'] && $sp_connection['connectable'] &&
 ?>
 <div class="sp-remote-connection" id="sitepulse-remote-connection" style="margin: 16px 0;"<?php if ( $sp_waiting ) : ?> data-poll-url="<?php echo esc_url( $sp_connection['poll']['url'] ); ?>" data-poll-action="<?php echo esc_attr( $sp_connection['poll']['action'] ); ?>" data-poll-nonce="<?php echo esc_attr( $sp_connection['poll']['nonce'] ); ?>"<?php endif; ?>>
 	<p style="font-weight: 600; margin: 0 0 4px;"><?php echo esc_html__( 'Connect this site to your SitePulse dashboard', 'sitepulse' ); ?></p>
-	<?php if ( ! $sp_connection['available'] ) : ?>
+	<?php if ( ! $sp_connection['available'] && is_multisite() ) : ?>
+		<p style="margin: 0;"><?php echo esc_html__( 'A site of a multisite network cannot connect to a SitePulse dashboard yet.', 'sitepulse' ); ?></p>
+	<?php elseif ( ! $sp_connection['available'] ) : ?>
 		<p style="margin: 0;"><?php echo esc_html__( 'Turn on Cloud Services so this site can connect to your SitePulse dashboard.', 'sitepulse' ); ?></p>
 	<?php elseif ( ! $sp_connection['connectable'] ) : ?>
-		<p style="margin: 0;"><?php echo esc_html__( 'This site has a SitePulse Pro license, so it already appears in the account that owns the license.', 'sitepulse' ); ?></p>
+		<p style="margin: 0;"><?php echo esc_html__( 'SitePulse still knows this site by a SitePulse Pro license, and the SitePulse Pro plugin is discontinued. SitePulse registers the site again by itself with its next site report; after that, get a connection key here to connect it to your dashboard.', 'sitepulse' ); ?></p>
 	<?php else : ?>
 		<?php foreach ( $sp_connection['connections'] as $sp_connection_entry ) : ?>
 			<p style="margin: 0 0 6px;">

@@ -96,10 +96,15 @@ final class CronCoverageTest extends Sitepulse_Test_Case {
     public function test_cron_callback_loads_settings_and_api_service_when_no_autoloader_is_available(): void {
         class_exists('Sitepulse_Setup');
         require_once SITEPULSE_PATH . 'inc/cron_manager.php';
-        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('license_key' => 'lazy-license'));
+        // A rotated remote management key left without its license: the registration drops it, also
+        // when WP-Cron did not load remote management.
+        update_option('sitepulse_remote_key', 'rk_left_behind');
+        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('license_key' => 'lazy-license', 'remote_signing_key' => 'license'));
         $result = $this->withoutAutoload(static function () { return Sitepulse_Cron_Manager::send_daily_api_request(); });
         $this->assertTrue($result['success']);
         $this->assertSame('lazy-license', get_option('sitepulse_license_key'));
+        $this->assertFalse(get_option('sitepulse_remote_key'));
+        $this->assertFalse(class_exists('Sitepulse_Remote_Management', false));
         $this->assertCount(1, Sitepulse_Test_WP::$http_requests);
     }
 

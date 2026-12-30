@@ -50,7 +50,6 @@ final class ApiBaseTest extends Sitepulse_Test_Case {
         $this->assertSame('api.sitepulse.lndo.site', Sitepulse_Api_Service::api_host());
         $this->assertSame('SitePulse (API)', $this->origin('http://API.sitepulse.lndo.site/api/ai-diagnostic'));
 
-        update_user_meta(1, 'sitepulse_easy_mode', '0');
         Sitepulse_Test_WP::$screen = (object) array('id' => 'plugins');
         (new Sitepulse_Backend(new Sitepulse_Plugin()))->enqueue_styles_and_scripts();
         $this->assertSame('http://api.sitepulse.lndo.site/api/feedback/deactivation', Sitepulse_Test_WP::$localized['sitepulse-deactivation-modal']['SitePulseDeactivationData']['api_endpoint']);

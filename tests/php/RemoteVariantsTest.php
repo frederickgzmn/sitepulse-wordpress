@@ -51,9 +51,9 @@ final class RemoteVariantsTest extends Sitepulse_Test_Case {
 
     public static function diskSpace(): array {
         return array(
-            'almost full' => array(array('disk_free' => 1000), array('disk_free' => 1000, 'update' => array('status' => 'failed', 'result' => null, 'error' => 'not_enough_disk'), 'recovery' => array('status' => 'failed', 'result' => null, 'error' => 'not_enough_disk'))),
-            'enough' => array(array('disk_free' => 104857600), array('disk_free' => 104857600, 'update' => null, 'recovery' => null)),
-            'the server does not tell' => array(array(), array('disk_free' => null, 'update' => null, 'recovery' => null)),
+            'almost full' => array(array('disk_free' => 1000), array('disk_free' => 1000, 'update' => array('status' => 'failed', 'result' => null, 'error' => 'not_enough_disk'), 'recovery' => array('status' => 'failed', 'result' => null, 'error' => 'not_enough_disk'), 'install' => array('status' => 'failed', 'result' => null, 'error' => 'not_enough_disk'))),
+            'enough' => array(array('disk_free' => 104857600), array('disk_free' => 104857600, 'update' => null, 'recovery' => null, 'install' => null)),
+            'the server does not tell' => array(array(), array('disk_free' => null, 'update' => null, 'recovery' => null, 'install' => null)),
         );
     }
 

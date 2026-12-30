@@ -1,8 +1,8 @@
 /**
- * SitePulse Easy Mode — UI interactions + AJAX handlers.
+ * SitePulse dashboard (Easy Mode) — UI interactions + AJAX handlers.
  *
- * All existing SitePulse REST endpoints are reused. This file only handles
- * layout-specific behavior for the new experience.
+ * This file handles the layout-specific behavior; backend.js runs the shared
+ * features (diagnostics, scans, trackers, autoloaded options).
  *
  * @package SitePulse
  */
@@ -24,6 +24,8 @@
     initTheme();
     initScoreRings();
     initSidebar();
+    initNotes();
+    initShowAllRows();
     initAccordions();
     initSettingsForms();
     initSQLDetailView();
@@ -145,24 +147,48 @@
       $('.sp-easy-sidebar').removeClass('sp-sidebar-open');
       $(this).removeClass('active');
     });
+  }
 
-    // Switch to classic view
-    $(document).on('click', '.sp-sidebar-toggle-classic', function () {
-      var $btn = $(this);
-      $btn.prop('disabled', true).text(SP.i18n.switching || 'Switching...');
+  /* ======================================================
+   * Notes at the top of the dashboard (templates/easy/layout.php)
+   * ====================================================== */
+  function initNotes() {
+    $(document).on('click', '.sp-note-dismiss', function () {
+      var $button = $(this);
+      var $note = $button.closest('.sp-note');
+      $note.slideUp(200);
 
-      $.ajax({
+      // The server forgets the note, so it is not shown again: through the REST route or
+      // the admin-ajax action its button names.
+      var rest = $button.data('rest');
+      var request = rest ? {
+        url: SP.rest_url + rest,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ _wpnonce: SP.nonce }),
+        beforeSend: function (xhr) {
+          xhr.setRequestHeader('X-WP-Nonce', SP.nonce);
+        }
+      } : {
         url: SP.ajax_url,
         method: 'POST',
-        data: {
-          action: 'sitepulse_toggle_easy_mode',
-          nonce: SP.nonce
-        }
-      }).done(function () {
-        window.location.reload();
-      }).fail(function () {
-        $btn.prop('disabled', false).text('Switch to Classic');
+        data: { action: $button.data('action'), nonce: SP.nonce }
+      };
+
+      $.ajax(request).fail(function () {
+        $note.slideDown(200);
       });
+    });
+  }
+
+  /* ======================================================
+   * Long tables: show the rows after the first ones
+   * ====================================================== */
+  function initShowAllRows() {
+    $(document).on('click', '.sp-show-all-rows', function () {
+      var $bar = $(this).closest('.sp-show-all-rows-bar');
+      $bar.prevAll('.sp-table-responsive').first().find('tr[hidden]').prop('hidden', false);
+      $bar.remove();
     });
   }
 
@@ -325,7 +351,7 @@
       var $btn = $(this);
       $btn.prop('disabled', true);
 
-      // Call both endpoints like the classic view does
+      // Clear the load events and the request events
       var baseUrl = SP.rest_url.replace(/\/$/, '');
       var loadReq = $.ajax({
         url: baseUrl + '/sitepulse/v1/clear_load_events/clear',
@@ -362,7 +388,6 @@
       var $btn = $(this);
       $btn.prop('disabled', true);
 
-      // Call both endpoints like the classic view does
       var baseUrl = SP.rest_url.replace(/\/$/, '');
       var loadReq = $.ajax({
         url: baseUrl + '/sitepulse/v1/clear_load_events/clear',
@@ -390,7 +415,6 @@
       var $btn = $(this);
       $btn.prop('disabled', true);
 
-      // Call both endpoints like the classic view does
       var baseUrl = SP.rest_url.replace(/\/$/, '');
       var curlReq = $.ajax({
         url: baseUrl + '/sitepulse/v1/clear_curl_api_events/clear',

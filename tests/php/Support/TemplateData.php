@@ -14,7 +14,6 @@ function sitepulse_test_template_data() {
     $requests = array(array('url' => 'https://api.example.test', 'origin' => 'fixture', 'code' => 500, 'time_ms' => 1500, 'severity' => 'critical'), array('url' => 'https://cdn.example.test', 'origin' => 'theme', 'code' => 200, 'time_ms' => 750, 'severity' => 'warning'));
     return array('stats' => $stats, 'curl_events' => $events, 'plugin_profiler_stats' => $plugins, 'all_slow_items' => $slow, 'slow_api_requests' => $requests,
         'mem' => array('formatted' => '20 MB (40%)', 'percent' => '40%', 'percent_class' => 'text-success'), 'snapshot_time' => '2026-01-01 12:00:00', 'active_plugins_count' => 11,
-        'curLoader' => new Sitepulse_CurLoader(), 'sp_dashboard_view' => 'developer',
         'total_load_time' => 3500, 'loadsentinel_score' => 35, 'api_score' => 65, 'load_time_score' => 55, 'memory_score' => 70, 'plugins_score' => 50,
         'disk_write' => array('success' => true, 'avg_ms' => 120, 'min_ms' => 20, 'max_ms' => 220, 'times_ms' => array(20, 120, 220), 'size_bytes' => 1024, 'total_written_bytes' => 3072, 'iterations' => 3, 'dir' => '/tmp/sitepulse-fixture'),
     );

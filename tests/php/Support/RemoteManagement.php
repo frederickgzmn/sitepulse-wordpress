@@ -228,6 +228,10 @@ final class Sitepulse_Test_Upgrades {
     public static $progress_unreachable = false;
     /** WordPress.org's answers to HEAD requests for packages, by URL: an HTTP status or a WP_Error; 200 when not set. */
     public static $packages = array();
+    /** What WordPress.org says about a plugin (plugins_api), by slug: an object or a WP_Error; without one, it cannot be reached. */
+    public static $plugin_info = array();
+    /** What activating a plugin does, by plugin file: a callable that may print, throw or return a WP_Error. */
+    public static $activations = array();
     public static $calls = array();
     public static function reset() {
         foreach (Sitepulse_Test_WP::rememberClassDefaults(__CLASS__) as $name => $value) { self::${$name} = $value; }
@@ -236,7 +240,13 @@ final class Sitepulse_Test_Upgrades {
 }
 Sitepulse_Test_WP::rememberClassDefaults(Sitepulse_Test_Upgrades::class);
 
-class Automatic_Upgrader_Skin {}
+/** Like WordPress's skin for updates without a screen: it keeps what the upgrader says, and the installation's result. */
+class Automatic_Upgrader_Skin {
+    public $result = null;
+    private $messages = array();
+    public function feedback($feedback) { $this->messages[] = $feedback; }
+    public function get_upgrade_messages() { return $this->messages; }
+}
 abstract class Sitepulse_Test_Upgrader {
     public $skin;
     public function __construct($skin = null) { $this->skin = $skin; }
@@ -251,7 +261,7 @@ abstract class Sitepulse_Test_Upgrader {
     public function install($package, $args = array()) {
         Sitepulse_Test_Upgrades::$calls[] = array('install', $package, $args);
         $outcome = Sitepulse_Test_Upgrades::$outcomes['install:' . $package] ?? null;
-        return $outcome ? $outcome() : new WP_Error('download_failed', 'Not Found');
+        return $outcome ? $outcome($this) : new WP_Error('download_failed', 'Not Found');
     }
     protected function run($kind, $id, array $args = array()) {
         Sitepulse_Test_Upgrades::$calls[] = array('upgrade', $kind, $id);
@@ -265,6 +275,31 @@ abstract class Sitepulse_Test_Upgrader {
 class Plugin_Upgrader extends Sitepulse_Test_Upgrader { public function upgrade($plugin, $args = array()) { return $this->run('plugin', $plugin, $args); } }
 class Theme_Upgrader extends Sitepulse_Test_Upgrader { public function upgrade($theme, $args = array()) { return $this->run('theme', $theme, $args); } }
 class Core_Upgrader extends Sitepulse_Test_Upgrader { public function upgrade($current, $args = array()) { Sitepulse_Test_Upgrades::$calls[] = array('core_args', $args); return $this->run('core', $current->current); } }
+/** WordPress.org's answer about a plugin, as the "Add Plugin" screen asks for it. */
+function plugins_api($action, $args = array()) {
+    Sitepulse_Test_Upgrades::$calls[] = array('plugins_api', $action, $args);
+    return Sitepulse_Test_Upgrades::$plugin_info[$args['slug']] ?? new WP_Error('plugins_api_failed', 'An unexpected error occurred.');
+}
+/** Like WordPress: the plugin is loaded inside an output buffer, and recorded as active only when that returned. */
+function activate_plugin($plugin, $redirect = '', $network_wide = false, $silent = false) {
+    Sitepulse_Test_Upgrades::$calls[] = array('activate', $plugin);
+    ob_start();
+    $outcome = isset(Sitepulse_Test_Upgrades::$activations[$plugin]) ? (Sitepulse_Test_Upgrades::$activations[$plugin])() : null;
+    if (is_wp_error($outcome)) { ob_end_clean(); return $outcome; }
+    $active = (array) get_option('active_plugins', array()); $active[] = $plugin; sort($active);
+    update_option('active_plugins', $active);
+    do_action('activated_plugin', $plugin, $network_wide);
+    if (ob_get_length() > 0) { return new WP_Error('unexpected_output', 'The plugin generated unexpected output.', ob_get_clean()); }
+    ob_end_clean();
+    return null;
+}
+function deactivate_plugins($plugins, $silent = false, $network_wide = null) {
+    foreach ((array) $plugins as $plugin) {
+        Sitepulse_Test_Upgrades::$calls[] = array('deactivate', $plugin);
+        update_option('active_plugins', array_values(array_diff((array) get_option('active_plugins', array()), array($plugin))));
+        do_action('deactivated_plugin', $plugin, false);
+    }
+}
 function wc_get_page_permalink($page) { return Sitepulse_Test_Upgrades::$woocommerce[$page] ?? ''; }
 
 /**

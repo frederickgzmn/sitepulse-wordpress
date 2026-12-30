@@ -94,8 +94,7 @@ async function browser(t, { html = '', scripts = [], globals = {}, storage = {},
 
   window.SitePulse = {
     rest_url: 'https://sitepulse.test/wp-json/', nonce: 'nonce-test',
-    post_load_events: {}, post_load_events_count: 0,
-    cron_confirm_message: 'Disable cron?', email_blocking_confirm_message: 'Block email?'
+    post_load_events: {}, post_load_events_count: 0
   };
   Object.assign(window, globals);
   for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, value);

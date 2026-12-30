@@ -7,6 +7,7 @@ require_once __DIR__ . '/Support/Database.php';
  */
 final class RemoteConnectionTest extends Sitepulse_Test_Case {
     private const NONCE = 'nonce-sitepulse_remote_connection';
+    private const API = 'https://api.sitepulse.me/api/website/';
 
     protected function setUp(): void {
         parent::setUp();
@@ -46,8 +47,8 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
 
     private function stored(): array { return get_option(Sitepulse_Remote_Management::CONNECTION_OPTION); }
 
-    private function render(string $context = 'advanced'): string {
-        ob_start(); Sitepulse_Remote_Management::render_settings($context); return ob_get_clean();
+    private function render(): string {
+        ob_start(); Sitepulse_Remote_Management::render_settings(); return ob_get_clean();
     }
 
     /** Ask, as the settings page does while it shows a key, whether the key was used. */
@@ -78,15 +79,13 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->assertSame('spc_first_key', $this->stored()['key']);
         $html = $this->render();
         $this->assertStringContainsString('value="spc_first_key"', $html);
-        $this->assertStringContainsString('<button type="button" class="button" data-copy="sitepulse-connection-key" data-copied="Copied">Copy</button>', $html);
+        $this->assertStringContainsString('<button type="button" class="sp-btn sp-btn-outline sp-btn-sm" data-copy="sitepulse-connection-key" data-copied="Copied">Copy</button>', $html);
         $this->assertStringContainsString('Enter this site&#039;s address (example.test) and the key.', $html);
         $this->assertStringContainsString('data-poll-url="https://example.test/wp-admin/admin-ajax.php" data-poll-action="sitepulse_remote_connection_poll" data-poll-nonce="nonce-sitepulse_remote_connection_poll"', $html);
         $this->assertStringContainsString('Waiting for your SitePulse dashboard.', $html);
         $this->assertStringContainsString('Get a new key', $html);
         $this->assertStringContainsString('name="_wpnonce" value="nonce-sitepulse_remote_connection"', $html);
         $this->assertSame('https://example.test/wp-content/plugins/sitepulse/assets/js/remote-connection.js', Sitepulse_Test_WP::$scripts['sitepulse-remote-connection']['src']);
-        // The Simple dashboard's buttons.
-        $this->assertStringContainsString('class="sp-btn sp-btn-outline sp-btn-sm" data-copy="sitepulse-connection-key"', $this->render('easy'));
     }
 
     public function test_a_site_without_a_license_registers_before_it_shows_a_key(): void {
@@ -135,16 +134,14 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
 
         $this->assertSame('', $this->stored()['key']);
         $this->assertTrue(Sitepulse_Remote_Management::is_active());
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('Connected to o***@agency.example (Agency plan) since 2026-10-20 10:00.', $html);
-            $this->assertStringContainsString('Connected to a SitePulse account (Starter plan) by SitePulse since .', $html);
-            $this->assertStringContainsString('Disconnect from SitePulse accounts', $html);
-            $this->assertStringNotContainsString('to manage this site from there', $html, 'A managed site is not asked to get a key.');
-            $this->assertStringContainsString('Get connection key', $html);
-            $this->assertStringNotContainsString('data-poll-url', $html);
-            $this->assertStringContainsString('Checked 1 min ago.', $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('Connected to o***@agency.example (Agency plan) since 2026-10-20 10:00.', $html);
+        $this->assertStringContainsString('Connected to a SitePulse account (Starter plan) by SitePulse since .', $html);
+        $this->assertStringContainsString('Disconnect from SitePulse accounts', $html);
+        $this->assertStringNotContainsString('to manage this site from there', $html, 'A managed site is not asked to get a key.');
+        $this->assertStringContainsString('Get connection key', $html);
+        $this->assertStringNotContainsString('data-poll-url', $html);
+        $this->assertStringContainsString('Checked 1 min ago.', $html);
     }
 
     public function test_a_site_connected_by_sitepulse_offers_a_key_to_be_managed(): void {
@@ -181,14 +178,28 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->connect();
         update_option(Sitepulse_Remote_Management::CONNECTION_OPTION, array('key' => 'spc_kept'));
         Sitepulse_Test_WP::$http_queue[] = $response;
+        // A site whose key SitePulse refuses sends its site report with the proof that registers it
+        // again; here the API accepts the report but could not check the proof, so nothing changes
+        // and the box says what the check needs.
+        $refused_key = is_array($response) && false !== strpos($response['body'], 'invalid_signature');
+        if ($refused_key) {
+            Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('success' => true));
+            $error = self::NOT_PROVEN;
+            $shown = esc_html(self::NOT_PROVEN);
+        }
 
         $this->press('status');
 
-        $this->assertSame(array('connection'), $this->endpoints());
+        $this->assertSame($refused_key ? array(self::API . 'remote/connection', self::API . 'website-request') : array(self::API . 'remote/connection'), array_column(Sitepulse_Test_WP::$http_requests, 'url'));
+        $this->assertSame(SITEPULSE_TEST_LICENSE, get_option('sitepulse_license_key'));
         $this->assertSame('spc_kept', $this->stored()['key']);
         $this->assertSame($error, $this->stored()['error']);
-        foreach (array('advanced', 'easy') as $context) {
-            $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $shown . '</p>', $this->render($context));
+        $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $shown . '</p>', $this->render());
+        if ($refused_key) {
+            $report = json_decode(Sitepulse_Test_WP::$http_requests[1]['args']['body'], true);
+            $this->assertSame(SITEPULSE_TEST_LICENSE, $report['license_key']);
+            $this->assertArrayHasKey('registration_proof', $report);
+            $this->assertSame('invalid_signature', $this->stored()['error_code']);
         }
     }
 
@@ -262,6 +273,7 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
 
     private const LICENSE = '1A2B-3C4D-5E6F-7A8B-9C0D';
     private const CLOSED = '<details style="margin: 8px 0 0;">';
+    private const NOT_PROVEN = "SitePulse does not accept this site's key, and it could not check that this site runs on its domain. SitePulse must be able to open the site's home page over HTTPS from the internet, with no login, maintenance mode, page cache or firewall in front of it. Press Check connection again after that.";
     private const OPEN = '<details style="margin: 8px 0 0;" open>';
 
     /** Enter a license in the connection box and save it. */
@@ -283,24 +295,25 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
 
     public function test_the_license_form_is_closed_until_sitepulse_refuses_the_license(): void {
         $this->connect();
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString(self::CLOSED . '<summary>Change the license this site uses</summary>', preg_replace('/>\s+</', '><', $html));
-            $this->assertStringContainsString('<label for="sitepulse-license" style="display: block; margin: 0 0 4px;">Set the site&#039;s SitePulse license</label>', $html);
-            $this->assertStringContainsString('<input type="text" id="sitepulse-license" name="sitepulse_license" class="regular-text code" required pattern="[0-9A-Fa-f]{4}(?:-[0-9A-Fa-f]{4}){4}" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />', $html);
-            $this->assertStringContainsString('value="license" class="' . ('easy' === $context ? 'sp-btn sp-btn-outline sp-btn-sm' : 'button') . '">Save</button>', $html);
-            $this->assertStringNotContainsString(SITEPULSE_TEST_LICENSE, $html, 'The license is never shown.');
-        }
+        $html = $this->render();
+        $this->assertStringContainsString(self::CLOSED . '<summary>Change the license this site uses</summary>', preg_replace('/>\s+</', '><', $html));
+        $this->assertStringContainsString('<label for="sitepulse-license" style="display: block; margin: 0 0 4px;">Set the site&#039;s SitePulse license</label>', $html);
+        $this->assertStringContainsString('<input type="text" id="sitepulse-license" name="sitepulse_license" class="regular-text code" required pattern="[0-9A-Fa-f]{4}(?:-[0-9A-Fa-f]{4}){4}" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />', $html);
+        $this->assertStringContainsString('value="license" class="sp-btn sp-btn-outline sp-btn-sm">Save</button>', $html);
+        $this->assertStringNotContainsString(SITEPULSE_TEST_LICENSE, $html, 'The license is never shown.');
 
-        // SitePulse refuses the site's key: the form opens on both dashboards.
+        // SitePulse refuses the site's key, and the site could not register again: the form opens,
+        // under what SitePulse said the registration needs.
         Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        $needs = "This domain is already registered with SitePulse, and this site does not hold its license key. SitePulse 1.5.3 or later registers the site again by itself, once SitePulse can open the site's home page over HTTPS from the internet; update an older plugin. Or enter the license key the dashboard shows for the site.";
+        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('success' => false, 'error' => 'website_ownership_required', 'message' => $needs), 403);
         $this->press('status');
-        $this->assertSame('invalid_signature', $this->stored()['error_code']);
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString(self::OPEN, $html);
-            $this->assertStringContainsString('Enter the license your SitePulse dashboard shows for this site below, then press Check connection.', $html);
-        }
+        $this->assertSame(array(), Sitepulse_Test_WP::$http_queue);
+        $this->assertCount(2, Sitepulse_Test_WP::$http_requests, 'The connection and the site report with its proof: no more.');
+        $this->assertSame(array('invalid_signature', $needs), array($this->stored()['error_code'], $this->stored()['error']));
+        $html = $this->render();
+        $this->assertStringContainsString(self::OPEN, $html);
+        $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . esc_html($needs) . '</p>', $html);
 
         // Another refusal does not ask for the license.
         Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['request_expired'][0];
@@ -311,6 +324,172 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         // Neither does a site that cannot connect, which has no form.
         update_option(Sitepulse_Remote_Management::CONNECTION_OPTION, array('connectable' => false, 'error_code' => 'invalid_signature'));
         $this->assertStringNotContainsString('sitepulse_license', $this->render());
+    }
+
+    /** The API's answer to the site report, sent with its proof, of a site it knows under another license. */
+    private function registersAgain(): void {
+        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('success' => true, 'new_license' => array('license_key' => self::LICENSE, 'type' => 'free', 'status' => 'active'), 'remote_signing_key' => 'license'));
+    }
+
+    /** The site report at the given place carried the license and the proof from the start. */
+    private function assertProvenReport(int $index, string $license): void {
+        $request = Sitepulse_Test_WP::$http_requests[$index];
+        $report  = json_decode($request['args']['body'], true);
+        $this->assertSame(self::API . 'website-request', $request['url']);
+        $this->assertSame($license, $report['license_key']);
+        $this->assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $report['registration_proof']);
+    }
+
+    /** The key the nth request was signed with must be the given one. */
+    private function assertSignedWith(string $key, int $index, string $path): void {
+        $request = Sitepulse_Test_WP::$http_requests[$index];
+        $headers = $request['args']['headers'];
+        $this->assertSame(self::API . $path, $request['url']);
+        $this->assertSame(Sitepulse_Remote_Client::request_signature('POST', '/api/website/' . $path, 'example.test', $headers['X-SitePulse-Timestamp'], $headers['X-SitePulse-Nonce'], $request['args']['body'], $key), $headers['X-SitePulse-Signature']);
+    }
+
+    public function test_a_site_sitepulse_knows_under_another_license_registers_again_when_its_connection_is_checked(): void {
+        $previous = $this->rotated();
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        $this->registersAgain();
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_response(array('success' => true, 'data' => array('connectable' => true, 'has_key' => false, 'connections' => array())), 200, array('license' => self::LICENSE));
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_response(array('success' => true, 'remote_management' => array('enabled' => false, 'active' => false), 'commands' => array()), 200, array('license' => self::LICENSE));
+
+        $this->press('status');
+
+        $this->assertSame(array(), Sitepulse_Test_WP::$http_queue);
+        $this->assertCount(4, Sitepulse_Test_WP::$http_requests);
+        $this->assertSignedWith($previous[Sitepulse_Remote_Management::KEY_OPTION], 0, 'remote/connection');
+        $this->assertProvenReport(1, SITEPULSE_TEST_LICENSE);
+        // The new license signs: the key the dashboard had rotated went with the old one.
+        $this->assertSignedWith(self::LICENSE, 2, 'remote/connection');
+        $this->assertSignedWith(self::LICENSE, 3, 'remote/check-in');
+        $this->assertSame(array(self::LICENSE, false), array(get_option('sitepulse_license_key'), get_option(Sitepulse_Remote_Management::KEY_OPTION)));
+        $this->assertSame(array('', ''), array($this->stored()['error'], $this->stored()['error_code']));
+        $this->assertSame('', Sitepulse_Remote_Management::state()['last_refusal']);
+        $this->assertStringContainsString(self::CLOSED, $this->render());
+    }
+
+    /** @return string[] The requests sent so far, by their path under the API. */
+    private function paths(): array {
+        return array_map(static function ($request) { return substr($request['url'], strlen(self::API)); }, Sitepulse_Test_WP::$http_requests);
+    }
+
+    public function test_a_site_sitepulse_knows_under_another_license_registers_again_before_it_shows_a_key(): void {
+        $this->connect();
+        // The check-in before the key is refused for the first time: the site report follows at
+        // once, and the check-in and the request for a key are accepted with the new license.
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        $this->registersAgain();
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_response(array('success' => true, 'remote_management' => array('enabled' => false, 'active' => false), 'commands' => array()), 200, array('license' => self::LICENSE));
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_response(array('success' => true, 'data' => array('key' => 'spc_registered_again', 'connectable' => true, 'has_key' => true, 'connections' => array())), 200, array('license' => self::LICENSE));
+
+        $this->press('key');
+
+        $this->assertSame(array(), Sitepulse_Test_WP::$http_queue);
+        $this->assertSame(array('remote/check-in', 'website-request', 'remote/check-in', 'remote/connection/key'), $this->paths());
+        $this->assertProvenReport(1, SITEPULSE_TEST_LICENSE);
+        $this->assertSignedWith(self::LICENSE, 2, 'remote/check-in');
+        $this->assertSignedWith(self::LICENSE, 3, 'remote/connection/key');
+        $this->assertSame(array('spc_registered_again', '', ''), array($this->stored()['key'], $this->stored()['error'], $this->stored()['error_code']));
+        $this->assertSame(self::LICENSE, get_option('sitepulse_license_key'));
+    }
+
+    public function test_a_site_whose_key_was_already_refused_registers_again_when_it_asks_for_a_key(): void {
+        // The scheduled check-ins are refused since the API was not able to open the site; now it can.
+        $previous = $this->rotated();
+        update_option(Sitepulse_Remote_Management::STATE_OPTION, array('last_error' => 'http_401', 'last_refusal' => 'invalid_signature'));
+        $refused = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        array_push(Sitepulse_Test_WP::$http_queue, $refused, $refused);
+        $this->registersAgain();
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_response(array('success' => true, 'remote_management' => array('enabled' => false, 'active' => false), 'commands' => array()), 200, array('license' => self::LICENSE));
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_response(array('success' => true, 'data' => array('key' => 'spc_registered_again', 'connectable' => true, 'has_key' => true, 'connections' => array())), 200, array('license' => self::LICENSE));
+
+        $this->press('key');
+
+        $this->assertSame(array(), Sitepulse_Test_WP::$http_queue);
+        // The refused check-in is not new and sends no report; the refused button does.
+        $this->assertSame(array('remote/check-in', 'remote/connection/key', 'website-request', 'remote/check-in', 'remote/connection/key'), $this->paths());
+        $this->assertSignedWith($previous[Sitepulse_Remote_Management::KEY_OPTION], 1, 'remote/connection/key');
+        $this->assertSignedWith(self::LICENSE, 3, 'remote/check-in');
+        $this->assertSignedWith(self::LICENSE, 4, 'remote/connection/key');
+        $this->assertSame(array('spc_registered_again', '', ''), array($this->stored()['key'], $this->stored()['error'], $this->stored()['error_code']));
+        $this->assertSame(array(self::LICENSE, false, ''), array(get_option('sitepulse_license_key'), get_option(Sitepulse_Remote_Management::KEY_OPTION), Sitepulse_Remote_Management::state()['last_refusal']));
+    }
+
+    public function test_a_site_that_holds_its_license_but_not_the_rotated_key_reconnects_when_its_connection_is_checked(): void {
+        // A site whose stored key is not the API's and whose record holds no rotated key any more
+        // (an administrator removed it): the license is the record's, and the API says that it signs.
+        $this->connect();
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        // The API says that the license signs.
+        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('success' => true, 'message' => 'License key is valid. Proceeding with the website request.', 'remote_signing_key' => 'license'));
+        $this->answer(array('connectable' => true, 'has_key' => false, 'connections' => array()));
+        $this->checkedIn();
+
+        $this->press('status');
+
+        $this->assertSame(array(), Sitepulse_Test_WP::$http_queue);
+        $this->assertSame(array('remote/connection', 'website-request', 'remote/connection', 'remote/check-in'), $this->paths());
+        $this->assertProvenReport(1, SITEPULSE_TEST_LICENSE);
+        // Nothing changed on the site: it signs with the same license, which the API accepts now.
+        $this->assertSignedWith(SITEPULSE_TEST_LICENSE, 0, 'remote/connection');
+        $this->assertSignedWith(SITEPULSE_TEST_LICENSE, 2, 'remote/connection');
+        $this->assertSame(array(SITEPULSE_TEST_LICENSE, false), array(get_option('sitepulse_license_key'), get_option(Sitepulse_Remote_Management::KEY_OPTION)));
+        $this->assertSame(array('', ''), array($this->stored()['error'], $this->stored()['error_code']));
+        $this->assertStringContainsString(self::CLOSED, $this->render());
+    }
+
+    public function test_a_site_whose_rotated_key_the_api_replaced_checks_its_connection_with_the_key_made_from_its_proof(): void {
+        $this->connect();
+        $key = static function () { return hash_hmac('sha256', 'sitepulse-remote-signing-key-v1', json_decode(Sitepulse_Test_WP::$http_requests[1]['args']['body'], true)['registration_proof']); };
+        $signed = static function (array $body) use ($key) {
+            return static function ($url, $args) use ($body, $key) { $answer = sitepulse_test_remote_response($body, 200, array('license' => $key())); return $answer($url, $args); };
+        };
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('success' => true, 'remote_signing_key' => 'proof'));
+        Sitepulse_Test_WP::$http_queue[] = $signed(array('success' => true, 'data' => array('connectable' => true, 'has_key' => false, 'connections' => array())));
+        Sitepulse_Test_WP::$http_queue[] = $signed(array('success' => true, 'remote_management' => array('enabled' => false, 'active' => false), 'commands' => array()));
+
+        $this->press('status');
+
+        $this->assertSame(array('remote/connection', 'website-request', 'remote/connection', 'remote/check-in'), $this->paths());
+        $this->assertSignedWith(SITEPULSE_TEST_LICENSE, 0, 'remote/connection');
+        $this->assertSignedWith($key(), 2, 'remote/connection');
+        $this->assertSignedWith($key(), 3, 'remote/check-in');
+        $this->assertSame(array(SITEPULSE_TEST_LICENSE, $key()), array(get_option('sitepulse_license_key'), get_option(Sitepulse_Remote_Management::KEY_OPTION)));
+        $this->assertSame(array('', ''), array($this->stored()['error'], $this->stored()['error_code']));
+    }
+
+    public function test_a_copy_that_carries_the_rotated_key_of_its_origin_reconnects_when_its_connection_is_checked(): void {
+        $previous = $this->rotated();
+        Sitepulse_Test_WP::$http_queue[] = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        // The record of this domain has no rotated key: the API says so without opening the site.
+        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('success' => true, 'remote_signing_key' => 'license'));
+        $this->answer(array('connectable' => true, 'has_key' => false, 'connections' => array()));
+        $this->checkedIn();
+
+        $this->press('status');
+
+        $this->assertSame(array('remote/connection', 'website-request', 'remote/connection', 'remote/check-in'), $this->paths());
+        $this->assertSignedWith($previous[Sitepulse_Remote_Management::KEY_OPTION], 0, 'remote/connection');
+        $this->assertSignedWith(SITEPULSE_TEST_LICENSE, 2, 'remote/connection');
+        $this->assertSignedWith(SITEPULSE_TEST_LICENSE, 3, 'remote/check-in');
+        $this->assertSame(array(SITEPULSE_TEST_LICENSE, false), array(get_option('sitepulse_license_key'), get_option(Sitepulse_Remote_Management::KEY_OPTION)));
+        $this->assertSame(array('', ''), array($this->stored()['error'], $this->stored()['error_code']));
+    }
+
+    public function test_a_button_that_is_still_refused_after_the_site_registered_again_says_so(): void {
+        $this->rotated();
+        $refused = sitepulse_test_remote_refusals()['invalid_signature'];
+        Sitepulse_Test_WP::$http_queue[] = $refused[0];
+        Sitepulse_Test_WP::$http_queue[] = Sitepulse_Test_WP::response(array('success' => true, 'remote_signing_key' => 'license'));
+        Sitepulse_Test_WP::$http_queue[] = $refused[0];
+
+        $this->press('status');
+
+        $this->assertSame(array('remote/connection', 'website-request', 'remote/connection'), $this->paths(), 'One report, one more try: no loop.');
+        $this->assertSame(array($refused[1], 'invalid_signature'), array($this->stored()['error'], $this->stored()['error_code']));
     }
 
     public function test_a_license_sitepulse_accepts_replaces_the_old_one_and_its_rotated_key(): void {
@@ -328,12 +507,10 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->assertSame(array('', '', 'The license was saved and the site checked in.', 'spc_kept'), array($this->stored()['error'], $this->stored()['error_code'], $this->stored()['notice'], $this->stored()['key']));
         $this->assertSame(array('The SitePulse license of this site was changed in its settings.'), array_column(Sitepulse_Remote_Management::log_entries(), 'message'));
         $this->assertEqualsWithDelta(time(), Sitepulse_Remote_Management::state()['last_check_in'], 2);
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('<p style="color: #00a32a; margin: 6px 0 0;">The license was saved and the site checked in.</p>', $html);
-            $this->assertStringContainsString(self::CLOSED, $html);
-            $this->assertStringNotContainsString('color: #b32d2e', $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('<p style="color: #00a32a; margin: 6px 0 0;">The license was saved and the site checked in.</p>', $html);
+        $this->assertStringContainsString(self::CLOSED, $html);
+        $this->assertStringNotContainsString('color: #b32d2e', $html);
 
         // The next button replaces the notice, here with an error.
         Sitepulse_Test_WP::$http_queue[] = new WP_Error('http_request_failed', 'timeout');
@@ -358,12 +535,10 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         foreach ($previous as $option => $value) { $this->assertSame($value, get_option($option), $option); }
         $this->assertSame(array($error, 'license', ''), array($this->stored()['error'], $this->stored()['error_code'], $this->stored()['notice']));
         $this->assertStringStartsWith('Check-in with SitePulse failed: ', Sitepulse_Remote_Management::log_entries()[0]['message']);
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . esc_html($error) . '</p>', $html);
-            $this->assertStringContainsString(self::OPEN, $html, 'The form stays open to try again.');
-            $this->assertStringNotContainsString('color: #00a32a', $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . esc_html($error) . '</p>', $html);
+        $this->assertStringContainsString(self::OPEN, $html, 'The form stays open to try again.');
+        $this->assertStringNotContainsString('color: #00a32a', $html);
     }
 
     public static function refusedLicenses(): array {
@@ -393,11 +568,9 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         foreach ($previous as $option => $value) { $this->assertSame($value, get_option($option), $option); }
         $error = 'That is not a SitePulse license. A license is five groups of four characters (0 to 9 and A to F) separated by dashes, such as 1A2B-3C4D-5E6F-7A8B-9C0D.';
         $this->assertSame(array($error, 'license'), array($this->stored()['error'], $this->stored()['error_code']));
-        foreach (array('advanced', 'easy') as $context) {
-            $html = $this->render($context);
-            $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $error . '</p>', $html);
-            $this->assertStringContainsString(self::OPEN, $html);
-        }
+        $html = $this->render();
+        $this->assertStringContainsString('<p style="color: #b32d2e; margin: 6px 0 0;">' . $error . '</p>', $html);
+        $this->assertStringContainsString(self::OPEN, $html);
     }
 
     public static function malformedLicenses(): array {
@@ -436,10 +609,20 @@ final class RemoteConnectionTest extends Sitepulse_Test_Case {
         $this->answer(array('connectable' => false, 'reason' => 'pro_site', 'has_key' => false, 'connections' => 'none'));
         $this->checkedIn();
         $this->press('status');
-        $this->assertStringContainsString('This site has a SitePulse Pro license, so it already appears in the account that owns the license.', $this->render());
+        $this->assertStringContainsString('SitePulse still knows this site by a SitePulse Pro license, and the SitePulse Pro plugin is discontinued. SitePulse registers the site again by itself with its next site report; after that, get a connection key here to connect it to your dashboard.', $this->render());
 
         update_option('sitepulse_settings', array('external_api_enabled' => false));
         $this->assertStringContainsString('Turn on Cloud Services so this site can connect to your SitePulse dashboard.', $this->render());
+        $this->assertFalse(Sitepulse_Remote_Management::view_data()['connection']['available']);
+    }
+
+    public function test_a_site_of_a_network_is_told_that_networks_cannot_connect_not_to_turn_on_cloud_services(): void {
+        Sitepulse_Test_WP::$multisite = true;
+
+        $html = $this->render();
+        $this->assertStringContainsString('A site of a multisite network cannot connect to a SitePulse dashboard yet.', $html);
+        $this->assertStringNotContainsString('Turn on Cloud Services', $html);
+        $this->assertStringNotContainsString('Get connection key', $html);
         $this->assertFalse(Sitepulse_Remote_Management::view_data()['connection']['available']);
     }
 
