@@ -40,3 +40,19 @@ final class Sitepulse_Test_Database {
         return $this->update_result;
     }
 }
+
+/** The options table as \$wpdb reads it past the object cache: what update_option() stored, serialized as WordPress stores it. */
+final class Sitepulse_Test_Options_Table {
+    public $options = 'wp_options';
+    public $queries = array();
+
+    public function prepare($query, ...$args) {
+        return str_replace('%s', "'" . $args[0] . "'", $query);
+    }
+
+    public function get_var($query) {
+        $this->queries[] = $query;
+        preg_match("/option_name = '([^']+)'/", $query, $match);
+        return array_key_exists($match[1], Sitepulse_Test_WP::$options) ? serialize(Sitepulse_Test_WP::$options[$match[1]]) : null;
+    }
+}

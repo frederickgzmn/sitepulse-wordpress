@@ -526,7 +526,8 @@ final class RemoteManagementTest extends Sitepulse_Test_Case {
     public function test_a_new_reason_for_the_same_status_is_logged_and_a_successful_check_in_forgets_it(): void {
         $this->connect();
         $refusals = sitepulse_test_remote_refusals();
-        $this->queue($refusals['request_expired'][0], $refusals['request_expired'][0], $refusals['invalid_signature'][0], $this->answer(self::IDLE));
+        // A key refused for the first time sends the site report at once; here it changes nothing.
+        $this->queue($refusals['request_expired'][0], $refusals['request_expired'][0], $refusals['invalid_signature'][0], Sitepulse_Test_WP::response(array('success' => true)), $this->answer(self::IDLE));
 
         Sitepulse_Remote_Management::check_in();
         Sitepulse_Remote_Management::check_in();
@@ -536,6 +537,143 @@ final class RemoteManagementTest extends Sitepulse_Test_Case {
         Sitepulse_Remote_Management::check_in();
         $this->assertSame(array('', ''), array(Sitepulse_Remote_Management::state()['last_error'], Sitepulse_Remote_Management::state()['last_refusal']));
         $this->assertFalse(Sitepulse_Remote_Management::view_data()['connection']['license_open']);
+    }
+
+    /** The requests sent so far: "report" for a site report, otherwise the remote management endpoint. */
+    private function requests(): array {
+        return array_map(static function ($request) {
+            $path = (string) parse_url($request['url'], PHP_URL_PATH);
+            return '/api/website/website-request' === $path ? 'report' : substr($path, strlen('/api/website/remote/'));
+        }, Sitepulse_Test_WP::$http_requests);
+    }
+
+    public function test_a_site_whose_key_is_refused_for_the_first_time_registers_again_at_once_and_checks_in_once_more(): void {
+        // The license is right, the rotated key is not the API's: restored from before a rotation.
+        $this->connect();
+        update_option(Sitepulse_Remote_Management::KEY_OPTION, 'rk_' . str_repeat('o', 40));
+        $refusals = sitepulse_test_remote_refusals();
+        $this->queue(
+            $refusals['invalid_signature'][0],
+            Sitepulse_Test_WP::response(array('success' => true, 'message' => 'License key is valid. Proceeding with the website request.', 'remote_signing_key' => 'license')),
+            $this->answer(self::IDLE)
+        );
+
+        Sitepulse_Remote_Management::check_in();
+
+        $this->assertSame(array('check-in', 'report', 'check-in'), $this->requests());
+        $report = sitepulse_test_remote_request_body(1);
+        $this->assertSame(SITEPULSE_TEST_LICENSE, $report['license_key']);
+        $this->assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $report['registration_proof']);
+        // The second check-in is signed with the license: the key the API forgot is gone.
+        $this->assertFalse(get_option(Sitepulse_Remote_Management::KEY_OPTION));
+        $second = Sitepulse_Test_WP::$http_requests[2]['args'];
+        $this->assertSame(Sitepulse_Remote_Client::request_signature('POST', '/api/website/remote/check-in', 'example.test', $second['headers']['X-SitePulse-Timestamp'], $second['headers']['X-SitePulse-Nonce'], $second['body'], SITEPULSE_TEST_LICENSE), $second['headers']['X-SitePulse-Signature']);
+        $state = Sitepulse_Remote_Management::state();
+        $this->assertSame(array('', '', ''), array($state['last_error'], $state['last_error_message'], $state['last_refusal']));
+        $this->assertEqualsWithDelta(time(), $state['last_check_in'], 2);
+        $this->assertSame(array('Check-in with SitePulse failed: ' . $refusals['invalid_signature'][1]), $this->messages());
+        $this->assertFalse(Sitepulse_Remote_Management::view_data()['connection']['license_open']);
+    }
+
+    public function test_a_site_whose_rotated_key_the_api_replaced_checks_in_once_more_with_the_key_made_from_its_proof(): void {
+        $this->connect();
+        $key = static function () { return hash_hmac('sha256', 'sitepulse-remote-signing-key-v1', sitepulse_test_remote_request_body(1)['registration_proof']); };
+        $this->queue(
+            sitepulse_test_remote_refusals()['invalid_signature'][0],
+            Sitepulse_Test_WP::response(array('success' => true, 'remote_signing_key' => 'proof')),
+            function ($url, $args) use ($key) {
+                $answer = sitepulse_test_remote_response(array('success' => true, 'remote_management' => self::IDLE, 'commands' => array()), 200, array('license' => $key()));
+                return $answer($url, $args);
+            }
+        );
+
+        Sitepulse_Remote_Management::check_in();
+
+        $this->assertSame(array('check-in', 'report', 'check-in'), $this->requests());
+        $this->assertSame($key(), get_option(Sitepulse_Remote_Management::KEY_OPTION));
+        $second = Sitepulse_Test_WP::$http_requests[2]['args'];
+        $this->assertSame(Sitepulse_Remote_Client::request_signature('POST', '/api/website/remote/check-in', 'example.test', $second['headers']['X-SitePulse-Timestamp'], $second['headers']['X-SitePulse-Nonce'], $second['body'], $key()), $second['headers']['X-SitePulse-Signature']);
+        $this->assertSame(array('', SITEPULSE_TEST_LICENSE), array(Sitepulse_Remote_Management::state()['last_refusal'], get_option('sitepulse_license_key')));
+    }
+
+    public function test_a_check_in_fired_by_hand_registers_a_refused_site_again_as_the_scheduled_one_does(): void {
+        // WordPress's do_action() without arguments, as a cron tool's "run now" may call the hook, passes
+        // an empty text to the callback (the test double passes what it is given).
+        Sitepulse_Remote_Management::init();
+        $this->connect();
+        $this->queue(
+            sitepulse_test_remote_refusals()['invalid_signature'][0],
+            Sitepulse_Test_WP::response(array('success' => true, 'remote_signing_key' => 'license')),
+            $this->answer(self::IDLE)
+        );
+
+        do_action(Sitepulse_Remote_Management::CHECK_IN_HOOK, '');
+
+        $this->assertSame(array('check-in', 'report', 'check-in'), $this->requests());
+        $this->assertSame('', Sitepulse_Remote_Management::state()['last_refusal']);
+    }
+
+    public function test_a_site_that_stays_refused_sends_one_extra_report_and_never_loops(): void {
+        $this->connect();
+        update_option(Sitepulse_Remote_Management::KEY_OPTION, 'rk_' . str_repeat('o', 40));
+        $refused = sitepulse_test_remote_refusals()['invalid_signature'][0];
+        // The API says that the license signs, and refuses the check-in signed with it all the same.
+        $this->queue($refused, Sitepulse_Test_WP::response(array('success' => true, 'remote_signing_key' => 'license')), $refused);
+
+        Sitepulse_Remote_Management::check_in();
+
+        $this->assertSame(array('check-in', 'report', 'check-in'), $this->requests(), 'The second refusal is not new: no further report, no further check-in.');
+        $this->assertSame(array(), Sitepulse_Test_WP::$http_queue);
+        $this->assertSame('invalid_signature', Sitepulse_Remote_Management::state()['last_refusal']);
+        $this->assertNotFalse($this->nextCheckIn());
+
+        // Every later scheduled check-in is one request: the scheduled site reports carry the proof.
+        $this->queue($refused, $refused);
+        Sitepulse_Remote_Management::check_in();
+        Sitepulse_Remote_Management::check_in();
+        $this->assertSame(array('check-in', 'report', 'check-in', 'check-in', 'check-in'), $this->requests());
+        $this->assertCount(1, $this->messages(), 'Logged once.');
+    }
+
+    /** @dataProvider reportsThatDoNotRegisterAgain */
+    public function test_a_report_that_does_not_register_the_site_again_is_not_followed_by_a_check_in($report): void {
+        $this->connect();
+        $key = 'rk_' . str_repeat('o', 40);
+        update_option(Sitepulse_Remote_Management::KEY_OPTION, $key);
+        $this->queue(sitepulse_test_remote_refusals()['invalid_signature'][0], $report);
+
+        Sitepulse_Remote_Management::check_in();
+
+        $this->assertSame(array('check-in', 'report'), $this->requests());
+        $this->assertArrayHasKey('registration_proof', sitepulse_test_remote_request_body(1));
+        $this->assertSame($key, get_option(Sitepulse_Remote_Management::KEY_OPTION));
+        $this->assertSame(SITEPULSE_TEST_LICENSE, get_option('sitepulse_license_key'));
+        $this->assertSame('invalid_signature', Sitepulse_Remote_Management::state()['last_refusal']);
+        $this->assertTrue(Sitepulse_Remote_Management::view_data()['connection']['license_open']);
+    }
+
+    public static function reportsThatDoNotRegisterAgain(): array {
+        return array(
+            'accepted, the proof not verified or not used (an API from before this answer)' => array(Sitepulse_Test_WP::response(array('success' => true, 'message' => 'License key is valid. Proceeding with the website request.'))),
+            'refused' => array(Sitepulse_Test_WP::response(array('success' => false, 'error' => 'website_ownership_required', 'message' => 'This domain is already registered with SitePulse.'), 403)),
+            'too many requests' => array(Sitepulse_Test_WP::response(array('message' => 'Too Many Attempts.'), 429)),
+            'SitePulse not reached' => array(new WP_Error('http_request_failed', 'timeout')),
+        );
+    }
+
+    public function test_a_site_whose_license_is_not_the_records_registers_again_at_its_first_refused_check_in(): void {
+        $this->connect();
+        $this->queue(
+            sitepulse_test_remote_refusals()['invalid_signature'][0],
+            Sitepulse_Test_WP::response(array('success' => true, 'new_license' => 'AAAA-BBBB-CCCC-DDDD-EEEE', 'remote_signing_key' => 'license')),
+            sitepulse_test_remote_response(array('success' => true, 'remote_management' => self::IDLE, 'commands' => array()), 200, array('license' => 'AAAA-BBBB-CCCC-DDDD-EEEE'))
+        );
+
+        Sitepulse_Remote_Management::check_in();
+
+        $this->assertSame(array('check-in', 'report', 'check-in'), $this->requests());
+        $this->assertSame('AAAA-BBBB-CCCC-DDDD-EEEE', get_option('sitepulse_license_key'));
+        $this->assertSame('', Sitepulse_Remote_Management::state()['last_refusal']);
     }
 
     public static function refusedCheckIns(): array {
