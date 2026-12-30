@@ -1,17 +1,17 @@
-# Graph Report - plugin-merged  (2026-12-29)
+# Graph Report - plugin-merged  (2026-12-30)
 
 ## Corpus Check
-- 197 files · ~285,261 words
+- 197 files · ~286,084 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 20 file(s) not represented in the graph (top: .css 8, .map 7, (none) 3)
 
 ## Summary
-- 5460 nodes · 13843 edges · 278 communities (121 shown, 157 thin omitted)
-- Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 2606 edges (avg confidence: 0.85)
+- 5469 nodes · 13860 edges · 264 communities (116 shown, 148 thin omitted)
+- Extraction: 81% EXTRACTED · 19% INFERRED · 0% AMBIGUOUS · INFERRED: 2608 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2e77b807`
+- Built from commit: `10cb8a12`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,7 +21,7 @@
 - bootstrap.esm.min.js
 - Tooltip
 - Nt
-- Sitepulse_Error_Handler
+- current_time
 - bootstrap.js
 - ._queueCallback
 - Tooltip
@@ -39,7 +39,7 @@
 - TemplateFactory
 - Collapse
 - .fetch
-- ApiCoverageTest
+- Sitepulse_Page_Analysis
 - SitePulse
 - Tooltip
 - Sitepulse_Remote_Backups
@@ -54,7 +54,7 @@
 - Backdrop
 - RemoteBackupCommandsTest
 - getWindow
-- RemoteRecoveryTest.php
+- RemoteRecoveryTest
 - Backdrop
 - Offcanvas
 - bootstrap.min.js
@@ -63,15 +63,14 @@
 - R
 - Offcanvas
 - Sitepulse_Frontend
-- .test_a_safe_update_backs_up_its_folder_then_waits_for_the_visual_check
+- RemoteUpdatesTest
 - .response
 - Tab
-- RemoteRecoveryTest
+- Sitepulse_Plugin
 - remove
 - CoreAdditionalBehaviorTest
 - delete_option
 - BaseComponent
-- RemoteUpdatesTest
 - Zs
 - Dropdown
 - Dropdown
@@ -79,13 +78,13 @@
 - Tab
 - Tab
 - Sitepulse_Getting_Started
-- is_wp_error
+- RemoteApiMockTest
 - Tab
 - onboarding.js
 - RemoteClientTest
 - apply_filters
 - blueprint.json
-- PopulatedTemplateTest
+- TemplateRenderingTest
 - BaseComponent
 - .time
 - Dropdown
@@ -98,7 +97,7 @@
 - ScrollSpy
 - ScrollSpy
 - easy-mode.js
-- Sitepulse_Page_Analysis
+- PageAnalysisTest
 - plugin_basename
 - Ss
 - ScrollSpy
@@ -106,8 +105,8 @@
 - .theme
 - ts
 - RestApiTest
+- Sitepulse_Remote_Events
 - RestCoverageTest
-- AutoloadRestApiTest
 - Qn
 - ScrollBarHelper
 - RemoteBackupsTest
@@ -117,7 +116,7 @@
 - Ce
 - Es
 - PluginTest
-- RemoteManagementTest
+- .check_in
 - Sitepulse_Remote_Recovery
 - sitepulse_global.js
 - Repository Guidelines
@@ -133,13 +132,14 @@
 - do_action
 - Sitepulse_Settings
 - appserver
-- admin_url
+- home_url
 - VersionBumpTest
+- PageAnalysisTest.php
 - Sitepulse_CurLoader
 - Sitepulse_Test_Backups
 - SitePulse — See What's Powering (or Slowing) Your Site
 - RemoteConnectionTest
-- RemoteManagementTest
+- StoredDataRobustnessTest
 - Key Features
 - Privacy First
 - composer.json
@@ -153,7 +153,7 @@
 - BackendTest
 - ps
 - Modal
-- Sitepulse_Plugin
+- Sitepulse_Backend
 - Architecture
 - browser
 - backend.test.cjs
@@ -172,12 +172,11 @@
 - js-coverage.cjs
 - get_option
 - Me
-- Automated tests
-- Sitepulse_Profiler
+- Deprecating code
+- RemoteBackupsTest.php
 - RemoteInstallTest
 - Offcanvas
-- .handle_toggle
-- home_url
+- AI Diagnostics
 - WordPress.php
 - Sitepulse_Page_Tracker
 - .store_whitelabel_data
@@ -185,7 +184,7 @@
 - OptionalViewIntegrationTest
 - package.json
 - mo
-- UtilsTest
+- .setUp
 - Sitepulse_Remote_Install
 - page-analysis.test.cjs
 - Sitepulse_SSL_Health
@@ -194,10 +193,10 @@
 - Sitepulse_Test_Filesystem
 - remote-connection.js
 - Dashboard (portal) endpoints
-- WP_Error
+- StoredDataRobustnessTest.php
 - B
 - add_filter
-- .mkdir
+- Installation
 - RecentDashboardTest
 - RemoteInventoryTest
 - sitepulse_test_site_pages
@@ -209,13 +208,11 @@
 - WP_REST_Response
 - Sitepulse_Test_Admin_Only_Callback
 - Sitepulse_Test_Local_Filesystem
-- .schedule_status_check
 - Toast
 - Sitepulse_CurLoader
 - RemoteManagement.php
 - lt
 - sitepulse_test_subprocess
-- Sitepulse_Admin_Access
 - .backwpup_configure
 - BaseComponent
 - Collapse
@@ -225,44 +222,32 @@
 - Collapse
 - Qt
 - wp_next_scheduled
-- wp_parse_url
 - build-zip.sh
 - Backdrop
 - admin-access.js
 - Sitepulse_Test_Profiler_Callback
 - Sitepulse_Cron_Fallback
 - Swipe
-- remote_backups.php
 - CronCoverageTest
-- PetAssistantTemplateTest
-- Deprecating code
 - profiler.php
 - RecentActivityTest
 - ApiServiceTest.php
 - get_bloginfo
 - ProfilerTest.php
-- SettingsTest
 - an
 - RemoteConnectionTest.php
 - scripts
-- ActionSchedulerTest
 - Sitepulse_Test_Case
 - Ie
 - Backdrop
 - vs
 - un
 - RemoteBackupCommandsTest.php
-- error-handler-variants.php
-- PageTrackerTest
 - Wi
-- remote_recovery.php
-- remove_action
+- delete_transient
 - EasyModeSaveQueriesTest
 - Sitepulse_Test_Options_Table
-- Development guide
-- remote_install.php
 - CronTest.php
-- {closure#1}
 
 ## God Nodes (most connected - your core abstractions)
 1. `update_option()` - 349 edges
@@ -279,8 +264,8 @@
 ## Surprising Connections (you probably didn't know these)
 - `Project Structure & Module Organization` --references--> `Sitepulse_Plugin`  [INFERRED]
   AGENTS.md → class/plugin.php
-- `Testing notes` --references--> `Sitepulse_Test_Backups`  [INFERRED]
-  docs/DEVELOPMENT.md → tests/php/Support/RemoteManagement.php
+- `When changing how SitePulse hooks in` --references--> `remove_action()`  [INFERRED]
+  docs/COMPATIBILITY.md → tests/php/Support/WordPress.php
 - `Architecture` --references--> `Sitepulse_CurLoader`  [INFERRED]
   docs/DEVELOPMENT.md → class/curloader.php
 - `Architecture` --references--> `Sitepulse_Plugin`  [INFERRED]
@@ -295,7 +280,7 @@
 - **SitePulse Core Monitoring Features** — readme_hook_level_timing, readme_slow_plugin_profiler, readme_per_page_tracking, readme_external_request_monitoring, readme_php_error_tracking [EXTRACTED 1.00]
 - **SitePulse Logo Visual Elements** — assets_img_sitepulse_logo_sitepulse_logo, assets_img_sitepulse_logo_heartbeat_waveform, assets_img_sitepulse_logo_status_dots [INFERRED 0.85]
 
-## Communities (278 total, 157 thin omitted)
+## Communities (264 total, 148 thin omitted)
 
 ### Community 0 - "bootstrap.esm.js"
 Cohesion: 0.03
@@ -309,9 +294,9 @@ Nodes (18): D(), F(), getDataAttributes(), I(), j(), k(), L(), M() (+10 more)
 Cohesion: 0.04
 Nodes (59): addHandler(), allowedAttribute(), AttachmentMap, bootstrapDelegationHandler(), bootstrapHandler(), customEvents, Data, Default (+51 more)
 
-### Community 5 - "Sitepulse_Error_Handler"
-Cohesion: 0.08
-Nodes (5): Sitepulse_Error_Handler, ErrorHandlerRecoveryTest, ErrorHandlerTest, StoredDataRobustnessTest, current_time()
+### Community 5 - "current_time"
+Cohesion: 0.05
+Nodes (10): Sitepulse_Error_Handler, ErrorHandlerRecoveryTest, ErrorHandlerTest, PetAssistantTemplateTest, PopulatedTemplateTest, sitepulse_test_seed_template_options(), sitepulse_test_template_data(), current_time() (+2 more)
 
 ### Community 6 - "bootstrap.js"
 Cohesion: 0.06
@@ -326,7 +311,7 @@ Cohesion: 0.09
 Nodes (5): Config, getElement(), isElement(), TemplateFactory, toType()
 
 ### Community 11 - "Sitepulse_Onboarding"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (6): Sitepulse_Onboarding, Sitepulse_Setup, CoreRegressionTest, ProDetectionTest, SetupOnboardingTest, get_current_screen()
 
 ### Community 14 - "TemplateFactory"
@@ -345,13 +330,21 @@ Nodes (4): distanceAndSkiddingToXY(), offset(), Popover, Tooltip
 Cohesion: 0.12
 Nodes (20): animateLine(), basePulseEase(), buildPoints(), checkAIDiagnosticStatus(), checkVulnerabilities(), escapeHtml(), fetchAutoloadOptions(), _getEaseNameForSpike() (+12 more)
 
+### Community 22 - ".fetch"
+Cohesion: 0.19
+Nodes (4): Sitepulse_Remote_Health, maybe_unserialize(), wp_rand(), wp_remote_get()
+
 ### Community 24 - "SitePulse"
-Cohesion: 0.09
-Nodes (25): Admin Bar Widget, AI Diagnostic Reports, AI Diagnostics, api.sitepulse.me, Basic View, Core Web Vitals, Cron Job Management, Developer View (+17 more)
+Cohesion: 0.10
+Nodes (20): Admin Bar Widget, Basic View, Core Web Vitals, Cron Job Management, Developer View, Email Blocking, Fatal-Error Detection, Health Score System (+12 more)
 
 ### Community 25 - "Tooltip"
 Cohesion: 0.09
 Nodes (4): findShadowRoot(), getUID(), Popover, Tooltip
+
+### Community 26 - "Sitepulse_Remote_Backups"
+Cohesion: 0.11
+Nodes (3): {closure#6}(), Sitepulse_Remote_Backups, UpdraftPlus_Options
 
 ### Community 32 - "Carousel"
 Cohesion: 0.14
@@ -359,7 +352,7 @@ Nodes (4): Carousel, getNextActiveElement(), isRTL(), isVisible()
 
 ### Community 33 - "RemoteUpdatesTest.php"
 Cohesion: 0.05
-Nodes (34): {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#2}(), {closure#20}() (+26 more)
+Nodes (36): {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#2}(), {closure#20}() (+28 more)
 
 ### Community 35 - "Backdrop"
 Cohesion: 0.26
@@ -369,9 +362,9 @@ Nodes (5): Backdrop, execute(), executeAfterTransition(), getTransitionDurationF
 Cohesion: 0.14
 Nodes (35): applyStyles(), contains(), effect$1(), effect$2(), getBoundingClientRect(), getClientRectFromMixedType(), getClippingParents(), getCompositeRect() (+27 more)
 
-### Community 38 - "RemoteRecoveryTest.php"
+### Community 38 - "RemoteRecoveryTest"
 Cohesion: 0.05
-Nodes (20): {closure#10}(), {closure#11}(), {closure#14}(), {closure#15}(), {closure#19}(), {closure#21}(), {closure#28}(), {closure#29}() (+12 more)
+Nodes (24): {closure#1}(), {closure#10}(), {closure#11}(), {closure#14}(), {closure#15}(), {closure#19}(), {closure#21}(), {closure#27}() (+16 more)
 
 ### Community 40 - "Offcanvas"
 Cohesion: 0.12
@@ -382,24 +375,24 @@ Cohesion: 0.11
 Nodes (18): B(), D(), getDataAttributes(), H(), I(), j(), M(), N() (+10 more)
 
 ### Community 46 - "Sitepulse_Frontend"
-Cohesion: 0.11
-Nodes (5): Sitepulse_Frontend, FrontendAdminBarTest, Sitepulse_Test_Admin_Bar, FrontendTest, remove_query_arg()
+Cohesion: 0.14
+Nodes (4): Sitepulse_Frontend, FrontendAdminBarTest, Sitepulse_Test_Admin_Bar, FrontendTest
 
 ### Community 48 - ".response"
-Cohesion: 0.06
-Nodes (10): ApiRegressionTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#8}() (+2 more)
+Cohesion: 0.05
+Nodes (9): ApiCoverageTest, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#8}() (+1 more)
 
-### Community 50 - "RemoteRecoveryTest"
-Cohesion: 0.09
-Nodes (5): {closure#1}(), {closure#27}(), {closure#30}(), {closure#41}(), RemoteRecoveryTest
+### Community 50 - "Sitepulse_Plugin"
+Cohesion: 0.15
+Nodes (3): Sitepulse_Plugin, PluginAdditionalBehaviorTest, is_admin()
 
 ### Community 52 - "CoreAdditionalBehaviorTest"
 Cohesion: 0.16
-Nodes (4): Sitepulse_Product_Analytics, BrandingAnalyticsTest, CoreAdditionalBehaviorTest, sanitize_key()
+Nodes (6): Sitepulse_Product_Analytics, sitepulse_sanitize_param(), BrandingAnalyticsTest, absint(), sanitize_key(), wp_kses_post()
 
 ### Community 53 - "delete_option"
-Cohesion: 0.15
-Nodes (7): Sitepulse_Api_Service, delete_option(), sanitize_text_field(), wp_json_encode(), wp_remote_post(), wp_remote_retrieve_body(), wp_remote_retrieve_response_code()
+Cohesion: 0.07
+Nodes (15): Sitepulse_Api_Service, Sitepulse_Remote_Client, ApiBaseTest, activate_plugin(), delete_option(), is_wp_error(), sanitize_text_field(), trailingslashit() (+7 more)
 
 ### Community 54 - "BaseComponent"
 Cohesion: 0.09
@@ -411,38 +404,38 @@ Nodes (4): Dropdown, enableDismissTrigger(), isDisabled(), noop()
 
 ### Community 62 - "Sitepulse_Getting_Started"
 Cohesion: 0.08
-Nodes (9): Sitepulse_Easy_Mode, Sitepulse_Getting_Started, {closure#3}(), EasyModeTest, GettingStartedTest, get_current_user_id(), get_user_meta(), update_user_meta() (+1 more)
+Nodes (7): Sitepulse_Getting_Started, Sitepulse_Monitoring, {closure#3}(), GettingStartedTest, get_current_user_id(), get_user_meta(), update_user_meta()
 
-### Community 63 - "is_wp_error"
-Cohesion: 0.11
-Nodes (6): Sitepulse_Remote_Client, {closure#1}(), {closure#2}(), RemoteApiMockTest, is_wp_error(), wp_remote_retrieve_header()
+### Community 63 - "RemoteApiMockTest"
+Cohesion: 0.21
+Nodes (3): {closure#1}(), {closure#2}(), RemoteApiMockTest
 
 ### Community 65 - "onboarding.js"
 Cohesion: 0.33
 Nodes (14): bindEvents(), dismissOnboarding(), goToStep(), handleFinish(), handleKeys(), handleNext(), handlePrev(), handleSkip() (+6 more)
 
 ### Community 66 - "RemoteClientTest"
-Cohesion: 0.22
-Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), RemoteClientTest
+Cohesion: 0.15
+Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), RemoteClientTest, {closure#1}()
 
 ### Community 67 - "apply_filters"
-Cohesion: 0.14
-Nodes (4): ProfilerCompatibilityTest, ProfilerTest, {closure#2}(), apply_filters()
+Cohesion: 0.09
+Nodes (6): Sitepulse_Profiler, ProfilerCompatibilityTest, ProfilerTest, {closure#2}(), apply_filters(), wp_normalize_path()
 
 ### Community 68 - "blueprint.json"
 Cohesion: 0.12
 Nodes (16): Automated Test Setup, WordPress Playground, features, networking, landingPage, meta, author, categories (+8 more)
 
-### Community 69 - "PopulatedTemplateTest"
-Cohesion: 0.20
-Nodes (3): PopulatedTemplateTest, sitepulse_test_seed_template_options(), sitepulse_test_template_data()
+### Community 69 - "TemplateRenderingTest"
+Cohesion: 0.14
+Nodes (3): add_settings_section(), {closure#1}(), TemplateRenderingTest
 
 ### Community 70 - "BaseComponent"
 Cohesion: 0.11
 Nodes (3): BaseComponent, Button, Config
 
 ### Community 71 - ".time"
-Cohesion: 0.16
+Cohesion: 0.13
 Nodes (3): site_url(), wp_login_url(), wp_schedule_single_event()
 
 ### Community 74 - "BaseComponent"
@@ -462,8 +455,8 @@ Cohesion: 0.12
 Nodes (3): Modal, reflow(), ScrollBarHelper
 
 ### Community 78 - "Sitepulse_Remote_Inventory"
-Cohesion: 0.24
-Nodes (3): Sitepulse_Remote_Inventory, get_site_option(), wp_is_file_mod_allowed()
+Cohesion: 0.14
+Nodes (10): Sitepulse_Remote_Inventory, get_bloginfo(), get_core_updates(), get_plugins(), get_site_option(), get_site_transient(), get_template(), wp_get_themes() (+2 more)
 
 ### Community 80 - "ScrollSpy"
 Cohesion: 0.18
@@ -473,33 +466,33 @@ Nodes (3): enableDismissTrigger(), isDisabled(), ScrollSpy
 Cohesion: 0.12
 Nodes (3): getScoreColor(), initPetAssistant(), initScoreRings()
 
-### Community 82 - "Sitepulse_Page_Analysis"
-Cohesion: 0.05
-Nodes (6): Sitepulse_Page_Analysis, {closure#1}(), PageAnalysisTest, wc_get_page_id(), number_format_i18n(), wp_generate_password()
+### Community 82 - "PageAnalysisTest"
+Cohesion: 0.13
+Nodes (3): PageAnalysisTest, remove_query_arg(), wp_generate_password()
 
 ### Community 83 - "plugin_basename"
-Cohesion: 0.10
-Nodes (15): inc/ helpers, To investigate, sitepulse_detect_first_position_conflict(), sitepulse_is_first_plugin(), sitepulse_move_to_first_position(), sitepulse_reorder_active_plugins_for_conflict(), gethostbyname(), gethostname() (+7 more)
+Cohesion: 0.08
+Nodes (11): gethostbyname(), gethostname(), register_activation_hook(), register_deactivation_hook(), {closure#1}(), register_activation_hook(), register_deactivation_hook(), restore_current_blog() (+3 more)
 
 ### Community 86 - "current_user_can"
-Cohesion: 0.18
-Nodes (11): check_admin_referer(), check_ajax_referer(), current_user_can(), Sitepulse_Test_Die, Sitepulse_Test_Json_Response, wp_die(), WP_Filesystem(), wp_get_referer() (+3 more)
+Cohesion: 0.13
+Nodes (12): {closure#1}(), MonitoringTest, check_admin_referer(), check_ajax_referer(), current_user_can(), delete_user_meta(), Sitepulse_Test_Die, Sitepulse_Test_Json_Response (+4 more)
 
 ### Community 89 - "RestApiTest"
+Cohesion: 0.07
+Nodes (3): Sitepulse_AI_Diagnostic_Cron, ApiRegressionTest, RestApiTest
+
+### Community 90 - "Sitepulse_Remote_Events"
+Cohesion: 0.20
+Nodes (3): Sitepulse_Remote_Events, doing_action(), get_file_data()
+
+### Community 101 - ".check_in"
+Cohesion: 0.17
+Nodes (4): RemoteManagementTest, sitepulse_test_remote_refusals(), sitepulse_test_remote_request_body(), sitepulse_test_remote_response()
+
+### Community 102 - "Sitepulse_Remote_Recovery"
 Cohesion: 0.10
-Nodes (4): sitepulse_check_vulnerabilities_api(), sitepulse_get_memory_info(), sitepulse_update_settings(), RestApiTest
-
-### Community 90 - "RestCoverageTest"
-Cohesion: 0.15
-Nodes (6): sitepulse_check_memory(), sitepulse_enable_save_queries(), sitepulse_sanitize_param(), RestCoverageTest, absint(), wp_kses_post()
-
-### Community 91 - "AutoloadRestApiTest"
-Cohesion: 0.19
-Nodes (4): sitepulse_get_autoload_options(), sitepulse_get_protected_options(), sitepulse_update_autoload_option(), AutoloadRestApiTest
-
-### Community 94 - "RemoteBackupsTest"
-Cohesion: 0.11
-Nodes (4): {closure#4}(), {closure#6}(), RemoteBackupsTest, BackWPup_Job
+Nodes (9): Sitepulse_Remote_Recovery, Automatic_Upgrader_Skin, wp_cache_flush(), wp_clean_plugins_cache(), wp_clean_themes_cache(), wp_clear_scheduled_hook(), wp_unschedule_event(), wp_update_plugins() (+1 more)
 
 ### Community 104 - "sitepulse_global.js"
 Cohesion: 0.36
@@ -522,36 +515,40 @@ Cohesion: 0.15
 Nodes (20): api(), card(), el(), format(), icon(), metric(), renderBreakdown(), row() (+12 more)
 
 ### Community 116 - "update_option"
-Cohesion: 0.09
-Nodes (17): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#17}(), {closure#18}() (+9 more)
+Cohesion: 0.06
+Nodes (18): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#17}(), {closure#18}() (+10 more)
 
 ### Community 117 - "do_action"
 Cohesion: 0.22
 Nodes (3): {closure#1}(), RemoteEventsTest, do_action()
 
+### Community 118 - "Sitepulse_Settings"
+Cohesion: 0.07
+Nodes (7): Sitepulse_Settings, ActionSchedulerTest, SettingsTest, ActionScheduler_Store, _get_cron_array(), remove_action(), remove_filter()
+
 ### Community 120 - "appserver"
 Cohesion: 0.08
 Nodes (25): build_as_root, overrides, ssl, type, via, webroot, xdebug, database (+17 more)
 
-### Community 121 - "admin_url"
-Cohesion: 0.41
-Nodes (7): admin_url(), esc_url_raw(), rest_url(), wp_create_nonce(), wp_enqueue_script(), wp_enqueue_style(), wp_localize_script()
+### Community 121 - "home_url"
+Cohesion: 0.08
+Nodes (20): Sitepulse_Easy_Mode, {closure#1}(), {closure#1}(), EasyModeTest, {closure#6}(), add_query_arg(), admin_url(), esc_html_e() (+12 more)
 
 ### Community 136 - "VersionBumpTest"
-Cohesion: 0.16
-Nodes (5): sitepulse_apply_version_bump(), sitepulse_next_version(), sitepulse_plan_version_bump(), sitepulse_version_locations(), VersionBumpTest
+Cohesion: 0.09
+Nodes (7): sitepulse_read_php_coverage(), sitepulse_apply_version_bump(), sitepulse_next_version(), sitepulse_plan_version_bump(), sitepulse_version_locations(), CoverageGateTest, VersionBumpTest
+
+### Community 138 - "Sitepulse_CurLoader"
+Cohesion: 0.14
+Nodes (3): CurLoaderTest, HttpOriginTest, StoredDataWritePathsTest
 
 ### Community 139 - "Sitepulse_Test_Backups"
-Cohesion: 0.10
-Nodes (6): Sitepulse_Test_Backups, Sitepulse_Test_Backwpup_Destination, Updraft_Restorer, Updraft_Restorer_Skin, UpdraftPlus, UpdraftPlus_Backup_History
+Cohesion: 0.09
+Nodes (10): Commands, Development guide, Repo workflow, Testing notes, BackWPup, Sitepulse_Test_Backups, Sitepulse_Test_Backwpup_Destination, Updraft_Restorer (+2 more)
 
 ### Community 140 - "SitePulse — See What's Powering (or Slowing) Your Site"
-Cohesion: 0.13
-Nodes (14): Configuration, Contributing, FAQ, Installation, License, Measured Footprint, Option 1 — WordPress Playground (no install), Option 2 — Standard install (+6 more)
-
-### Community 142 - "RemoteConnectionTest"
-Cohesion: 0.15
-Nodes (3): RemoteConnectionTest, sitepulse_test_remote_refusals(), esc_html()
+Cohesion: 0.17
+Nodes (11): Configuration, Contributing, FAQ, License, Measured Footprint, Reporting bugs, Requirements, Screenshots (+3 more)
 
 ### Community 144 - "Key Features"
 Cohesion: 0.40
@@ -570,28 +567,24 @@ Cohesion: 0.67
 Nodes (3): SitePulse Pro Waitlist, SitePulse Pro, SQL Query Monitor
 
 ### Community 150 - "PresentationWordPress.php"
-Cohesion: 0.07
-Nodes (17): {closure#2}(), {closure#3}(), add_settings_section(), date_i18n(), do_settings_sections(), get_locale(), get_permalink(), get_the_title() (+9 more)
+Cohesion: 0.10
+Nodes (13): {closure#2}(), {closure#3}(), date_i18n(), do_settings_sections(), get_locale(), load_textdomain(), _n(), submit_button() (+5 more)
 
 ### Community 151 - "RemoteInstallTest.php"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (15): {closure#1}(), {closure#11}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#20}(), {closure#21}(), {closure#22}() (+7 more)
 
 ### Community 152 - "onboarding.test.cjs"
 Cohesion: 0.22
 Nodes (8): analysisI18n, analysisServer(), assert, globals(), i18n, report, setup(), test
 
-### Community 153 - "Sitepulse_Remote_Activity"
-Cohesion: 0.08
-Nodes (4): Sitepulse_Remote_Activity, Sitepulse_Remote_Events, RemoteActivityTest, get_file_data()
-
-### Community 157 - "Sitepulse_Plugin"
-Cohesion: 0.05
-Nodes (10): Sitepulse_Backend, Sitepulse_Plugin, BackendCoverageTest, PluginAdditionalBehaviorTest, {closure#1}(), remove_all_actions(), is_admin(), is_email() (+2 more)
+### Community 157 - "Sitepulse_Backend"
+Cohesion: 0.14
+Nodes (3): Sitepulse_Backend, BackendCoverageTest, remove_all_actions()
 
 ### Community 158 - "Architecture"
-Cohesion: 0.13
-Nodes (7): Architecture, Sitepulse_Cron_Manager, Sitepulse_Loader, fastcgi_finish_request(), wp_clear_scheduled_hook(), wp_schedule_event(), wp_unschedule_event()
+Cohesion: 0.19
+Nodes (12): inc/ helpers, To investigate, Architecture, sitepulse_detect_first_position_conflict(), sitepulse_is_first_plugin(), Sitepulse_Loader, sitepulse_move_to_first_position(), sitepulse_reorder_active_plugins_for_conflict() (+4 more)
 
 ### Community 159 - "browser"
 Cohesion: 0.12
@@ -607,10 +600,10 @@ Nodes (24): be(), Ce(), De(), _e(), ei(), Fe(), ge(), Ie() (+16 more)
 
 ### Community 164 - "WP_REST_Request"
 Cohesion: 0.09
-Nodes (21): {closure#1}(), {closure#2}(), sitepulse_dismiss_blocking_note(), sitepulse_dismiss_getting_started(), sitepulse_enable_clear_curl_api_events(), sitepulse_enable_clear_load_events(), sitepulse_page_analysis_collect(), sitepulse_page_analysis_delete() (+13 more)
+Nodes (40): {closure#2}(), sitepulse_check_ai_diagnostic_status_api(), sitepulse_check_memory(), sitepulse_check_vulnerabilities_api(), sitepulse_complete_onboarding(), sitepulse_dismiss_blocking_note(), sitepulse_dismiss_getting_started(), sitepulse_dismiss_onboarding() (+32 more)
 
 ### Community 165 - "Sitepulse_Remote_Management"
-Cohesion: 0.12
+Cohesion: 0.09
 Nodes (4): Sitepulse_Remote_Management, human_time_diff(), is_multisite(), wp_generate_uuid4()
 
 ### Community 166 - "coverage.cjs"
@@ -622,8 +615,8 @@ Cohesion: 0.13
 Nodes (14): assert, test, assert, test, assert, test, assert, fs (+6 more)
 
 ### Community 168 - "get_transient"
-Cohesion: 0.13
-Nodes (8): CronTest, {closure#26}(), {closure#5}(), get_transient(), has_action(), has_filter(), set_transient(), sitepulse_test_callback_id()
+Cohesion: 0.14
+Nodes (6): CronTest, has_action(), has_filter(), set_transient(), sitepulse_test_callback_id(), wp_get_scheduled_event()
 
 ### Community 169 - ".reset"
 Cohesion: 0.25
@@ -642,36 +635,36 @@ Cohesion: 0.13
 Nodes (13): context, coverage, { createContext }, { createCoverageMap }, destination, directory, fs, path (+5 more)
 
 ### Community 174 - "get_option"
-Cohesion: 0.12
-Nodes (3): ApiServiceTest, sitepulse_test_recent_stat(), get_option()
+Cohesion: 0.08
+Nodes (9): ApiServiceTest, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#9}(), sitepulse_test_recent_stat() (+1 more)
 
-### Community 176 - "Automated tests"
-Cohesion: 0.14
-Nodes (10): JavaScript, PHP, Regression fixes, Automated tests, JavaScript coverage, Limits and maintenance, PHP coverage, Run (+2 more)
+### Community 176 - "Deprecating code"
+Cohesion: 0.06
+Nodes (27): 1. Find who uses it, 2. Move the code first, 3. Mark the old name, 4. Test it, 5. Announce it, 6. Remove it, Actions and filters, Checklist (+19 more)
 
-### Community 180 - ".handle_toggle"
-Cohesion: 0.15
-Nodes (7): Sitepulse_Monitoring, {closure#1}(), MonitoringTest, add_query_arg(), esc_html_e(), esc_url(), wp_nonce_url()
+### Community 180 - "AI Diagnostics"
+Cohesion: 0.40
+Nodes (5): AI Diagnostic Reports, AI Diagnostics, api.sitepulse.me, Google PageSpeed Integration, Google PageSpeed Insights
 
 ### Community 182 - "WordPress.php"
-Cohesion: 0.05
-Nodes (58): add_menu_page(), add_option(), add_submenu_page(), delete_metadata(), delete_transient(), delete_user_meta(), did_action(), doing_action() (+50 more)
+Cohesion: 0.07
+Nodes (37): get_permalink(), get_the_title(), add_menu_page(), add_option(), add_submenu_page(), did_action(), fastcgi_finish_request(), get_num_queries() (+29 more)
+
+### Community 183 - "Sitepulse_Page_Tracker"
+Cohesion: 0.11
+Nodes (3): Sitepulse_Page_Tracker, PageTrackerTest, sitepulse_test_post_type()
 
 ### Community 184 - ".store_whitelabel_data"
-Cohesion: 0.24
+Cohesion: 0.22
 Nodes (3): Sitepulse_Whitelabel_Service, sanitize_hex_color(), wp_parse_args()
 
 ### Community 185 - "Sitepulse_Plugin"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (6): Browser assets in assets/, class/ components, Prebuilt Assets, Sitepulse_Plugin, PHP views in templates/, Translations in languages/
 
 ### Community 187 - "package.json"
 Cohesion: 0.13
 Nodes (19): description, devDependencies, istanbul-lib-coverage@^3.2.2, istanbul-lib-instrument@^6.0.3, istanbul-lib-report@^3.0.1, istanbul-reports@^3.2.0, jquery@3.7.1, jsdom@26.1.0 (+11 more)
-
-### Community 190 - "Sitepulse_Remote_Install"
-Cohesion: 0.25
-Nodes (3): Sitepulse_Remote_Install, deactivate_plugins(), is_plugin_active()
 
 ### Community 191 - "page-analysis.test.cjs"
 Cohesion: 0.22
@@ -681,49 +674,37 @@ Nodes (5): assert, data, i18n, setup(), test
 Cohesion: 0.05
 Nodes (39): API → site, Backup commands, Backup preset format, Backup warnings, Commands, Connecting a site to an account, Dashboard (portal) endpoints, Development (+31 more)
 
-### Community 201 - "WP_Error"
-Cohesion: 0.12
-Nodes (11): sitepulse_complete_onboarding(), sitepulse_dismiss_onboarding(), sitepulse_dismiss_onboarding_notice(), sitepulse_get_curl_stats(), sitepulse_get_plugin_profiler_stats(), sitepulse_get_profiler_stats(), sitepulse_reset_onboarding(), sitepulse_set_trackers_disabled_notice() (+3 more)
-
 ### Community 202 - "B"
 Cohesion: 0.12
 Nodes (3): B, U, W
 
 ### Community 203 - "add_filter"
-Cohesion: 0.18
-Nodes (8): {closure#4}(), {closure#5}(), {closure#7}(), {closure#8}(), {closure#6}(), {closure#10}(), add_filter(), Sitepulse_Test_Hook
+Cohesion: 0.14
+Nodes (9): {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#8}(), {closure#6}(), {closure#10}(), add_filter() (+1 more)
+
+### Community 204 - "Installation"
+Cohesion: 0.67
+Nodes (3): Installation, Option 1 — WordPress Playground (no install), Option 2 — Standard install
 
 ### Community 207 - "sitepulse_test_site_pages"
 Cohesion: 0.33
 Nodes (5): {closure#1}(), {closure#3}(), {closure#29}(), {closure#58}(), sitepulse_test_site_pages()
 
 ### Community 211 - "Sitepulse_Plugin_Profiler"
-Cohesion: 0.16
-Nodes (3): Sitepulse_Plugin_Profiler, sitepulse_collect_plugin_data(), PluginProfilerTest
-
-### Community 214 - ".setUp"
-Cohesion: 0.08
-Nodes (4): {closure#51}(), {closure#52}(), Sitepulse_Test_Database, sitepulse_test_http_event()
+Cohesion: 0.07
+Nodes (6): Sitepulse_Plugin_Profiler, Sitepulse_Utils, sitepulse_collect_plugin_data(), CoreAdditionalBehaviorTest, PluginProfilerTest, UtilsTest
 
 ### Community 217 - "Sitepulse_Test_Local_Filesystem"
-Cohesion: 0.20
+Cohesion: 0.19
 Nodes (3): {closure#2}(), {closure#3}(), Sitepulse_Test_Local_Filesystem
 
-### Community 218 - ".schedule_status_check"
-Cohesion: 0.19
-Nodes (3): Sitepulse_AI_Diagnostic_Cron, sitepulse_check_ai_diagnostic_status_api(), sitepulse_request_ai_diagnostic_api()
-
 ### Community 220 - "Sitepulse_CurLoader"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (4): Sitepulse_CurLoader, {closure#1}(), {closure#2}(), wp_debug_backtrace_summary()
 
 ### Community 221 - "RemoteManagement.php"
-Cohesion: 0.12
-Nodes (12): activate_plugin(), Automatic_Upgrader_Skin, {closure#1}(), {closure#2}(), Core_Upgrader, Plugin_Upgrader, Sitepulse_Test_Updraft_Admin, Sitepulse_Test_Upgrader (+4 more)
-
-### Community 226 - ".backwpup_configure"
-Cohesion: 0.20
-Nodes (4): BackWPup, BackWPup_Cron, BackWPup_JobTypes, BackWPup_Option
+Cohesion: 0.13
+Nodes (11): BackWPup_JobTypes, {closure#2}(), Core_Upgrader, Plugin_Upgrader, Sitepulse_Test_Updraft_Admin, Sitepulse_Test_Upgrader, Sitepulse_Test_Upgrades, Theme_Upgrader (+3 more)
 
 ### Community 228 - "BaseComponent"
 Cohesion: 0.11
@@ -734,20 +715,16 @@ Cohesion: 0.16
 Nodes (5): ci(), je(), li(), si(), pi
 
 ### Community 235 - "wp_next_scheduled"
-Cohesion: 0.10
-Nodes (8): {closure#1}(), Sitepulse_Remote_Updates, {closure#1}(), {closure#2}(), disk_free_space(), get_theme_root(), wp_delete_file(), wp_next_scheduled()
+Cohesion: 0.11
+Nodes (9): Sitepulse_Remote_Updates, {closure#1}(), {closure#2}(), disk_free_space(), get_filesystem_method(), get_theme_root(), update_site_option(), wp_doing_cron() (+1 more)
 
 ### Community 238 - "Backdrop"
 Cohesion: 0.26
 Nodes (5): Backdrop, execute(), executeAfterTransition(), getTransitionDurationFromElement(), triggerTransitionEnd()
 
-### Community 245 - "CronCoverageTest"
-Cohesion: 0.18
-Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), CronCoverageTest
-
-### Community 247 - "Deprecating code"
-Cohesion: 0.15
-Nodes (13): 1. Find who uses it, 2. Move the code first, 3. Mark the old name, 4. Test it, 5. Announce it, 6. Remove it, Actions and filters, Checklist (+5 more)
+### Community 242 - "Sitepulse_Cron_Fallback"
+Cohesion: 0.14
+Nodes (5): Sitepulse_Cron_Fallback, Sitepulse_Cron_Manager, {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 255 - "RemoteConnectionTest.php"
 Cohesion: 0.17
@@ -757,10 +734,6 @@ Nodes (5): {closure#1}(), {closure#10}(), {closure#11}(), {closure#5}(), {closur
 Cohesion: 0.40
 Nodes (5): scripts, coverage:js, test, test:coverage, test:js
 
-### Community 258 - "Sitepulse_Test_Case"
-Cohesion: 0.17
-Nodes (3): DirectAccessTemplateTest, HttpOriginTest, Sitepulse_Test_Case
-
 ### Community 259 - "Ie"
 Cohesion: 0.20
 Nodes (5): bi(), ke(), mi(), s(), Ie
@@ -769,36 +742,28 @@ Nodes (5): bi(), ke(), mi(), s(), Ie
 Cohesion: 0.22
 Nodes (3): {closure#3}(), {closure#4}(), {closure#5}()
 
-### Community 266 - "error-handler-variants.php"
-Cohesion: 0.20
-Nodes (6): {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#9}()
-
-### Community 270 - "remove_action"
-Cohesion: 0.29
-Nodes (6): Before each release, Compatibility with other plugins, Searching with Veloria, When changing how SitePulse hooks in, remove_action(), remove_filter()
-
-### Community 273 - "Development guide"
-Cohesion: 0.40
-Nodes (4): Commands, Development guide, Repo workflow, Testing notes
+### Community 269 - "delete_transient"
+Cohesion: 0.11
+Nodes (6): {closure#2}(), {closure#4}(), {closure#6}(), {closure#1}(), delete_transient(), {closure#1}()
 
 ## Knowledge Gaps
 - **37 isolated node(s):** `Heartbeat Waveform`, `SitePulse`, `Status Indicator Dots`, `Pulse Waveform`, `WordPress` (+32 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1453 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **157 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1455 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **148 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Sitepulse_Test_Case` connect `Sitepulse_Test_Case` to `ActionSchedulerTest`, `Sitepulse_Error_Handler`, `VersionBumpTest`, `Sitepulse_CurLoader`, `Sitepulse_Onboarding`, `PageTrackerTest`, `RemoteConnectionTest`, `EasyModeSaveQueriesTest`, `RemoteManagementTest`, `AdminAccessTest`, `ApiCoverageTest`, `Sitepulse_Remote_Activity`, `BackendTest`, `Sitepulse_Plugin`, `LifecycleTest`, `RemoteBackupCommandsTest`, `get_transient`, `.reset`, `DiagnosticTemplateCoverageTest`, `get_option`, `Sitepulse_Frontend`, `.response`, `RemoteInstallTest`, `RemoteRecoveryTest`, `CoreAdditionalBehaviorTest`, `.handle_toggle`, `RemoteUpdatesTest`, `Sitepulse_Page_Tracker`, `OptionalViewIntegrationTest`, `UtilsTest`, `Sitepulse_Getting_Started`, `is_wp_error`, `RemoteClientTest`, `apply_filters`, `PopulatedTemplateTest`, `WP_Error`, `RecentDashboardTest`, `RemoteInventoryTest`, `CoreVariantsTest`, `Sitepulse_Page_Analysis`, `Sitepulse_Plugin_Profiler`, `ApiVariantsTest`, `RemoteVariantsTest`, `.setUp`, `RestApiTest`, `RestCoverageTest`, `AutoloadRestApiTest`, `RemoteBackupsTest`, `ErrorHandlerVariantsTest`, `PluginTest`, `TemplateTest`, `wp_parse_url`, `CronCoverageTest`, `PetAssistantTemplateTest`, `do_action`, `RecentActivityTest`, `SettingsTest`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `Sitepulse_Test_Case` connect `Sitepulse_Test_Case` to `current_time`, `VersionBumpTest`, `Sitepulse_CurLoader`, `Sitepulse_Onboarding`, `RemoteConnectionTest`, `EasyModeSaveQueriesTest`, `StoredDataRobustnessTest`, `AdminAccessTest`, `Sitepulse_Remote_Activity`, `BackendTest`, `Sitepulse_Backend`, `LifecycleTest`, `RemoteBackupCommandsTest`, `RemoteRecoveryTest`, `get_transient`, `.reset`, `DiagnosticTemplateCoverageTest`, `get_option`, `Sitepulse_Frontend`, `.response`, `RemoteUpdatesTest`, `Sitepulse_Plugin`, `RemoteInstallTest`, `CoreAdditionalBehaviorTest`, `delete_option`, `Sitepulse_Page_Tracker`, `OptionalViewIntegrationTest`, `Sitepulse_Getting_Started`, `RemoteApiMockTest`, `RemoteClientTest`, `apply_filters`, `TemplateRenderingTest`, `RecentDashboardTest`, `RemoteInventoryTest`, `CoreVariantsTest`, `PageAnalysisTest`, `Sitepulse_Plugin_Profiler`, `ApiVariantsTest`, `RemoteVariantsTest`, `current_user_can`, `.setUp`, `plugin_basename`, `RestApiTest`, `RestCoverageTest`, `RemoteBackupsTest`, `ErrorHandlerVariantsTest`, `PluginTest`, `RecentActivityTest`, `.check_in`, `TemplateTest`, `CronCoverageTest`, `Sitepulse_Settings`, `do_action`, `home_url`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Are the 345 inferred relationships involving `update_option()` (e.g. with `.save()` and `.make_api_request()`) actually correct?**
   _`update_option()` has 345 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Heartbeat Waveform`, `SitePulse`, `Status Indicator Dots` to the rest of the system?**
   _37 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `bootstrap.esm.js` be split into smaller, more focused modules?**
   _Cohesion score 0.032432432432432434 - nodes in this community are weakly interconnected._
-- **Why does `get_option()` connect `get_option` to `.test_direct_recovery_email_changes_are_sanitized_and_persisted_with_other_settings`, `Sitepulse_Error_Handler`, `.run_command`, `Sitepulse_CurLoader`, `Sitepulse_Onboarding`, `error-handler-variants.php`, `Sitepulse_Test_Backups`, `RemoteConnectionTest`, `RemoteManagementTest`, `AdminAccessTest`, `PresentationWordPress.php`, `ApiCoverageTest`, `Sitepulse_Remote_Activity`, `Sitepulse_Remote_Backups`, `Sitepulse_Plugin`, `Architecture`, `RemoteUpdatesTest.php`, `RemoteBackupCommandsTest`, `Sitepulse_Remote_Management`, `RemoteRecoveryTest.php`, `WP_REST_Request`, `get_transient`, `.test_a_safe_update_backs_up_its_folder_then_waits_for_the_visual_check`, `.response`, `Sitepulse_Profiler`, `RemoteInstallTest`, `RemoteRecoveryTest`, `.handle_toggle`, `delete_option`, `CoreAdditionalBehaviorTest`, `home_url`, `.store_whitelabel_data`, `RemoteUpdatesTest`, `WordPress.php`, `UtilsTest`, `Sitepulse_Getting_Started`, `is_wp_error`, `Sitepulse_Remote_Install`, `apply_filters`, `.time`, `WP_Error`, `sitepulse_test_site_pages`, `Sitepulse_Page_Analysis`, `Sitepulse_Plugin_Profiler`, `plugin_basename`, `RestApiTest`, `.schedule_status_check`, `RestCoverageTest`, `Sitepulse_CurLoader`, `RemoteManagement.php`, `RemoteBackupsTest`, `Sitepulse_Admin_Access`, `RemoteManagementTest`, `Sitepulse_Remote_Recovery`, `.updraftplus`, `wp_next_scheduled`, `Sitepulse_Cron_Fallback`, `update_option`, `CronCoverageTest`, `Sitepulse_Settings`, `do_action`, `SettingsTest`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `get_option()` connect `get_option` to `current_time`, `Sitepulse_CurLoader`, `Sitepulse_Onboarding`, `Sitepulse_Test_Backups`, `RemoteConnectionTest`, `AdminAccessTest`, `Sitepulse_Page_Analysis`, `Sitepulse_Remote_Activity`, `Sitepulse_Remote_Backups`, `Sitepulse_Backend`, `Architecture`, `WP_REST_Request`, `Sitepulse_Remote_Management`, `RemoteBackupCommandsTest`, `RemoteRecoveryTest`, `get_transient`, `RemoteUpdatesTest`, `.response`, `RemoteBackupsTest.php`, `RemoteInstallTest`, `CoreAdditionalBehaviorTest`, `delete_option`, `WordPress.php`, `home_url`, `.store_whitelabel_data`, `RemoteUpdatesTest`, `Sitepulse_Remote_Install`, `Sitepulse_Getting_Started`, `RemoteApiMockTest`, `apply_filters`, `.time`, `sitepulse_test_site_pages`, `PageAnalysisTest`, `Sitepulse_Plugin_Profiler`, `RestApiTest`, `RestCoverageTest`, `RemoteManagement.php`, `RemoteBackupsTest`, `.check_in`, `Sitepulse_Remote_Recovery`, `wp_next_scheduled`, `Sitepulse_Cron_Fallback`, `update_option`, `do_action`, `Sitepulse_Settings`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Are the 258 inferred relationships involving `get_option()` (e.g. with `.stored()` and `.check_ai_diagnostic_status()`) actually correct?**
   _`get_option()` has 258 INFERRED edges - model-reasoned connections that need verification._
 - **Should `bootstrap.bundle.min.js` be split into smaller, more focused modules?**

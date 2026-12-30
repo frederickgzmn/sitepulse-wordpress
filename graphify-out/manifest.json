@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "uninstall.php": {
-    "mtime": 1798603660.0608935,
-    "seen": 1798604650.0604107,
-    "ast_hash": "ddb8f980e3519da9625b8c67e77fa191",
+    "mtime": 1798638308.9782422,
+    "seen": 1798638577.6008172,
+    "ast_hash": "166319f4b9d2e1e950fddac4b89b9c03",
     "semantic_hash": ""
   },
   ".commandcode/taste/taste.md": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "readme.txt": {
-    "mtime": 1798633218.181288,
-    "seen": 1798633228.575074,
-    "ast_hash": "78c69238d84d42284c252964a31e1b65",
+    "mtime": 1798638091.2706127,
+    "seen": 1798638577.6008246,
+    "ast_hash": "ef0ea982dc7997999fcb3d1a4a127909",
     "semantic_hash": ""
   },
   "assets/img/only-logo.png": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "tests/php/LifecycleTest.php": {
-    "mtime": 1798603687.2740333,
-    "seen": 1798604650.0603445,
-    "ast_hash": "281e429a4807bfacacf655df93c69b21",
+    "mtime": 1798638066.0728111,
+    "seen": 1798638577.6007729,
+    "ast_hash": "ebd8a60fed8d30a1d132233211e1e195",
     "semantic_hash": ""
   },
   "tests/php/PageTrackerTest.php": {
@@ -558,9 +558,9 @@
     "semantic_hash": ""
   },
   "tests/php/fixtures/lifecycle.php": {
-    "mtime": 1798596701.8679183,
-    "seen": 1798604650.060405,
-    "ast_hash": "b0ee7e77d1647949b93cdc5b81f613cd",
+    "mtime": 1798638308.9784555,
+    "seen": 1798638577.6008134,
+    "ast_hash": "f7cf3b34e1ec3148d0bdbb3a1256f7a4",
     "semantic_hash": ""
   },
   ".github/workflows/tests.yml": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "docs/KNOWN_DEFECTS.md": {
-    "mtime": 1798603687.2743456,
-    "seen": 1798604650.0604167,
-    "ast_hash": "da552327766d88d9f3ba21abfca63677",
+    "mtime": 1798638091.2716472,
+    "seen": 1798638577.600822,
+    "ast_hash": "b6d81f041be12237686b9d57e49a5baf",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -1116,15 +1116,15 @@
     "semantic_hash": ""
   },
   "templates/backend/remote_connection.php": {
-    "mtime": 1798603660.0588937,
-    "seen": 1798604650.0602725,
-    "ast_hash": "909d7d4b403021f4b8ecc543ac85db30",
+    "mtime": 1798638008.9001803,
+    "seen": 1798638577.600713,
+    "ast_hash": "98f962361115be13fc3237f4e02852b8",
     "semantic_hash": ""
   },
   "tests/php/RemoteConnectionTest.php": {
-    "mtime": 1798603773.7661052,
-    "seen": 1798604650.0603695,
-    "ast_hash": "4a47d5da7e763b36090336707fe52a1b",
+    "mtime": 1798638008.900586,
+    "seen": 1798638577.6007888,
+    "ast_hash": "baec485daa97c2c3eb95935e25e7de3e",
     "semantic_hash": ""
   },
   "assets/js/remote-connection.js": {
@@ -1236,9 +1236,9 @@
     "semantic_hash": ""
   },
   "docs/DEVELOPMENT.md": {
-    "mtime": 1798604640.2050254,
-    "seen": 1798604650.060416,
-    "ast_hash": "e0d1dae75b8fa8117b9aa1bef8518920",
+    "mtime": 1798638386.4048352,
+    "seen": 1798638577.6008215,
+    "ast_hash": "4513d321f77e6465155ef616b2a6c111",
     "semantic_hash": ""
   },
   "package-lock.json": {
