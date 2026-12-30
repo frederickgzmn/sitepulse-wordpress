@@ -527,6 +527,41 @@ final class RemoteInstallTest extends Sitepulse_Test_Case {
         $this->assertSame(array(), Sitepulse_Test_Upgrades::$calls);
     }
 
+    public function test_an_installation_wp_cron_never_started_does_not_hold_up_what_comes_later(): void {
+        $this->updraftplusAtWordpressOrg();
+        $this->start();
+        $this->assertTrue(Sitepulse_Remote_Install::running());
+        $this->assertSame('update_running', Sitepulse_Remote_Install::run_command('01JINSTALL0000000000000001', array('provider' => 'backwpup'))['error'], 'While it may still start, nothing else does.');
+
+        // The site's WP-Cron does not run. An hour later the installation is over.
+        $this->changeJob(array('received_at' => time() - Sitepulse_Remote_Install::START_SECONDS - 60));
+        $this->assertFalse(Sitepulse_Remote_Install::running(), 'It no longer holds up the site\'s updates and recoveries.');
+        $this->assertNotNull($this->job(), 'It is still there to be answered.');
+
+        // The next installation answers the old command and takes its place.
+        $this->api();
+        $this->assertNull(Sitepulse_Remote_Install::run_command('01JINSTALL0000000000000001', array('provider' => 'backwpup')));
+
+        $answers = array_values(array_filter(Sitepulse_Test_WP::$http_requests, static function ($request) { return false !== strpos($request['url'], '/remote/command-result'); }));
+        $this->assertCount(1, $answers);
+        $this->assertSame(array('id' => self::COMMAND, 'status' => 'failed', 'result' => null, 'error' => 'expired'), json_decode($answers[0]['args']['body'], true));
+        $this->assertSame(array('command' => '01JINSTALL0000000000000001', 'provider' => 'backwpup', 'phase' => 'waiting'), array_intersect_key($this->job(), array('command' => 1, 'provider' => 1, 'phase' => 1)));
+        $this->assertTrue(Sitepulse_Remote_Install::running());
+        $this->assertNotFalse(wp_next_scheduled(Sitepulse_Remote_Install::JOB_HOOK));
+        $this->assertSame(array(), Sitepulse_Test_Upgrades::$calls, 'Nothing was installed by the old request.');
+    }
+
+    public function test_an_installation_that_started_keeps_holding_up_what_comes_later(): void {
+        $this->updraftplusAtWordpressOrg();
+        $this->start();
+        // The request that installs it is running, or ended in the middle: only the next cron run can tell.
+        $this->changeJob(array('phase' => 'installing', 'received_at' => time() - Sitepulse_Remote_Install::START_SECONDS - 60));
+
+        $this->assertTrue(Sitepulse_Remote_Install::running());
+        $this->assertSame('update_running', Sitepulse_Remote_Install::run_command('01JINSTALL0000000000000001', array('provider' => 'backwpup'))['error']);
+        $this->assertSame(self::COMMAND, $this->job()['command']);
+    }
+
     public function test_nothing_is_installed_once_the_administrator_blocks_remote_management(): void {
         $this->updraftplusAtWordpressOrg();
         $this->start();
