@@ -86,6 +86,12 @@ class Sitepulse_Remote_Install {
 		if ( ! is_string( $provider ) || ! isset( self::PLUGINS[ $provider ] ) ) {
 			return self::failed( 'invalid_arguments' );
 		}
+		// An earlier installation that WP-Cron never started is over: it is answered now, and
+		// does not stand in the way of this one.
+		$earlier = self::job();
+		if ( null !== $earlier && self::never_started( $earlier ) ) {
+			self::finish( $earlier, self::failed( 'expired' ) );
+		}
 		if ( self::running() || Sitepulse_Remote_Updates::running() || Sitepulse_Remote_Recovery::running() ) {
 			return self::failed( 'update_running' );
 		}
@@ -140,7 +146,7 @@ class Sitepulse_Remote_Install {
 			self::resume( $job );
 			return;
 		}
-		if ( time() - (int) $job['received_at'] > self::START_SECONDS ) {
+		if ( self::never_started( $job ) ) {
 			self::finish( $job, self::failed( 'expired' ) );
 			return;
 		}
@@ -215,10 +221,21 @@ class Sitepulse_Remote_Install {
 	}
 
 	/**
-	 * @return bool Whether an installation is being run.
+	 * @return bool Whether an installation is being run. One that could not start in time is not:
+	 *              on a site whose WP-Cron does not run, it would hold up every later update.
 	 */
 	public static function running() {
-		return null !== self::job();
+		$job = self::job();
+
+		return null !== $job && ! self::never_started( $job );
+	}
+
+	/**
+	 * @param array $job The installation.
+	 * @return bool Whether it waited too long for WP-Cron to start it; run_job() answers it as expired.
+	 */
+	private static function never_started( array $job ) {
+		return 'waiting' === $job['phase'] && time() - (int) $job['received_at'] > self::START_SECONDS;
 	}
 
 	/**
