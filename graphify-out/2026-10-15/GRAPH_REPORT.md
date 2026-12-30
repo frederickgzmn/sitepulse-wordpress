@@ -208,7 +208,7 @@
 - wp_get_theme
 - Sitepulse_Test_Backups
 - ActionScheduler_Store
-- CLAUDE.md
+- docs/DEVELOPMENT.md
 - sitepulse_test_post_type
 
 ## God Nodes (most connected - your core abstractions)
@@ -227,13 +227,13 @@
 - `Project Structure & Module Organization` --references--> `Sitepulse_Plugin`  [INFERRED]
   AGENTS.md → class/plugin.php
 - `Testing notes` --references--> `Sitepulse_Test_Backups`  [INFERRED]
-  CLAUDE.md → tests/php/Support/RemoteManagement.php
+  docs/DEVELOPMENT.md → tests/php/Support/RemoteManagement.php
 - `Architecture` --references--> `Sitepulse_CurLoader`  [INFERRED]
-  CLAUDE.md → class/curloader.php
+  docs/DEVELOPMENT.md → class/curloader.php
 - `Architecture` --references--> `Sitepulse_Plugin`  [INFERRED]
-  CLAUDE.md → class/plugin.php
+  docs/DEVELOPMENT.md → class/plugin.php
 - `Architecture` --references--> `Sitepulse_Plugin_Profiler`  [INFERRED]
-  CLAUDE.md → class/plugin_profiler.php
+  docs/DEVELOPMENT.md → class/plugin_profiler.php
 
 ## Import Cycles
 - None detected.
@@ -632,7 +632,7 @@ Nodes (6): Sitepulse_Monitoring, Architecture, Sitepulse_Loader, MonitoringTest,
 Cohesion: 0.08
 Nodes (6): BackWPup, BackWPup_Option, Sitepulse_Test_Backups, Sitepulse_Test_Backwpup_Destination, UpdraftPlus, update_site_option()
 
-### Community 225 - "CLAUDE.md"
+### Community 225 - "docs/DEVELOPMENT.md"
 Cohesion: 0.40
 Nodes (3): Commands, Repo workflow, Testing notes
 

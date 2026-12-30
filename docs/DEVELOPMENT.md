@@ -1,8 +1,8 @@
-# CLAUDE.md
+# Development guide
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Commands, architecture and workflow for working on this repository.
 
-SitePulse is a WordPress performance-monitoring plugin (hook/plugin profiling, outbound HTTP timing, fatal-error detection, cron management, Page Analysis). There is no build step; JS/CSS in `assets/` ship as-is. See `AGENTS.md` for the repo guidelines (also applicable here).
+SitePulse is a WordPress performance-monitoring plugin (hook/plugin profiling, outbound HTTP timing, fatal-error detection, cron management, Page Analysis). There is no build step; JS/CSS in `assets/` ship as-is. See `../AGENTS.md` for the repo guidelines (also applicable here).
 
 ## Commands
 
@@ -33,5 +33,6 @@ SitePulse is a WordPress performance-monitoring plugin (hook/plugin profiling, o
 
 ## Repo workflow
 
+- Before renaming or removing anything public (hooks, functions, methods, constants, REST routes, stored options), follow `../DEPRECATING.md`. For changes that touch other plugins, and before each release, follow `COMPATIBILITY.md`.
 - **Never commit or push** in this repo; leave all changes uncommitted.
 - A `graphify-out/` knowledge graph exists: for codebase questions run `graphify query "<question>"` first (also `graphify path`, `graphify explain`), and run `graphify update .` after modifying code.
