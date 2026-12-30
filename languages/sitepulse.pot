@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: SitePulse - Performance Monitor and AI Diagnostics 1.5.2\n"
+"Project-Id-Version: SitePulse - Performance Monitor and AI Diagnostics 1.5.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/app\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -125,143 +125,143 @@ msgstr ""
 msgid "wp-admin answered HTTP %d."
 msgstr ""
 
-#: class/api_service.php:214
+#: class/api_service.php:301
 msgid "An error occurred while preparing the request"
 msgstr ""
 
-#: class/api_service.php:269
+#: class/api_service.php:356
 msgid "Invalid API endpoint URL"
 msgstr ""
 
-#: class/api_service.php:279
-#: class/api_service.php:745
-#: class/api_service.php:1136
+#: class/api_service.php:366
+#: class/api_service.php:961
+#: class/api_service.php:1352
 msgid "Failed to encode request payload"
 msgstr ""
 
-#: class/api_service.php:321
+#: class/api_service.php:408
 msgid "Request timed out. The server may be slow or the payload is too large."
 msgstr ""
 
-#: class/api_service.php:323
+#: class/api_service.php:410
 msgid "Could not connect to API server. Please check your internet connection."
 msgstr ""
 
-#: class/api_service.php:325
+#: class/api_service.php:412
 msgid "SSL certificate error. Please contact your hosting provider."
 msgstr ""
 
-#: class/api_service.php:355
-#: class/api_service.php:814
+#: class/api_service.php:445
+#: class/api_service.php:1030
 msgid "Failed to decode API response"
 msgstr ""
 
-#: class/api_service.php:442
+#: class/api_service.php:532
 msgid "Data sent successfully to API"
 msgstr ""
 
-#: class/api_service.php:458
+#: class/api_service.php:548
 msgid "Too many requests to SitePulse. Please wait a minute and try again."
 msgstr ""
 
-#: class/api_service.php:461
+#: class/api_service.php:551
 msgid "This site has reached today's limit of free SitePulse requests. Please try again tomorrow."
 msgstr ""
 
-#: class/api_service.php:464
-msgid "This site has a SitePulse Pro license. Activate the SitePulse Pro plugin to use it."
+#: class/api_service.php:554
+msgid "This site is still registered under the discontinued SitePulse Pro plugin. SitePulse registers it again by itself with its next site report, as soon as it can open the site's home page from the internet. Please try again after that."
 msgstr ""
 
 #. translators: %d: HTTP response code
-#: class/api_service.php:469
+#: class/api_service.php:559
 #, php-format
 msgid "SitePulse is temporarily unavailable (HTTP %d). Please try again in a few minutes."
 msgstr ""
 
 #. translators: %d: HTTP response code
-#: class/api_service.php:488
+#: class/api_service.php:578
 #, php-format
 msgid "SitePulse refused the request (HTTP %d)."
 msgstr ""
 
-#: class/api_service.php:686
-#: class/api_service.php:733
+#: class/api_service.php:902
+#: class/api_service.php:949
 msgid "External API data collection is disabled. If you want to enable it, please update your settings."
 msgstr ""
 
-#: class/api_service.php:714
+#: class/api_service.php:930
 msgid "An error occurred while preparing the vulnerability check"
 msgstr ""
 
-#: class/api_service.php:772
+#: class/api_service.php:988
 msgid "Could not connect to API server. Please try again later."
 msgstr ""
 
-#: class/api_service.php:848
+#: class/api_service.php:1064
 msgid "Vulnerability scan is pending. Please check back later."
 msgstr ""
 
-#: class/api_service.php:857
+#: class/api_service.php:1073
 msgid "Vulnerability scan results received."
 msgstr ""
 
 #. translators: %s: why the SitePulse API did not register the site
-#: class/api_service.php:887
+#: class/api_service.php:1103
 #, php-format
 msgid "This site is not registered with SitePulse yet: %s"
 msgstr ""
 
-#: class/api_service.php:888
+#: class/api_service.php:1104
 msgid "the API did not issue a license key."
 msgstr ""
 
-#: class/api_service.php:913
+#: class/api_service.php:1129
 msgid "External API is disabled. Enable it in Settings to use AI diagnostics."
 msgstr ""
 
-#: class/api_service.php:962
+#: class/api_service.php:1178
 msgid "An error occurred while requesting the AI diagnostic"
 msgstr ""
 
-#: class/api_service.php:979
+#: class/api_service.php:1195
 msgid "External API is disabled."
 msgstr ""
 
-#: class/api_service.php:994
+#: class/api_service.php:1210
 msgid "Previous AI diagnostic available."
 msgstr ""
 
-#: class/api_service.php:1003
+#: class/api_service.php:1219
 msgid "No AI diagnostic has been requested yet."
 msgstr ""
 
-#: class/api_service.php:1013
+#: class/api_service.php:1229
 msgid "AI diagnostic completed."
 msgstr ""
 
-#: class/api_service.php:1023
+#: class/api_service.php:1239
 msgid "Previous AI diagnostic failed. Request a new one."
 msgstr ""
 
-#: class/api_service.php:1167
+#: class/api_service.php:1383
 msgid "Could not connect to API server: "
 msgstr ""
 
-#: class/api_service.php:1206
+#: class/api_service.php:1422
 msgid "SitePulse sent an answer that could not be read. Please try again in a few minutes."
 msgstr ""
 
-#: class/api_service.php:1216
+#: class/api_service.php:1432
 msgid "An AI diagnosis of this site is already in progress."
 msgstr ""
 
 #. translators: %s: why the AI diagnosis failed
-#: class/api_service.php:1247
+#: class/api_service.php:1463
 #, php-format
 msgid "The AI diagnosis failed: %s"
 msgstr ""
 
-#: class/api_service.php:1248
+#: class/api_service.php:1464
 msgid "The AI diagnosis could not be completed."
 msgstr ""
 
@@ -663,8 +663,8 @@ msgstr ""
 #: class/backend.php:263
 #: class/monitoring.php:101
 #: class/onboarding.php:276
-#: class/remote_management.php:424
-#: class/remote_management.php:452
+#: class/remote_management.php:438
+#: class/remote_management.php:466
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
@@ -857,7 +857,7 @@ msgid "See exactly what makes this page slow"
 msgstr ""
 
 #: class/frontend.php:101
-#: loader.php:418
+#: loader.php:424
 msgid "Resume monitoring"
 msgstr ""
 
@@ -1187,59 +1187,63 @@ msgid "Page"
 msgstr ""
 
 #. translators: %s: why the check-in failed
-#: class/remote_management.php:317
+#: class/remote_management.php:323
 #, php-format
 msgid "Check-in with SitePulse failed: %s"
 msgstr ""
 
-#: class/remote_management.php:347
+#: class/remote_management.php:361
 msgid "Remote management turned on from the SitePulse dashboard."
 msgstr ""
 
-#: class/remote_management.php:347
+#: class/remote_management.php:361
 msgid "Remote management turned off."
 msgstr ""
 
-#: class/remote_management.php:433
+#: class/remote_management.php:447
 msgid "Remote management blocked on this site."
 msgstr ""
 
-#: class/remote_management.php:433
+#: class/remote_management.php:447
 msgid "Remote management unblocked on this site."
 msgstr ""
 
-#: class/remote_management.php:505
+#: class/remote_management.php:531
 msgid "This site was disconnected from its SitePulse accounts."
 msgstr ""
 
-#: class/remote_management.php:528
+#: class/remote_management.php:577
 msgid "That is not a SitePulse license. A license is five groups of four characters (0 to 9 and A to F) separated by dashes, such as 1A2B-3C4D-5E6F-7A8B-9C0D."
 msgstr ""
 
-#: class/remote_management.php:542
+#: class/remote_management.php:591
 msgid "The SitePulse license of this site was changed in its settings."
 msgstr ""
 
-#: class/remote_management.php:545
+#: class/remote_management.php:557
+msgid "SitePulse does not accept this site's key, and it could not check that this site runs on its domain. SitePulse must be able to open the site's home page over HTTPS from the internet, with no login, maintenance mode, page cache or firewall in front of it. Press Check connection again after that."
+msgstr ""
+
+#: class/remote_management.php:594
 msgid "The license was saved and the site checked in."
 msgstr ""
 
-#: class/remote_management.php:557
+#: class/remote_management.php:606
 msgid "SitePulse does not accept that license for this site, so it was not saved. Enter the license your SitePulse dashboard shows for this site."
 msgstr ""
 
 #. translators: %s: why the check-in failed
-#: class/remote_management.php:559
+#: class/remote_management.php:608
 #, php-format
 msgid "The license was not saved: SitePulse could not check it. %s"
 msgstr ""
 
-#: class/remote_management.php:603
+#: class/remote_management.php:652
 #: templates/backend/remote_connection.php:45
 msgid "Connection key"
 msgstr ""
 
-#: class/remote_management.php:689
+#: class/remote_management.php:738
 #: templates/backend/dashboard.php:1550
 #: templates/backend/dashboard.php:1595
 #: templates/backend/settings.php:38
@@ -1249,211 +1253,211 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: class/remote_management.php:690
+#: class/remote_management.php:739
 msgid "Off"
 msgstr ""
 
-#: class/remote_management.php:691
+#: class/remote_management.php:740
 msgid "Blocked"
 msgstr ""
 
-#: class/remote_management.php:692
+#: class/remote_management.php:741
 msgid "Connection problem"
 msgstr ""
 
-#: class/remote_management.php:693
+#: class/remote_management.php:742
 msgid "Unavailable"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/remote_management.php:704
-#: class/remote_management.php:772
+#: class/remote_management.php:753
+#: class/remote_management.php:821
 #: templates/easy/views/page-analysis.php:117
 #, php-format
 msgid "%s ago"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: class/remote_management.php:704
+#: class/remote_management.php:753
 msgid "Never"
 msgstr ""
 
-#: class/remote_management.php:727
+#: class/remote_management.php:776
 msgid "None. Install UpdraftPlus or BackWPup to back this site up from your SitePulse dashboard; updates work without one."
 msgstr ""
 
 #. translators: %s: backup plugin and its version
-#: class/remote_management.php:737
+#: class/remote_management.php:786
 #, php-format
 msgid "%s. Backups from your SitePulse dashboard need UpdraftPlus 1.26 or later."
 msgstr ""
 
 #. translators: %s: backup plugin and its version
-#: class/remote_management.php:739
+#: class/remote_management.php:788
 #, php-format
 msgid "%s. Backups from your SitePulse dashboard need BackWPup 5."
 msgstr ""
 
-#: class/remote_management.php:796
+#: class/remote_management.php:845
 msgid "Remote management is not available on multisite networks yet."
 msgstr ""
 
-#: class/remote_management.php:799
+#: class/remote_management.php:848
 msgid "Turn on PageSpeed & AI Reports (Cloud Services) to use remote management."
 msgstr ""
 
-#: class/remote_management.php:802
+#: class/remote_management.php:851
 msgid "Blocked: the SitePulse dashboard cannot see or manage the updates and backups of this site."
 msgstr ""
 
 #. translators: %s: why the check-in failed
-#: class/remote_management.php:811
+#: class/remote_management.php:860
 #, php-format
 msgid "The last check-in with SitePulse failed: %s"
 msgstr ""
 
-#: class/remote_management.php:813
+#: class/remote_management.php:862
 msgid "The last check-in with SitePulse failed. See the activity below."
 msgstr ""
 
-#: class/remote_management.php:820
+#: class/remote_management.php:869
 msgid "Active: your SitePulse dashboard manages the updates and backups of this site."
 msgstr ""
 
-#: class/remote_management.php:821
+#: class/remote_management.php:870
 msgid "Active: your SitePulse dashboard manages the updates of this site."
 msgstr ""
 
-#: class/remote_management.php:825
+#: class/remote_management.php:874
 msgid "Not managed yet. Get a connection key below and enter it in your SitePulse dashboard."
 msgstr ""
 
 #. translators: %s: name of a request from the SitePulse dashboard
-#: class/remote_management.php:906
+#: class/remote_management.php:955
 #, php-format
 msgid "Dashboard request started: %s."
 msgstr ""
 
-#: class/remote_management.php:934
+#: class/remote_management.php:983
 msgid "Remote management key replaced from the SitePulse dashboard."
 msgstr ""
 
 #. translators: %s: name of a request from the SitePulse dashboard
-#: class/remote_management.php:998
+#: class/remote_management.php:1047
 #, php-format
 msgid "Dashboard request done: %s."
 msgstr ""
 
 #. translators: 1: name of a request from the SitePulse dashboard, 2: error code
-#: class/remote_management.php:1000
+#: class/remote_management.php:1049
 #, php-format
 msgid "Dashboard request failed: %1$s (%2$s)."
 msgstr ""
 
-#: class/remote_management.php:1067
+#: class/remote_management.php:1116
 msgid "refresh the site inventory"
 msgstr ""
 
 #. translators: %s: what the backup saves: full, files or database
-#: class/remote_management.php:1069
+#: class/remote_management.php:1118
 #, php-format
 msgid "back up now (%s)"
 msgstr ""
 
-#: class/remote_management.php:1070
+#: class/remote_management.php:1119
 msgid "cancel the running backup"
 msgstr ""
 
 #. translators: %s: name of a backup preset
-#: class/remote_management.php:1072
+#: class/remote_management.php:1121
 #, php-format
 msgid "apply the backup preset \"%s\""
 msgstr ""
 
 #. translators: %s: WordPress version
-#: class/remote_management.php:1078
+#: class/remote_management.php:1127
 #, php-format
 msgid "update WordPress to %s"
 msgstr ""
 
-#: class/remote_management.php:1079
+#: class/remote_management.php:1128
 msgid "turn off WordPress auto-updates"
 msgstr ""
 
-#: class/remote_management.php:1079
+#: class/remote_management.php:1128
 msgid "turn on WordPress auto-updates"
 msgstr ""
 
 #. translators: %s: plugin file or theme folder
-#: class/remote_management.php:1081
+#: class/remote_management.php:1130
 #, php-format
 msgid "restore %s and the database from the backup taken before its update"
 msgstr ""
 
 #. translators: 1: plugin file or theme folder, 2: version
-#: class/remote_management.php:1083
+#: class/remote_management.php:1132
 #, php-format
 msgid "roll %1$s back to %2$s"
 msgstr ""
 
 #. translators: %s: why WordPress could not send the request, such as "cURL error 28: Operation timed out"
-#: class/remote_management.php:1181
+#: class/remote_management.php:1230
 #, php-format
 msgid "SitePulse could not be reached from this server (%s). Check that the server can reach api.sitepulse.me, then try again."
 msgstr ""
 
-#: class/remote_management.php:1184
+#: class/remote_management.php:1233
 msgid "SitePulse answered, but the answer was not signed for this site. Check the server's date and time, then try again."
 msgstr ""
 
-#: class/remote_management.php:1187
+#: class/remote_management.php:1236
 msgid "SitePulse's answer could not be understood. Please try again in a moment."
 msgstr ""
 
-#: class/remote_management.php:1190
+#: class/remote_management.php:1239
 msgid "SitePulse could not be reached. Please try again in a moment."
 msgstr ""
 
-#: class/remote_management.php:1198
+#: class/remote_management.php:1247
 msgid "SitePulse does not accept this site's key: the site's license or address no longer matches SitePulse's record for this domain. Enter the license your SitePulse dashboard shows for this site below, then press Check connection."
 msgstr ""
 
-#: class/remote_management.php:1199
+#: class/remote_management.php:1248
 msgid "SitePulse rejected the request because this server's clock is more than 5 minutes off. Fix the server's date and time, then try again."
 msgstr ""
 
-#: class/remote_management.php:1200
+#: class/remote_management.php:1249
 msgid "SitePulse had already received this request. Please try again."
 msgstr ""
 
-#: class/remote_management.php:1201
+#: class/remote_management.php:1250
 msgid "The request reached SitePulse without its signature headers: a proxy or firewall on this server strips them."
 msgstr ""
 
-#: class/remote_management.php:1202
+#: class/remote_management.php:1251
 msgid "SitePulse has blocked this site's license. Contact SitePulse support."
 msgstr ""
 
 #. translators: %d: HTTP status code, such as 503
-#: class/remote_management.php:1210
+#: class/remote_management.php:1259
 #, php-format
 msgid "SitePulse is having trouble right now (HTTP %d). Please try again in a few minutes."
 msgstr ""
 
 #. translators: %d: HTTP status code, 401 or 403
-#: class/remote_management.php:1214
+#: class/remote_management.php:1263
 #, php-format
 msgid "SitePulse refused this site's request (HTTP %d). Check the server's date and time, and that Cloud Services are on; if the site's address or license changed, disconnect and connect again."
 msgstr ""
 
 #. translators: %d: HTTP status code, 429
-#: class/remote_management.php:1218
+#: class/remote_management.php:1267
 #, php-format
 msgid "SitePulse asked this site to slow down (HTTP %d). Please try again in a minute."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: class/remote_management.php:1221
+#: class/remote_management.php:1270
 #, php-format
 msgid "SitePulse answered HTTP %d. Please try again in a moment."
 msgstr ""
@@ -1530,33 +1534,37 @@ msgstr ""
 msgid "External API data collection is disabled"
 msgstr ""
 
-#: loader.php:25
-msgid "SitePulse Pro is already active. SitePulse Free need to be deactivated."
+#: loader.php:26
+msgid "The SitePulse Pro plugin is discontinued, and SitePulse stays off while it is active. SitePulse Pro is now the dashboard at sitepulse.me, which works with this plugin: deactivate and delete SitePulse Pro to go on with SitePulse."
 msgstr ""
 
-#: loader.php:416
+#: loader.php:27
+msgid "Open Plugins"
+msgstr ""
+
+#: loader.php:422
 msgid "SitePulse monitoring is paused, so no performance data is being collected. Your settings and history are kept."
 msgstr ""
 
-#: loader.php:425
+#: loader.php:431
 msgid "SitePulse monitoring is paused. Both the Performance Monitor and External Requests tracker are disabled. Please enable them in the SitePulse dashboard to start tracking performance."
 msgstr ""
 
-#: loader.php:427
+#: loader.php:433
 msgid "SitePulse Performance Monitor is disabled. Please enable it in the SitePulse dashboard to start tracking performance."
 msgstr ""
 
-#: loader.php:429
+#: loader.php:435
 msgid "SitePulse External Requests tracker is disabled. Please enable it in the SitePulse dashboard to start tracking external connections."
 msgstr ""
 
 #. translators: %s: URL to onboarding page
-#: loader.php:467
+#: loader.php:473
 #, php-format
 msgid "Want to get started with SitePulse? Run the %s to configure the plugin."
 msgstr ""
 
-#: loader.php:468
+#: loader.php:474
 msgid "setup wizard"
 msgstr ""
 
@@ -3143,7 +3151,7 @@ msgid "Turn on Cloud Services so this site can connect to your SitePulse dashboa
 msgstr ""
 
 #: templates/backend/remote_connection.php:22
-msgid "This site has a SitePulse Pro license, so it already appears in the account that owns the license."
+msgid "SitePulse still knows this site by a SitePulse Pro license, and the SitePulse Pro plugin is discontinued. SitePulse registers the site again by itself with its next site report; after that, get a connection key here to connect it to your dashboard."
 msgstr ""
 
 #. translators: 1: plan name, 2: date

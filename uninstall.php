@@ -40,6 +40,7 @@ delete_option('sitepulse_remote_recovery_job');
 delete_option('sitepulse_remote_undone');
 delete_option('sitepulse_remote_activity');
 delete_option('sitepulse_remote_key');
+delete_option('sitepulse_registration_proof');
 delete_option('sitepulse_remote_connection');
 delete_option('sitepulse_admin_access');
 

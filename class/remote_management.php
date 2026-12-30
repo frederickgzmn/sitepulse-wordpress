@@ -280,8 +280,14 @@ class Sitepulse_Remote_Management {
 	/**
 	 * Check in with the API: report the site, then, while the dashboard manages the
 	 * site, run the commands, send the inventory when it is due and deliver events.
+	 *
+	 * @param bool $register_again False: a site whose key SitePulse refuses for the first time does
+	 *                             not send its site report at once to register again, as while the
+	 *                             administrator tries a license, which is kept only when accepted.
+	 *                             Anything else, such as the empty text do_action() passes when
+	 *                             the hook is fired by hand, leaves it on.
 	 */
-	public static function check_in() {
+	public static function check_in( $register_again = true ) {
 		if ( ! self::can_connect() ) {
 			self::unschedule();
 			return;
@@ -316,11 +322,19 @@ class Sitepulse_Remote_Management {
 				/* translators: %s: why the check-in failed */
 				self::log( sprintf( __( 'Check-in with SitePulse failed: %s', 'sitepulse' ), $reason ) );
 			}
+			$key_refused                 = 'invalid_signature' === $refusal && 'invalid_signature' !== $state['last_refusal'];
 			$state['last_error']         = $response->get_error_code();
 			$state['last_error_message'] = $reason;
 			$state['last_refusal']       = $refusal;
 			self::save_state( $state );
 			self::schedule_next( (int) $state['check_in_seconds'] );
+			// SitePulse refuses the site's key for the first time: the site sends its site report
+			// now, with the proof that registers it again, and checks in once more when that worked.
+			// Only when the refusal is new: a site that stays refused sends no extra report, and its
+			// scheduled site reports go on carrying the proof.
+			if ( false !== $register_again && $key_refused && self::registered_again() ) {
+				self::check_in();
+			}
 			return;
 		}
 
@@ -494,8 +508,20 @@ class Sitepulse_Remote_Management {
 			'disconnect' => 'connection/disconnect',
 		);
 		$response  = ( new Sitepulse_Remote_Client( self::signing_key() ) )->post( $endpoints[ $operation ], array() );
+		// SitePulse refuses the site's key: the license or the rotated key does not match its record
+		// for the domain (a cloned or restored site, a plugin installed again). The site sends its
+		// site report, with which the API registers it again once the site proves the request is
+		// its own, and the button is pressed once more.
+		$unproven = '';
+		if ( is_wp_error( $response ) && 'invalid_signature' === self::refusal( $response ) && self::registered_again( $unproven ) ) {
+			if ( 'key' === $operation ) {
+				self::check_in();
+			}
+			$response = ( new Sitepulse_Remote_Client( self::signing_key() ) )->post( $endpoints[ $operation ], array() );
+		}
 		if ( is_wp_error( $response ) ) {
-			$stored['error']      = self::connection_error_message( $response );
+			// Why the site could not register again says more than the refusal of its key.
+			$stored['error']      = '' !== $unproven ? $unproven : self::connection_error_message( $response );
 			$stored['error_code'] = self::refusal( $response );
 			return $stored;
 		}
@@ -511,8 +537,31 @@ class Sitepulse_Remote_Management {
 	}
 
 	/**
+	 * Send the site report with the proof that it comes from this site, which registers the site
+	 * again when the API knows its domain under another license, or holds a rotated key the site
+	 * no longer has (docs/remote-management.md, "Registering again without the license").
+	 *
+	 * @param string $unproven Set to why the site did not register again, for the administrator.
+	 * @return bool Whether the API accepts another key of the site now: it issued a license, or
+	 *              said which key signs from now on (the license, or the key made from the proof).
+	 */
+	private static function registered_again( &$unproven = '' ) {
+		$key    = self::signing_key();
+		$report = Sitepulse_Api_Service::send_website_data( true );
+		if ( ! empty( $report['remote_key_reset'] ) || self::signing_key() !== $key ) {
+			return true;
+		}
+
+		$unproven = empty( $report['success'] )
+			? (string) $report['message']
+			: __( 'SitePulse does not accept this site\'s key, and it could not check that this site runs on its domain. SitePulse must be able to open the site\'s home page over HTTPS from the internet, with no login, maintenance mode, page cache or firewall in front of it. Press Check connection again after that.', 'sitepulse' );
+		return false;
+	}
+
+	/**
 	 * Set the site's license from the connection box, for a site whose license no longer matches
-	 * SitePulse's record for its domain: such a site cannot disconnect or register again by itself.
+	 * SitePulse's record for its domain and that could not register again by itself (the API could
+	 * not open the site to check the registration).
 	 * The site checks in with the new license, without the key the dashboard may have rotated (it
 	 * was issued with the old license). The license is kept only when SitePulse accepts it: after a
 	 * refusal, the license, the key and the state go back to what they were, so a wrong license
@@ -535,7 +584,7 @@ class Sitepulse_Remote_Management {
 		}
 		update_option( 'sitepulse_license_key', $license, false );
 		delete_option( self::KEY_OPTION );
-		self::check_in();
+		self::check_in( false );
 
 		$state = self::state();
 		if ( '' === $state['last_error'] ) {

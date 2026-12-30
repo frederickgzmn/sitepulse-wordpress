@@ -68,6 +68,40 @@ class Sitepulse_Api_Service {
 	private const LAST_REQUEST_OPTION_KEY = 'sitepulse_last_api_request';
 
 	/**
+	 * Option that keeps the one-time token of a registration in flight, and the query argument
+	 * the SitePulse API opens on the site to see its digest (docs/remote-management.md,
+	 * "Registering again without the license"). An option and not a transient, so that it is
+	 * always a row in the database: the API's check arrives in another PHP process, which reads
+	 * that row and not an object cache that the processes may not share.
+	 *
+	 * @var string
+	 */
+	const REGISTRATION_PROOF_KEY = 'sitepulse_registration_proof';
+
+	/**
+	 * Option of the remote management key the dashboard rotated: Sitepulse_Remote_Management::KEY_OPTION,
+	 * named here because WP-Cron can load this class without that one.
+	 *
+	 * @var string
+	 */
+	const REMOTE_KEY_OPTION = 'sitepulse_remote_key';
+
+	/**
+	 * Option of the remote management state: Sitepulse_Remote_Management::STATE_OPTION, named here
+	 * for the same reason.
+	 *
+	 * @var string
+	 */
+	const REMOTE_STATE_OPTION = 'sitepulse_remote_state';
+
+	/**
+	 * Seconds a registration token is kept when its request never answers: 15 minutes.
+	 *
+	 * @var int
+	 */
+	const REGISTRATION_PROOF_TTL = 900;
+
+	/**
 	 * Base URL of the SitePulse API, without a trailing slash: SITEPULSE_API_BASE when it is an
 	 * http(s) URL, otherwise api.sitepulse.me.
 	 *
@@ -147,9 +181,14 @@ class Sitepulse_Api_Service {
 	/**
 	 * Send website data to the API endpoint
 	 *
-	 * @return array Response array with success status, message, and license number if available
+	 * @param bool $prove Send the proof that the request comes from this site although the site
+	 *                    holds a license: SitePulse has just refused the site's signing key.
+	 * @return array Response array with success status, message, and license number if available;
+	 *               'remote_key_reset' is true when the API said which key signs remote management
+	 *               requests from now on (the license, or the key made from the proof) and the
+	 *               stored rotated key was deleted or replaced accordingly.
 	 */
-	public static function send_website_data() {
+	public static function send_website_data( $prove = false ) {
 		try {
 			// Collect resources data (profiler stats)
 			$resources = self::get_resources_data();
@@ -199,8 +238,56 @@ class Sitepulse_Api_Service {
 				$payload_json = wp_json_encode( $payload );
 			}
 
+			// A site without its license proves that the registration comes from the site itself.
+			// So does a site whose last check-in SitePulse refused for its signing key although it
+			// holds a license: the license may be right and the key the dashboard rotated lost (a
+			// database restored from before the rotation, a plugin deleted and installed again, a
+			// copy of another site), and only a site that proves itself gets out of that.
+			$key_refused = self::remote_key_refused();
+			if ( empty( $license_key ) || $prove || $key_refused ) {
+				$payload['registration_proof'] = self::start_registration_proof();
+			}
+
 			// Send request to API
 			$response = self::make_api_request( $payload );
+
+			// The API knows this domain under another license, or as a site of the discontinued
+			// SitePulse Pro plugin: it registers the site again once the site proves the request is its own.
+			if ( ! isset( $payload['registration_proof'] ) && ! empty( $response['proof_required'] ) ) {
+				$payload['registration_proof'] = self::start_registration_proof();
+				$response                      = self::make_api_request( $payload );
+			}
+			unset( $response['proof_required'] );
+
+			if ( isset( $payload['registration_proof'] ) ) {
+				// The token was for this registration alone: stop answering for it.
+				self::end_registration_proof( $payload['registration_proof'] );
+
+				// The API says which key signs the site's remote management requests from now on, and
+				// only its word changes the key stored here: an API from before this answer never says
+				// so, and the key is kept. "license": the API holds no rotated key for this site, so
+				// one still stored here belongs to an earlier state of the site or to the site it was
+				// copied from. "proof": the site proved itself and the API replaced the key the
+				// dashboard had rotated by the one made from this request's proof, which only the
+				// site and the API know; the license, which a rotation is to keep from signing, does
+				// not sign again.
+				$signs = isset( $response['response']['remote_signing_key'] ) ? $response['response']['remote_signing_key'] : null;
+				if ( 'license' === $signs || 'proof' === $signs ) {
+					if ( 'proof' === $signs ) {
+						update_option( self::REMOTE_KEY_OPTION, self::proof_signing_key( $payload['registration_proof'] ), false );
+					} else {
+						delete_option( self::REMOTE_KEY_OPTION );
+					}
+					$response['remote_key_reset'] = true;
+
+					// A scheduled report got a refused site out: it checks in at once, so the dashboard
+					// has it back now and the next report is a plain one again. Once, and without
+					// another report whatever the answer; a caller that asked for the proof checks in itself.
+					if ( $key_refused && ! $prove && class_exists( 'Sitepulse_Remote_Management', false ) ) {
+						Sitepulse_Remote_Management::check_in( false );
+					}
+				}
+			}
 
 			// Fallback scheduling uses this timestamp to avoid duplicate successful sends.
 			if ( ! empty( $response['success'] ) ) {
@@ -338,10 +425,13 @@ class Sitepulse_Api_Service {
 
 		// Check if request was successful
 		if ( $response_code !== 200 ) {
+			$refusal = json_decode( $response_body, true );
+
 			return array(
 				'success' => false,
-				'message' => self::refusal_message( $response_code, json_decode( $response_body, true ) ),
+				'message' => self::refusal_message( $response_code, $refusal ),
 				'license_key' => null,
+				'proof_required' => self::is_proof_required( $refusal ),
 			);
 		}
 
@@ -461,7 +551,7 @@ class Sitepulse_Api_Service {
 			return __( 'This site has reached today\'s limit of free SitePulse requests. Please try again tomorrow.', 'sitepulse' );
 		}
 		if ( 409 === $code ) {
-			return __( 'This site has a SitePulse Pro license. Activate the SitePulse Pro plugin to use it.', 'sitepulse' );
+			return __( 'This site is still registered under the discontinued SitePulse Pro plugin. SitePulse registers it again by itself with its next site report, as soon as it can open the site\'s home page from the internet. Please try again after that.', 'sitepulse' );
 		}
 		if ( $code >= 500 ) {
 			return sprintf(
@@ -488,6 +578,132 @@ class Sitepulse_Api_Service {
 				__( 'SitePulse refused the request (HTTP %d).', 'sitepulse' ),
 				$code
 			);
+	}
+
+	/**
+	 * Whether the API refused a registration that the site's own proof would let through: the
+	 * domain is registered under another license, or as a site of the discontinued SitePulse Pro plugin.
+	 *
+	 * @param mixed $decoded The decoded refusal.
+	 * @return bool
+	 */
+	private static function is_proof_required( $decoded ) {
+		return is_array( $decoded )
+			&& isset( $decoded['error'] )
+			&& in_array( $decoded['error'], array( 'website_ownership_required', 'pro_endpoint_required' ), true );
+	}
+
+	/**
+	 * Whether SitePulse refused the signing key of the site's last remote management check-in.
+	 *
+	 * @return bool
+	 */
+	private static function remote_key_refused() {
+		$state = get_option( self::REMOTE_STATE_OPTION );
+
+		return is_array( $state ) && isset( $state['last_refusal'] ) && 'invalid_signature' === $state['last_refusal'];
+	}
+
+	/**
+	 * Start proving that a registration comes from this site: keep a one-time token and return
+	 * it. While it is kept, serve_registration_proof() answers the API's check with its digest.
+	 *
+	 * @return string The token to send as registration_proof.
+	 */
+	private static function start_registration_proof() {
+		$token = bin2hex( random_bytes( 32 ) );
+		update_option(
+			self::REGISTRATION_PROOF_KEY,
+			array(
+				'token'   => $token,
+				'expires' => time() + self::REGISTRATION_PROOF_TTL,
+			),
+			false
+		);
+
+		return $token;
+	}
+
+	/**
+	 * The remote management signing key made from a registration proof: the lower-case
+	 * hexadecimal HMAC-SHA256 of a fixed context, keyed with the token. The API makes the same key
+	 * (docs/remote-management.md, "Registering again without the license").
+	 *
+	 * @param string $token The token sent as registration_proof.
+	 * @return string
+	 */
+	private static function proof_signing_key( $token ) {
+		return hash_hmac( 'sha256', 'sitepulse-remote-signing-key-v1', $token );
+	}
+
+	/**
+	 * Stop answering for a registration that returned. A token another registration started in
+	 * the meantime is that registration's to remove.
+	 *
+	 * @param string $token The token start_registration_proof() returned.
+	 */
+	private static function end_registration_proof( $token ) {
+		$kept = get_option( self::REGISTRATION_PROOF_KEY );
+		if ( ! is_array( $kept ) || ! isset( $kept['token'] ) || $kept['token'] === $token ) {
+			delete_option( self::REGISTRATION_PROOF_KEY );
+		}
+	}
+
+	/**
+	 * What the SitePulse API must find on the site for the registration in flight: the SHA-256
+	 * digest of the kept token. The digest, not the token, so that reading this page while a
+	 * registration is in flight gives a bystander nothing to send.
+	 *
+	 * @return string The digest, or an empty string when the request does not ask for it or no token is kept.
+	 */
+	public static function registration_proof_digest() {
+		if ( ! isset( $_GET[ self::REGISTRATION_PROOF_KEY ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a public check that changes nothing.
+			return '';
+		}
+
+		// Read from the database, past the object cache: the registration runs in another PHP process
+		// (WP-Cron on the command line, another web server), and a persistent object cache that the
+		// two do not share would answer with no token, or with the token of an earlier registration.
+		global $wpdb;
+		$kept  = maybe_unserialize( $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s LIMIT 1", self::REGISTRATION_PROOF_KEY ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the cache is what this must not read.
+		$token = is_array( $kept ) && isset( $kept['token'], $kept['expires'] ) ? $kept['token'] : null;
+		if ( ! is_string( $token ) || 1 !== preg_match( '/\A[A-Za-z0-9_-]{32,128}\z/', $token ) || (int) $kept['expires'] < time() ) {
+			return '';
+		}
+
+		return hash( 'sha256', $token );
+	}
+
+	/**
+	 * Answer the SitePulse API's check of a registration in flight with the token's digest alone,
+	 * as plain text. Without a registration in flight the request goes on as for any other page,
+	 * except that page caches are told not to keep it.
+	 */
+	public static function serve_registration_proof() {
+		if ( ! isset( $_GET[ self::REGISTRATION_PROOF_KEY ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a public check that changes nothing.
+			return;
+		}
+
+		// No page cache or CDN may keep what this address answers: a kept home page would answer
+		// the API's check of a later registration, and a kept digest the check after that.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		if ( ! headers_sent() ) {
+			header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0' );
+		}
+
+		$digest = self::registration_proof_digest();
+		if ( '' === $digest ) {
+			return;
+		}
+
+		if ( ! headers_sent() ) {
+			header( 'Content-Type: text/plain; charset=utf-8' );
+		}
+
+		echo $digest; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a hexadecimal digest.
+		exit;
 	}
 
 	/**

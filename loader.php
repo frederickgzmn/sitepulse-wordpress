@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SitePulse - Performance Monitor and AI Diagnostics
  * Description:       SitePulse gives you real-time insights into your WordPress site’s performance, slow queries, and bottlenecks - so you can keep your site fast, healthy, and optimized.
- * Version:           1.5.2
+ * Version:           1.5.3
  * Author:            Frederic Guzman
  * Author URI:        https://www.nilbug.com
  * Text Domain:       sitepulse
@@ -16,13 +16,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Prevent to load this plugin if Pro version is active
+// SitePulse stays off while the discontinued SitePulse Pro plugin is active: both carry the same classes.
 if ( defined( 'SITEPULSE_PRO_IS_ACTIVE' ) && true === SITEPULSE_PRO_IS_ACTIVE ) {
-	// admin notice if SitePulse Pro is already active
+	// Tell the administrator what replaces SitePulse Pro and what to do.
 	add_action( 'admin_notices', function() {
 		?>
 		<div class="notice notice-error">
-			<p><?php printf( esc_html__( 'SitePulse Pro is already active. SitePulse Free need to be deactivated.', 'sitepulse' ) ); ?></p>
+			<p>
+				<?php esc_html_e( 'The SitePulse Pro plugin is discontinued, and SitePulse stays off while it is active. SitePulse Pro is now the dashboard at sitepulse.me, which works with this plugin: deactivate and delete SitePulse Pro to go on with SitePulse.', 'sitepulse' ); ?>
+				<a href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'Open Plugins', 'sitepulse' ); ?></a>
+			</p>
 		</div>
 		<?php
 	} );
@@ -40,7 +43,7 @@ if ( ! defined( 'SITEPULSE_STRESS_MODE' ) ) {
 	define( 'SITEPULSE_STRESS_MODE', false );
 }
 
-define( 'SITEPULSE_VERSION',               '1.5.2' );
+define( 'SITEPULSE_VERSION',               '1.5.3' );
 define( 'SITEPULSE_NAME',                  'SitePulse' );
 define( 'SITEPULSE_SLUG',                  'sitepulse' );
 define( 'SITEPULSE_PREFIX',                'wpsp' );
@@ -202,6 +205,9 @@ require_once SITEPULSE_CLASS_PATH . 'easy_mode.php';
 
 // Only load api_service, cron_manager, and cron_fallback when pro is not active.
 require_once SITEPULSE_CLASS_PATH . 'api_service.php';
+// While the site registers without its license, the SitePulse API opens the site to check that
+// the request was its own: answer that check before anything else loads.
+Sitepulse_Api_Service::serve_registration_proof();
 require_once SITEPULSE_PATH . 'inc/cron_manager.php';
 // Cron fallback runner — catches stale cron tasks and executes them non-blocking.
 require_once SITEPULSE_PATH . 'inc/cron_fallback.php';

@@ -4,7 +4,7 @@ Tags: performance, speed, optimization, monitoring, profiler
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ SitePulse is designed with privacy in mind and **does NOT collect**:
 - ❌ Customer or visitor information
 - ❌ Any personally identifiable information (PII)
 
+### 🪪 Registering the Site
+The first time Cloud Services run, the site registers with api.sitepulse.me and receives a license key. When the site registers without a key, with a key that api.sitepulse.me does not know for the site's address, or after api.sitepulse.me refused the key that signs the site's remote management requests (a new install, a reinstalled plugin, a restored or copied database, or a site that used the discontinued SitePulse Pro plugin), api.sitepulse.me opens the site's home address with `?sitepulse_registration_proof=1` to check that the request came from the site. The site answers with a one-time code for that registration alone, and with nothing else. The check needs a home page that the internet can open over HTTPS.
+
 ### 🔁 Remote Management
 While Cloud Services (PageSpeed & AI Reports) are on, the site checks in with api.sitepulse.me every hour, and every 5 minutes while remote management is on. A check-in sends the SitePulse and WordPress versions, which backup plugin is active, whether remote management is blocked on the site, how WP-Cron runs there: the address of wp-cron.php, whether WP-Cron is turned off and how long scheduled tasks have been waiting, and whether the site's own server can reach its wp-admin, as the plugin's hourly check found it: the HTTP status of wp-admin and the login page, how long they took, when it checked and, when they failed, why (a timeout, a connection error, an HTTP status or a PHP fatal error, with the first line of the error message, up to 200 characters).
 
@@ -202,6 +205,9 @@ Yes. Page Analysis works on any front-end address, including WooCommerce product
 = Is this a "Lite" version with limited features? =
 No. This is the Core version of SitePulse, a fully functional, unlimited performance monitor, and the features you see here will stay free forever. SitePulse Pro is the paid dashboard for managing many sites from one place.
 
+= I use the SitePulse Pro plugin. What happens to it? =
+The SitePulse Pro plugin is discontinued: SitePulse Pro is now the dashboard at sitepulse.me, and it works with this plugin. Deactivate and delete SitePulse Pro and activate SitePulse. SitePulse registers the site again by itself with its next site report, within six hours. After that, choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard.
+
 = How do I start a SitePulse Pro trial? =
 Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=pro-trial), then choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard. The Founders plan needs no card.
 
@@ -222,6 +228,13 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 ---
 
 == Changelog ==
+= 1.5.3 =
+* Fixed: SitePulse refused a site when its license key did not match SitePulse's record for the site's address (a copied or restored database, a cloned site, or a plugin installed again without its key). The site could not send reports or connect to the dashboard. Now the site proves that the request comes from its own address, and SitePulse registers it again by itself with the next site report.
+* Fixed: a site that used the discontinued SitePulse Pro plugin registers again in the same way.
+* Fixed: a site with the right license could stay refused for good when it no longer had the remote management key that the dashboard had replaced (a database restored from an older backup, a plugin deleted and installed again, a copy of another site). The site now proves itself with its next site report, at once when a check-in is refused for the first time, and remote management works again.
+* Changed: when "Get connection key" or "Check connection" is refused because of the license or the key, the site registers again at once and tries one more time. If that fails, the connection box says what SitePulse needs.
+* Changed: the messages about SitePulse Pro now say that the SitePulse Pro plugin is discontinued and that SitePulse Pro is the dashboard at sitepulse.me.
+
 = 1.5.2 =
 * Fixed: a fatal error on the site shows WordPress's "There has been a critical error on this website" page again, and recovery mode can start. With SitePulse active, visitors got a blank page instead.
 * Changed: the dashboard banner and the readme now point to SitePulse Pro, the paid dashboard, and its 14-day trial instead of an early-access waitlist.
