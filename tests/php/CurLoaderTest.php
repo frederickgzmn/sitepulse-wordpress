@@ -13,6 +13,12 @@ final class CurLoaderTest extends Sitepulse_Test_Case {
     public function test_fast_unstarted_and_nonresponse_callbacks_are_not_logged(): void {
         Sitepulse_CurLoader::init(); $this->capture('https://api.test', array(), .01); $this->capture('https://api.test', array(), 5, null, 'transport'); Sitepulse_CurLoader::capture(array(), 'response', 'Requests', array('timeout' => 15), 'https://api.test'); $this->assertSame(array(), Sitepulse_CurLoader::get_events());
     }
+    public function test_a_request_counts_as_slow_from_the_limit_itself_not_from_half_of_it(): void {
+        Sitepulse_CurLoader::init(); $this->assertSame(1, SITEPULSE_CURL_API_DEFAULT_THRESHOLD);
+        $this->capture('https://api.test/half', array(), .6); $this->capture('https://api.test/almost', array(), .9); $this->assertSame(array(), Sitepulse_CurLoader::get_events(), 'Under the limit of one second: rounding the time used to log these.');
+        $this->capture('https://api.test/at-the-limit', array(), 1); $this->capture('https://api.test/over', array(), 1.4); $events = Sitepulse_CurLoader::get_events();
+        $this->assertSame(array('https://api.test/at-the-limit', 'https://api.test/over'), array_column($events, 'url')); $this->assertGreaterThanOrEqual(1, $events[0]['elapsed']); $this->assertLessThan(1.4, $events[0]['elapsed'], 'The stored time is the measured time in seconds, as before.');
+    }
     public function test_slow_response_records_code_host_and_plugin_origin_skipping_core_frames(): void {
         Sitepulse_Test_WP::$plugins = array('demo/main.php' => array('Name' => 'Demo Service')); Sitepulse_CurLoader::init();
         $this->capture('https://api.test:8443/task', array(array('file' => ABSPATH . 'wp-includes/http.php', 'line' => 10), array('file' => WP_PLUGIN_DIR . '/demo/src/client.php', 'line' => 42)));

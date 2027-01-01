@@ -650,7 +650,7 @@ msgstr ""
 
 #: class/backend.php:248
 #: class/backend.php:249
-#: class/easy_mode.php:273
+#: class/easy_mode.php:274
 #: class/frontend.php:81
 #: templates/easy/partials/topbar.php:15
 #: templates/easy/views/home.php:22
@@ -659,14 +659,14 @@ msgstr ""
 
 #: class/backend.php:259
 #: class/backend.php:260
-#: class/easy_mode.php:279
+#: class/easy_mode.php:280
 #: templates/easy/views/page-analysis.php:22
 msgid "Page Analysis"
 msgstr ""
 
 #: class/backend.php:272
 #: class/backend.php:273
-#: class/easy_mode.php:291
+#: class/easy_mode.php:292
 #: templates/easy/views/performance.php:40
 #: templates/easy/views/resource-load.php:24
 msgid "Plugin Activity"
@@ -674,103 +674,103 @@ msgstr ""
 
 #: class/backend.php:285
 #: class/backend.php:286
-#: class/easy_mode.php:297
+#: class/easy_mode.php:298
 #: templates/backend/onboarding.php:80
 #: templates/easy/views/api-monitor.php:31
 #: templates/easy/views/home.php:49
-#: templates/easy/views/home.php:990
+#: templates/easy/views/home.php:996
 msgid "External Requests"
 msgstr ""
 
 #: class/backend.php:298
 #: class/backend.php:299
-#: class/easy_mode.php:321
+#: class/easy_mode.php:322
 #: templates/easy/layout.php:55
 #: templates/easy/views/settings.php:30
 msgid "Settings"
 msgstr ""
 
 #. translators: %s: theme name
-#: class/easy_mode.php:127
+#: class/easy_mode.php:128
 #, php-format
 msgid "Switched to %s mode."
 msgstr ""
 
-#: class/easy_mode.php:171
+#: class/easy_mode.php:172
 msgid "Clear all event and load data?"
 msgstr ""
 
-#: class/easy_mode.php:172
+#: class/easy_mode.php:173
 msgid "Are you sure you want to disable WordPress cron?"
 msgstr ""
 
-#: class/easy_mode.php:173
+#: class/easy_mode.php:174
 msgid "Are you sure you want to block all outgoing emails?"
 msgstr ""
 
-#: class/easy_mode.php:174
+#: class/easy_mode.php:175
 msgid "Clear all PHP error logs?"
 msgstr ""
 
-#: class/easy_mode.php:175
+#: class/easy_mode.php:176
 msgid "Saved!"
 msgstr ""
 
-#: class/easy_mode.php:176
+#: class/easy_mode.php:177
 msgid "Clearing…"
 msgstr ""
 
-#: class/easy_mode.php:177
+#: class/easy_mode.php:178
 msgid "Installing…"
 msgstr ""
 
-#: class/easy_mode.php:178
+#: class/easy_mode.php:179
 msgid "Installed!"
 msgstr ""
 
-#: class/easy_mode.php:179
+#: class/easy_mode.php:180
 msgid "An error occurred."
 msgstr ""
 
-#: class/easy_mode.php:180
+#: class/easy_mode.php:181
 msgid "Working…"
 msgstr ""
 
-#: class/easy_mode.php:285
+#: class/easy_mode.php:286
 #: templates/easy/views/insights.php:52
 #: templates/easy/views/insights.php:122
 #: templates/easy/views/performance.php:21
 msgid "Performance"
 msgstr ""
 
-#: class/easy_mode.php:303
+#: class/easy_mode.php:304
 msgid "PageSpeed"
 msgstr ""
 
-#: class/easy_mode.php:309
+#: class/easy_mode.php:310
 #: templates/easy/partials/pet-assistant.php:130
 #: templates/easy/views/home.php:250
 msgid "Security"
 msgstr ""
 
-#: class/easy_mode.php:315
+#: class/easy_mode.php:316
 msgid "Site Info"
 msgstr ""
 
-#: class/easy_mode.php:373
-#: class/easy_mode.php:391
+#: class/easy_mode.php:374
+#: class/easy_mode.php:411
 msgid "Permission denied"
 msgstr ""
 
-#: class/easy_mode.php:381
+#: class/easy_mode.php:382
 msgid "Error handler not found"
 msgstr ""
 
-#: class/easy_mode.php:396
+#: class/easy_mode.php:416
 msgid "Core plugin not found"
 msgstr ""
 
-#: class/easy_mode.php:409
+#: class/easy_mode.php:429
 msgid "Unable to update wp-config.php."
 msgstr ""
 
@@ -1134,6 +1134,10 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
+#: class/plugin.php:350
+msgid "SAVEQUERIES is set outside the line SitePulse can change in wp-config.php: by your host, by another plugin, or by a line written in another way. Change it there."
+msgstr ""
+
 #. translators: %s: why the check-in failed
 #: class/remote_management.php:335
 #, php-format
@@ -1247,7 +1251,7 @@ msgid "Remote management is not available on multisite networks yet."
 msgstr ""
 
 #: class/remote_management.php:858
-msgid "Turn on PageSpeed & AI Reports (Cloud Services) to use remote management."
+msgid "Turn on Cloud Services to use remote management."
 msgstr ""
 
 #: class/remote_management.php:861
@@ -1563,7 +1567,7 @@ msgid "PageSpeed and AI reports"
 msgstr ""
 
 #: templates/backend/onboarding.php:101
-msgid "Sends performance metrics (never content or personal data) to api.sitepulse.me for PageSpeed scores and AI recommendations."
+msgid "Sends technical data about this site to api.sitepulse.me for PageSpeed scores and AI recommendations. It never sends your content or your visitors' data. In the settings, this switch is named Cloud Services."
 msgstr ""
 
 #: templates/backend/onboarding.php:110
@@ -2083,7 +2087,7 @@ msgid "%d Google-recommended fixes below. Start with the first one."
 msgstr ""
 
 #: templates/easy/partials/pet-assistant.php:442
-msgid "No data yet. Average time to show data is 4-8 hours."
+msgid "No data yet. The first speed test can take some hours."
 msgstr ""
 
 #: templates/easy/partials/pet-assistant.php:451
@@ -2674,7 +2678,7 @@ msgid "Manage every site from one dashboard"
 msgstr ""
 
 #: templates/easy/views/home.php:590
-msgid "SitePulse Pro puts all your sites on one screen, with safe updates, backups and client reports. Connect this site and start a 14-day trial, with no card needed on Founders."
+msgid "SitePulse Pro puts all your sites on one screen, with safe updates, backups and client reports. Connect this site and start a 14-day trial."
 msgstr ""
 
 #: templates/easy/views/home.php:595
@@ -2761,7 +2765,7 @@ msgstr ""
 
 #: templates/easy/views/home.php:750
 #: templates/easy/views/insights.php:34
-msgid "Wait 4-8 hours for your first speed test result. The test is automatically performed every 24 hours."
+msgid "The first speed test can take some hours. After that, SitePulse tests your site about once a month."
 msgstr ""
 
 #: templates/easy/views/home.php:772
@@ -2829,45 +2833,53 @@ msgstr ""
 msgid "No slow queries detected"
 msgstr ""
 
-#: templates/easy/views/home.php:898
+#: templates/easy/views/home.php:896
+msgid "Query logging (SAVEQUERIES) is on. It adds a little work to every page load, so turn it off when you have what you need."
+msgstr ""
+
+#: templates/easy/views/home.php:897
+msgid "Turn off query logging"
+msgstr ""
+
+#: templates/easy/views/home.php:904
 msgid "Loading autoloaded options..."
 msgstr ""
 
-#: templates/easy/views/home.php:981
+#: templates/easy/views/home.php:987
 msgid "Speed Test Details"
 msgstr ""
 
-#: templates/easy/views/home.php:982
+#: templates/easy/views/home.php:988
 msgid "Speed scores & improvement tips"
 msgstr ""
 
 #. translators: %d: number of API events
-#: templates/easy/views/home.php:994
+#: templates/easy/views/home.php:1000
 #, php-format
 msgid "%d requests captured"
 msgstr ""
 
-#: templates/easy/views/home.php:1005
+#: templates/easy/views/home.php:1011
 msgid "Security Center"
 msgstr ""
 
 #. translators: %d: number of vulnerabilities
-#: templates/easy/views/home.php:1011
+#: templates/easy/views/home.php:1017
 #, php-format
 msgid "%d vulnerability found"
 msgid_plural "%d vulnerabilities found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/easy/views/home.php:1013
+#: templates/easy/views/home.php:1019
 msgid "Vulnerability scan in progress"
 msgstr ""
 
-#: templates/easy/views/home.php:1015
+#: templates/easy/views/home.php:1021
 msgid "No issues detected"
 msgstr ""
 
-#: templates/easy/views/home.php:1017
+#: templates/easy/views/home.php:1023
 msgid "Not scanned yet"
 msgstr ""
 

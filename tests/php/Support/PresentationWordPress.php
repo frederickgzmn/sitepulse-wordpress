@@ -42,8 +42,11 @@ function wp_http_validate_url($url) {
 }
 function get_locale() { return 'en_US'; }
 function load_textdomain($domain, $mofile, $locale = null) { Sitepulse_Test_WP::$textdomains[] = array($domain, $mofile); return true; }
-function wp_mail($to, $subject, $message, $headers = '', $attachments = array()) {
-    Sitepulse_Test_WP::$mail[] = compact('to', 'subject', 'message', 'headers', 'attachments'); return Sitepulse_Test_WP::$mail_result;
+// WordPress defines wp_mail() only after the plugins have loaded: a fixture can start without it.
+if (!in_array('wp_mail', $GLOBALS['sitepulse_test_omitted_wp_functions'] ?? array(), true)) {
+    function wp_mail($to, $subject, $message, $headers = '', $attachments = array()) {
+        Sitepulse_Test_WP::$mail[] = compact('to', 'subject', 'message', 'headers', 'attachments'); return Sitepulse_Test_WP::$mail_result;
+    }
 }
 
 function wp_strip_all_tags($text, $remove_breaks = false) { $text = strip_tags($text); return $remove_breaks ? trim(preg_replace("/\\s+/", " ", $text)) : trim($text); }

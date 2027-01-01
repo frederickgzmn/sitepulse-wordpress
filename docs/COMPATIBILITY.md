@@ -36,6 +36,7 @@ Do not add Veloria requests to the test suites: an outage there must not fail CI
 - **Classes:** do not autoload another plugin's class to inspect it. See the `WP_List_Table` entry in [KNOWN_DEFECTS.md](KNOWN_DEFECTS.md).
 - **Other plugins' code:** check that it is present before calling it, and handle it being absent or too old.
 - **Handlers:** pass errors and exceptions on to the handler that was there before.
+- **Mail after a fatal error:** `Sitepulse_Error_Handler::send_deferred_notification()` loads WordPress's `pluggable.php` only in the shutdown function, when the request is over. Never load it earlier: a plugin that defines its own `wp_mail()` or another pluggable function would collide with WordPress's. Test a change there on a real site with a plugin that breaks while it loads: the email, WordPress's critical error page and WordPress's recovery email must all arrive.
 
 ## To investigate
 

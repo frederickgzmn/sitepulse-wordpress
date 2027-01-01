@@ -64,6 +64,37 @@ final class PluginTest extends Sitepulse_Test_Case {
         $this->assertTrue($this->plugin->sp_set_savequeries(true, true)['changed']);
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     * @dataProvider constantsSetElsewhere
+     */
+    public function test_savequeries_set_outside_the_config_line_is_reported_and_the_file_left_alone($constant, $enable): void {
+        define('SAVEQUERIES', $constant);
+        $original = "<?php\n// The host sets SAVEQUERIES in a file of its own.\nrequire_once(ABSPATH . 'wp-settings.php');\n";
+        file_put_contents(ABSPATH . 'wp-config.php', $original);
+        $result = $this->plugin->sp_set_savequeries($enable);
+        $this->assertFalse($result['success']); $this->assertSame('defined_elsewhere', $result['error']); $this->assertStringContainsString('SAVEQUERIES is set outside', $result['message']);
+        $this->assertSame($original, file_get_contents(ABSPATH . 'wp-config.php')); $this->assertSame(array(), $GLOBALS['wp_filesystem']->writes);
+        $this->assertSame(array(ABSPATH . 'wp-config.php'), glob(ABSPATH . 'wp-config*'), 'No backup either.');
+    }
+
+    public static function constantsSetElsewhere(): array {
+        return array('on elsewhere, asked to turn off' => array(true, false), 'off elsewhere, asked to turn on' => array(false, true));
+    }
+
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function test_savequeries_line_in_the_config_is_changed_while_the_constant_is_on(): void {
+        define('SAVEQUERIES', true);
+        file_put_contents(ABSPATH . 'wp-config.php', "<?php\ndefine( 'SAVEQUERIES', true );\nrequire_once(ABSPATH . 'wp-settings.php');\n");
+        $result = $this->plugin->sp_set_savequeries(false);
+        $this->assertTrue($result['success']); $this->assertTrue($result['changed']); $this->assertTrue($result['previous']);
+        $this->assertStringContainsString("define('SAVEQUERIES', false);", file_get_contents(ABSPATH . 'wp-config.php'));
+    }
+
     public static function filesystemFailures(): array {
         return array_map(function ($error) { return array($error); }, array('not_readable', 'not_writable', 'read_failed', 'backup_failed', 'write_failed', 'rename_failed'));
     }

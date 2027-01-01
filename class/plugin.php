@@ -294,6 +294,11 @@ class Sitepulse_Plugin extends Sitepulse_Setup {
      *
      * @param bool $enable Set true to enable SAVEQUERIES, false to disable.
      * @param bool $force  If true, rewrite even if existing value matches.
+     *
+     * Only a plain define('SAVEQUERIES', true|false) line of wp-config.php is changed. When the
+     * constant is set and the file has no such line, the answer is the error 'defined_elsewhere'
+     * and the file is left alone.
+     *
      * @return array       ['success'=>bool, 'changed'=>bool, 'previous'=>bool|null, 'new'=>bool, 'backup'=>string|null, 'message'=>string, 'error'=>string|null]
      */
     public function sp_set_savequeries( bool $enable, bool $force = false ): array {
@@ -335,6 +340,14 @@ class Sitepulse_Plugin extends Sitepulse_Setup {
         }
         if ( $has_define ) {
             $prev_value = ( strtolower( $m[2] ) === 'true' );
+        }
+
+        // The constant is set, but not by a line this function can change: another file sets it
+        // (the host's configuration, a plugin such as Query Monitor), or wp-config.php writes it in
+        // another way. One more define() would change nothing or raise a PHP warning on every
+        // request, so nothing is written.
+        if ( ! $has_define && defined( 'SAVEQUERIES' ) ) {
+            return [ 'success' => false, 'error' => 'defined_elsewhere', 'message' => __( 'SAVEQUERIES is set outside the line SitePulse can change in wp-config.php: by your host, by another plugin, or by a line written in another way. Change it there.', 'sitepulse' ) ];
         }
 
         // If nothing to change and not forcing, return no-op

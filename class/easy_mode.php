@@ -42,6 +42,7 @@ class Sitepulse_Easy_Mode {
 		add_action( 'wp_ajax_sitepulse_toggle_theme', array( __CLASS__, 'ajax_toggle_theme' ) );
 		add_action( 'wp_ajax_sitepulse_clear_error_log', array( __CLASS__, 'ajax_clear_error_log' ) );
 		add_action( 'wp_ajax_sitepulse_enable_savequeries', array( __CLASS__, 'ajax_enable_savequeries' ) );
+		add_action( 'wp_ajax_sitepulse_disable_savequeries', array( __CLASS__, 'ajax_disable_savequeries' ) );
 	}
 
 	/**
@@ -385,6 +386,25 @@ class Sitepulse_Easy_Mode {
 	 * AJAX: Enable SAVEQUERIES in wp-config.php
 	 */
 	public static function ajax_enable_savequeries() {
+		self::set_savequeries( true );
+	}
+
+	/**
+	 * AJAX: Turn SAVEQUERIES off again in wp-config.php
+	 */
+	public static function ajax_disable_savequeries() {
+		self::set_savequeries( false );
+	}
+
+	/**
+	 * Turn WordPress's query log (SAVEQUERIES) on or off for the "Database & Speed Checks" card,
+	 * and answer the AJAX request. Both directions pass the same checks: the nonce, the
+	 * capability, and those of Sitepulse_Plugin::sp_set_savequeries() (wp-config.php can be read
+	 * and written, and the constant is not set somewhere SitePulse cannot change).
+	 *
+	 * @param bool $enable True to turn the query log on, false to turn it off.
+	 */
+	private static function set_savequeries( $enable ) {
 		check_ajax_referer( 'wp_rest', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -401,7 +421,7 @@ class Sitepulse_Easy_Mode {
 		WP_Filesystem();
 
 		$plugin = new Sitepulse_Plugin();
-		$result = $plugin->sp_set_savequeries( true );
+		$result = $plugin->sp_set_savequeries( $enable );
 
 		if ( ! empty( $result['success'] ) ) {
 			wp_send_json_success( $result );

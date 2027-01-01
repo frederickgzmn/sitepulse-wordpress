@@ -58,7 +58,7 @@ final class EasyModeTest extends Sitepulse_Test_Case {
         $_POST['nonce'] = 'nonce-wp_rest'; Sitepulse_Test_WP::$capabilities['manage_options'] = false;
         $response = $this->ajaxResponse(array('Sitepulse_Easy_Mode', $handler)); $this->assertFalse($response->success); $this->assertSame(array(), Sitepulse_Test_WP::$user_meta);
     }
-    public static function mutatingHandlers(): array { return array(array('ajax_toggle_mode'), array('ajax_toggle_theme'), array('ajax_clear_error_log'), array('ajax_enable_savequeries')); }
+    public static function mutatingHandlers(): array { return array(array('ajax_toggle_mode'), array('ajax_toggle_theme'), array('ajax_clear_error_log'), array('ajax_enable_savequeries'), array('ajax_disable_savequeries')); }
     public function test_invalid_nonce_prevents_preference_writes(): void {
         $_POST['nonce'] = 'invalid';
         try { Sitepulse_Easy_Mode::ajax_toggle_mode(); $this->fail('Expected nonce rejection'); } catch (Sitepulse_Test_Die $error) { $this->assertSame(array(), Sitepulse_Test_WP::$user_meta); }

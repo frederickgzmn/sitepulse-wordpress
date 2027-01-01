@@ -55,7 +55,8 @@ class Sitepulse_CurLoader {
         $code = is_wp_error($response) ? 0 : (int) wp_remote_retrieve_response_code($response);
         $trace = $args['_wshp_trace'] ?? [];
 
-        if (round($elapsed) >= $threshold) {
+        // Compare the measured time itself: rounding it first logged a request from half a second on.
+        if ($elapsed >= $threshold) {
             $origin = self::identify_origin($trace);
 
             // Fallback: if backtrace could not identify the source, try URL patterns

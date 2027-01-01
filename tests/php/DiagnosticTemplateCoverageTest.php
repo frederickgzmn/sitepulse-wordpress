@@ -285,6 +285,15 @@ final class DiagnosticTemplateCoverageTest extends Sitepulse_Test_Case {
         $this->assertSame($active, strpos($html, 'sp-troubleshoot-disable') !== false);
     }
 
+    public function test_the_query_log_card_offers_to_turn_it_off_only_while_it_is_on(): void {
+        $on = $this->render('easy/views/home.php', array('slow_queries' => array('success' => true, 'results' => array())));
+        $this->assertStringContainsString('sp-disable-savequeries', $on); $this->assertStringContainsString('Turn off query logging', $on); $this->assertStringNotContainsString('sp-enable-savequeries', $on);
+        $with_results = $this->render('easy/views/home.php', array('slow_queries' => array('success' => true, 'results' => array(array('sql' => 'SELECT 1', 'time_ms' => 120.0, 'caller' => 'demo')))));
+        $this->assertStringContainsString('sp-disable-savequeries', $with_results);
+        $off = $this->render('easy/views/home.php', array('slow_queries' => array('success' => false, 'error' => 'savequeries_disabled', 'message' => 'Enable query monitoring', 'results' => array())));
+        $this->assertStringNotContainsString('sp-disable-savequeries', $off); $this->assertStringContainsString('sp-enable-savequeries', $off);
+    }
+
     public function test_a_failed_query_check_is_not_reported_as_a_clean_scan(): void {
         $html = $this->render('easy/views/home.php', array('slow_queries' => array('success' => false, 'error' => 'query_failed', 'message' => 'Query history unavailable', 'results' => array())));
         $this->assertStringContainsString('Query history unavailable', $html);

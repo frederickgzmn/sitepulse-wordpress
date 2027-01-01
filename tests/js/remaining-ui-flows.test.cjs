@@ -30,7 +30,7 @@ const easyGlobals = { SitePulseEasy: {
 } };
 for (const [selector, expectedRequests] of [
   ['sp-wizard-restart-btn', 1], ['sp-easy-clear-data', 2],
-  ['sp-clear-profiler-btn', 1], ['sp-clear-curl-btn', 1], ['sp-clear-error-log-btn', 1], ['sp-enable-savequeries', 1]
+  ['sp-clear-profiler-btn', 1], ['sp-clear-curl-btn', 1], ['sp-clear-error-log-btn', 1], ['sp-enable-savequeries', 1], ['sp-disable-savequeries', 1]
 ]) {
   test(`Easy Mode ${selector} navigates only after its successful server responses`, async t => {
     const { $, network, navigation, clock } = await browser(t, {

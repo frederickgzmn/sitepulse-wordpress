@@ -536,26 +536,28 @@
    * SAVEQUERIES Toggle
    * ====================================================== */
   function initSaveQueriesToggle() {
-    $(document).on('click', '.sp-enable-savequeries', function (e) {
+    // One card turns the query log on (.sp-enable-savequeries) and off again (.sp-disable-savequeries).
+    $(document).on('click', '.sp-enable-savequeries, .sp-disable-savequeries', function (e) {
       e.preventDefault();
-      if (!confirm('Enable SAVEQUERIES in wp-config.php? This is required for SQL monitoring but can have a small performance impact on very high-traffic sites.')) return;
-
       var $btn = $(this);
+      var enable = $btn.hasClass('sp-enable-savequeries');
+      if (!confirm(enable ? 'Enable SAVEQUERIES in wp-config.php? This is required for SQL monitoring but can have a small performance impact on very high-traffic sites.' : 'Turn off query logging (SAVEQUERIES) in wp-config.php? SitePulse then stops collecting slow database queries.')) return;
+
       var originalHtml = $btn.html();
-      $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status"></span> ' + (SP.i18n.working || 'Enabling...'));
+      $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status"></span> ' + (SP.i18n.working || (enable ? 'Enabling...' : 'Turning off...')));
 
       $.ajax({
         url: SP.ajax_url,
         method: 'POST',
         data: {
-          action: 'sitepulse_enable_savequeries',
+          action: enable ? 'sitepulse_enable_savequeries' : 'sitepulse_disable_savequeries',
           nonce: SP.nonce
         }
       }).done(function (res) {
         if (res.success) {
           window.location.reload();
         } else {
-          alert('Failed to enable: ' + (res.data.message || 'Unknown error'));
+          alert((enable ? 'Failed to enable: ' : 'Failed to turn off: ') + (res.data.message || 'Unknown error'));
           $btn.prop('disabled', false).html(originalHtml);
         }
       }).fail(function () {

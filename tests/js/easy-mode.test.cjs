@@ -286,6 +286,36 @@ test('declining SAVEQUERIES does not write to the server', async t => {
   assert.equal($('.sp-enable-savequeries').prop('disabled'), false);
 });
 
+test('turning query logging off asks first, then calls its own action', async t => {
+  const { $, network, dialogs, navigation, clock } = await setup(t, '<button class="sp-disable-savequeries">Turn off query logging</button>');
+  dialogs.answer = false;
+  $('.sp-disable-savequeries').trigger('click');
+  assert.match(dialogs.confirmations[0], /Turn off query logging/);
+  assert.equal(network.ajax.length, 0);
+  assert.equal($('.sp-disable-savequeries').prop('disabled'), false);
+  dialogs.answer = true;
+  navigation.expected = 1;
+  $('.sp-disable-savequeries').trigger('click');
+  assert.equal($('.sp-disable-savequeries').prop('disabled'), true);
+  assert.match($('.sp-disable-savequeries').text(), /Turning off/);
+  assert.deepEqual(Object.fromEntries(new URLSearchParams(network.ajax[0].body)), { action: 'sitepulse_disable_savequeries', nonce: 'nonce-easy' });
+  network.ajax[0].respond({ success: true, data: { changed: true } });
+  await clock.advance(0);
+  assert.equal(navigation.attempts, 1);
+});
+
+for (const status of [200, 500]) {
+  test(`a refused turn-off of query logging (HTTP ${status}) says why and gives the button back`, async t => {
+    const { $, network, dialogs } = await setup(t, '<button class="sp-disable-savequeries"><strong>Turn off query logging</strong></button>');
+    $('.sp-disable-savequeries').trigger('click');
+    network.ajax[0].respond({ success: false, data: { message: 'SAVEQUERIES is set outside the line SitePulse can change' } }, status);
+    assert.equal($('.sp-disable-savequeries').prop('disabled'), false);
+    assert.equal($('.sp-disable-savequeries strong').text(), 'Turn off query logging');
+    assert.equal(dialogs.alerts.length, 1);
+    if (status === 200) assert.equal(dialogs.alerts[0], 'Failed to turn off: SAVEQUERIES is set outside the line SitePulse can change');
+  });
+}
+
 for (const [status, hidden] of [[200, true], [500, false]]) {
   test(`dismissing the getting-started checklist hides it and ${hidden ? 'stays hidden' : 'comes back if saving fails'} (HTTP ${status})`, async t => {
     const { $, network, flush } = await setup(t, '<div class="sp-getting-started"><button class="sp-getting-started-dismiss">×</button><p>Steps</p></div>');

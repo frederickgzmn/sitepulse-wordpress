@@ -89,6 +89,14 @@ class Sitepulse_Error_Handler {
 	private static $exception_logged = false;
 
 	/**
+	 * The fatal error whose notification waits for the end of the request, because WordPress
+	 * had not loaded wp_mail() when the error was reported: its data and its type for the subject.
+	 *
+	 * @var array|null
+	 */
+	private static $deferred_notification = null;
+
+	/**
 	 * Initialize the error handler
 	 */
 	public static function init() {
@@ -288,12 +296,9 @@ class Sitepulse_Error_Handler {
 	public static function handle_shutdown() {
 		$error = error_get_last();
 
-		// The uncaught exception behind this fatal error was logged, with its trace, when it was thrown.
-		if ( self::$exception_logged ) {
-			return;
-		}
-
-		if ( $error !== null && in_array( $error['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR ), true ) ) {
+		// The uncaught exception behind this fatal error was logged, with its trace, when it was
+		// thrown: only an error nothing has logged yet is logged here.
+		if ( ! self::$exception_logged && $error !== null && in_array( $error['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_RECOVERABLE_ERROR ), true ) ) {
 			// Capture call stack for fatal errors
 			$call_stack = self::get_call_stack();
 			
@@ -311,6 +316,70 @@ class Sitepulse_Error_Handler {
 			self::log_error( $error_data );
 
 			self::send_error_notification( $error_data, 'Fatal Error' );
+		}
+
+		self::send_deferred_notification( $error );
+	}
+
+	/**
+	 * Send the notification of a fatal error that was reported before WordPress loaded wp_mail().
+	 *
+	 * WordPress loads its pluggable functions, wp_mail() among them, after all plugins. A plugin
+	 * that breaks while it loads (the usual case after a bad update) ends every request before
+	 * that, so no later request of the broken site could send the email either. WordPress sends
+	 * its own recovery mode email in that state by loading pluggable.php first
+	 * (WP_Recovery_Mode::handle_error()), and this does the same, under these rules:
+	 *
+	 * - Only here, when the request is over. Loaded earlier, WordPress's wp_mail() would collide
+	 *   with a plugin that defines its own. WordPress registers its fatal error handler before
+	 *   any plugin, so its error page and its recovery email are done when this runs.
+	 * - Not on a page that WordPress or SitePulse loads to test code (the plugin and theme
+	 *   editors, the check after an update): WordPress's own handler does nothing there either.
+	 * - Not after PHP ran out of memory or time: loading more code could fail the same way,
+	 *   inside this shutdown function, and the shutdown functions of other plugins would not run.
+	 * - Pause Outgoing Emails puts its hooks in place on `init`, which this request never
+	 *   reached: they are put in place first. Without the settings class nothing is sent.
+	 * - One try for each request, and the hourly limit of send_error_notification() is checked
+	 *   before anything is loaded and again before the email leaves.
+	 * - Whatever a half-loaded site throws while the email is prepared stays here. The error is
+	 *   in SitePulse's log either way.
+	 *
+	 * @param array|null $error The error PHP reports for this request, from error_get_last().
+	 */
+	private static function send_deferred_notification( $error ) {
+		if ( null === self::$deferred_notification ) {
+			return;
+		}
+
+		list( $error_data, $error_type ) = self::$deferred_notification;
+		self::$deferred_notification     = null;
+
+		if ( defined( 'WP_SANDBOX_SCRAPING' ) && WP_SANDBOX_SCRAPING ) {
+			return;
+		}
+
+		if ( is_array( $error ) && preg_match( '/^(Allowed memory size|Out of memory|Maximum execution time)/', (string) $error['message'] ) ) {
+			return;
+		}
+
+		if ( ! class_exists( 'Sitepulse_Settings' ) ) {
+			return;
+		}
+
+		try {
+			$pluggable = ABSPATH . WPINC . '/pluggable.php';
+			if ( ! function_exists( 'wp_mail' ) && is_readable( $pluggable ) ) {
+				require_once $pluggable;
+			}
+
+			Sitepulse_Settings::getInstance()->maybe_apply_settings();
+
+			if ( function_exists( 'wp_mail' ) ) {
+				self::send_error_notification( $error_data, $error_type );
+			}
+		} catch ( Throwable $failure ) {
+			// Nothing to add: the error that was to be reported is already in the log.
+			return;
 		}
 	}
 
@@ -352,10 +421,8 @@ class Sitepulse_Error_Handler {
 		// Get recovery email address
 		$recovery_email = self::get_recovery_email();
 
-		// Skip if no email is configured, or if WordPress has not loaded wp_mail() yet: it comes
-		// after the plugins, so an error while a plugin loads cannot be mailed from here. Calling
-		// it anyway would replace the error being reported with one in this file.
-		if ( empty( $recovery_email ) || ! is_email( $recovery_email ) || ! function_exists( 'wp_mail' ) ) {
+		// Skip if no email is configured
+		if ( empty( $recovery_email ) || ! is_email( $recovery_email ) ) {
 			return;
 		}
 
@@ -365,6 +432,17 @@ class Sitepulse_Error_Handler {
 
 		if ( ( $current_time - $last_notification ) < self::NOTIFICATION_COOLDOWN ) {
 			return; // Too soon since last notification
+		}
+
+		// WordPress has not loaded wp_mail() yet: it comes after the plugins, so an error while a
+		// plugin loads cannot be mailed from here. Calling it anyway would replace the error being
+		// reported with one in this file. The first such error of the request waits for
+		// send_deferred_notification(), which runs when the request is over.
+		if ( ! function_exists( 'wp_mail' ) ) {
+			if ( null === self::$deferred_notification ) {
+				self::$deferred_notification = array( $error_data, $error_type );
+			}
+			return;
 		}
 
 		// Update last notification timestamp

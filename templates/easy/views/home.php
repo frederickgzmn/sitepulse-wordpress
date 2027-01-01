@@ -587,7 +587,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="sp-promo-banner sp-mb-24">
 	<div class="sp-promo-content">
 		<h3><?php echo esc_html__( 'Manage every site from one dashboard', 'sitepulse' ); ?></h3>
-		<p><?php echo esc_html__( 'SitePulse Pro puts all your sites on one screen, with safe updates, backups and client reports. Connect this site and start a 14-day trial, with no card needed on Founders.', 'sitepulse' ); ?></p>
+		<p><?php echo esc_html__( 'SitePulse Pro puts all your sites on one screen, with safe updates, backups and client reports. Connect this site and start a 14-day trial.', 'sitepulse' ); ?></p>
 	</div>
 	<div class="sp-promo-action">
 		<a href="https://sitepulse.me/pricing/?utm_source=sitepulse-plugin&amp;utm_medium=banner-simple&amp;utm_campaign=pro-trial" target="_blank" class="sp-btn-early-access sp-pulse">
@@ -747,7 +747,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="sp-empty sp-flex sp-flex-col sp-items-center sp-justify-center" style="padding:32px 20px; height: 100%; min-height: 200px;">
 					<div class="sp-empty-icon"><span class="dashicons dashicons-image-filter" style="color:var(--sp-neutral);"></span></div>
 					<p class="sp-empty-title"><?php echo esc_html__( 'No Speed Data Yet', 'sitepulse' ); ?></p>
-					<p class="sp-empty-desc"><?php echo esc_html__( 'Wait 4-8 hours for your first speed test result. The test is automatically performed every 24 hours.', 'sitepulse' ); ?></p>
+					<p class="sp-empty-desc"><?php echo esc_html__( 'The first speed test can take some hours. After that, SitePulse tests your site about once a month.', 'sitepulse' ); ?></p>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -889,6 +889,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<div class="sp-empty" style="padding:20px;">
 						<div class="sp-empty-icon"><span class="dashicons dashicons-yes-alt" style="color:var(--sp-success);"></span></div>
 						<p class="sp-empty-title"><?php echo esc_html__( 'No slow queries detected', 'sitepulse' ); ?></p>
+					</div>
+				<?php endif; ?>
+				<?php if ( $sp_slow_query_success ) : ?>
+					<div class="sp-flex sp-items-center sp-gap-8" style="padding:12px 20px; border-top:1px solid var(--sp-border); justify-content:space-between; flex-wrap:wrap;">
+						<p class="sp-text-xs sp-text-muted sp-mb-0"><?php echo esc_html__( 'Query logging (SAVEQUERIES) is on. It adds a little work to every page load, so turn it off when you have what you need.', 'sitepulse' ); ?></p>
+						<button type="button" class="sp-btn sp-btn-sm sp-btn-outline sp-disable-savequeries"><?php echo esc_html__( 'Turn off query logging', 'sitepulse' ); ?></button>
 					</div>
 				<?php endif; ?>
 			</div>

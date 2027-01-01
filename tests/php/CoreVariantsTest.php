@@ -30,7 +30,7 @@ final class CoreVariantsTest extends Sitepulse_Test_Case {
         $result = $this->runVariant(array('mode' => 'missing_class', 'exclude_classes' => array($class), 'handler' => $handler));
         $this->assertFalse($result['success']); $this->assertSame($message, $result['data']['message']);
     }
-    public static function absentIntegrations(): array { return array(array('ajax_clear_error_log', 'Sitepulse_Error_Handler', 'Error handler not found'), array('ajax_enable_savequeries', 'Sitepulse_Plugin', 'Core plugin not found')); }
+    public static function absentIntegrations(): array { return array(array('ajax_clear_error_log', 'Sitepulse_Error_Handler', 'Error handler not found'), array('ajax_enable_savequeries', 'Sitepulse_Plugin', 'Core plugin not found'), array('ajax_disable_savequeries', 'Sitepulse_Plugin', 'Core plugin not found')); }
     public function test_plugin_profiler_gracefully_handles_missing_timing_engine(): void { $this->assertSame(array(), $this->runVariant(array('mode' => 'missing_profiler', 'exclude_classes' => array('Sitepulse_Profiler')))); }
     public function test_plugin_inventory_api_is_loaded_on_demand_before_collection(): void {
         $result = $this->runVariant(array('mode' => 'plugin_inventory_lazy_load', 'exclude_functions' => array('get_plugins')));

@@ -42,6 +42,51 @@ final class ErrorHandlerVariantsTest extends Sitepulse_Test_Case {
         $this->assertStringContainsString('Uncaught RuntimeException: Given back', $data['last']['message']);
         $this->assertSame(1, $data['log']['total_count']); $this->assertSame('Uncaught Exception', $data['log']['errors'][0]['type']); $this->assertCount(1, $data['mail']);
     }
+    /** A request that ends while WordPress loads the plugins, before it has defined wp_mail(). */
+    private function beforeWpMail($error, array $input = array(), array $ini = array()): array {
+        $result = sitepulse_test_subprocess($this, __DIR__ . '/fixtures/error-handler-variants.php', array('mode' => 'before_wp_mail', 'error' => $error, 'exclude_functions' => array('wp_mail')) + $input, $ini);
+        $data = json_decode($result['output'], true); $this->assertIsArray($data, $result['output'] . $result['error']);
+        return $data + array('status' => $result['status']);
+    }
+    /** @dataProvider loadTimeFatals */
+    public function test_fatal_error_while_plugins_load_is_mailed_when_the_request_is_over($error, $subject, $type): void {
+        $data = $this->beforeWpMail($error); $this->assertSame(255, $data['status']);
+        $this->assertCount(1, $data['mail'], 'WordPress defines wp_mail() after the plugins: the email used to be dropped.');
+        $this->assertSame('recovery@example.test', $data['mail'][0]['to']); $this->assertStringContainsString($subject, $data['mail'][0]['subject']);
+        $this->assertSame(1, $data['log']['total_count'], 'Logged once.'); $this->assertSame($type, $data['log']['errors'][0]['type']);
+        $this->assertSame($data['now'], $data['notified_at'], 'The hourly limit counts from this email.'); $this->assertFalse($data['paused']);
+        $this->assertContains($data['last']['type'], array(E_ERROR, E_COMPILE_ERROR), 'The request still ends with the fatal error WordPress reads.');
+    }
+    public static function loadTimeFatals(): array { return array('a fatal error PHP reports at shutdown' => array('compile', 'Fatal Error', 'Compile Error'), 'an uncaught exception' => array('exception', 'PHP Exception', 'Uncaught Exception')); }
+    /** @dataProvider heldBackNotifications */
+    public function test_fatal_error_while_plugins_load_sends_nothing_when_it_must_not(array $input, $loads_wp_mail, $why, $error = 'compile'): void {
+        $data = $this->beforeWpMail($error, $input, 'memory' === $error ? array('memory_limit' => '256M') : array()); $this->assertSame(255, $data['status']);
+        $this->assertSame(array(), $data['mail'], $why); $this->assertSame($loads_wp_mail, $data['wp_mail_loaded'], $why);
+        $this->assertSame(1, $data['log']['total_count'], 'The error is in the log either way.'); $this->assertTrue($data['log']['errors'][0]['is_fatal']);
+        $this->assertSame(1, count($data['log']['errors']), 'Nothing that happened while the email was prepared is logged as a new error.');
+    }
+    public static function heldBackNotifications(): array {
+        return array(
+            'Pause Outgoing Emails is on' => array(array('paused' => true), true, 'Its hooks go in on init, which the request never reached: they are put in place before the email.'),
+            'an email went out less than an hour ago' => array(array('cooldown' => true), false, 'Within the hourly limit nothing is loaded at all.'),
+            'a page WordPress loads to test code' => array(array('scraping' => true), false, 'WordPress reports this error to the person who edits the code.'),
+            'PHP ran out of memory' => array(array(), false, 'Loading more code could fail the same way.', 'memory'),
+            'the settings class did not load' => array(array('exclude_classes' => array('Sitepulse_Settings')), false, 'Without it SitePulse cannot tell whether outgoing email is paused.'),
+            'pluggable.php cannot be read' => array(array('no_pluggable' => true), false, 'There is no wp_mail() to call.'),
+            'sending throws on the half-loaded site' => array(array('mail_throws' => true), true, 'The exception stays inside the shutdown function.'),
+        );
+    }
+    public function test_pause_outgoing_emails_is_in_place_before_a_late_notification(): void {
+        $data = $this->beforeWpMail('compile', array('paused' => true)); $this->assertNotFalse($data['paused']); $this->assertSame(array(), $data['mail']);
+    }
+    public function test_only_the_first_fatal_error_of_a_request_waits_for_its_end(): void {
+        $data = $this->beforeWpMail('two_errors'); $this->assertSame(255, $data['status']);
+        $this->assertCount(1, $data['mail']); $this->assertStringContainsString('First error of the request', $data['mail'][0]['message']); $this->assertSame(2, $data['log']['total_count']);
+    }
+    public function test_waiting_notification_uses_the_wp_mail_wordpress_loaded_meanwhile(): void {
+        $data = $this->beforeWpMail('wordpress_loaded_wp_mail'); $this->assertSame(0, $data['status']);
+        $this->assertCount(1, $data['mail']); $this->assertStringContainsString('Reported before wp_mail() existed', $data['mail'][0]['message']);
+    }
     public function test_shutdown_without_error_does_not_log_or_notify(): void {
         $result = $this->variant('shutdown_without_error'); $this->assertSame(0, $result['status']); $data = json_decode($result['output'], true); $this->assertFalse($data['log']); $this->assertSame(array(), $data['mail']);
     }
