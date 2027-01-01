@@ -855,7 +855,7 @@ class Sitepulse_Remote_Management {
 			return array( 'unavailable', __( 'Remote management is not available on multisite networks yet.', 'sitepulse' ) );
 		}
 		if ( ! self::cloud_services_enabled() ) {
-			return array( 'unavailable', __( 'Turn on PageSpeed & AI Reports (Cloud Services) to use remote management.', 'sitepulse' ) );
+			return array( 'unavailable', __( 'Turn on Cloud Services to use remote management.', 'sitepulse' ) );
 		}
 		if ( self::is_blocked() ) {
 			return array( 'blocked', __( 'Blocked: the SitePulse dashboard cannot see or manage the updates and backups of this site.', 'sitepulse' ) );

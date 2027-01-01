@@ -23,7 +23,7 @@ Activate it, visit a few pages as you normally would, then open **SitePulse → 
 
 | Dashboard | Performance Overview | Onboarding Wizard |
 | --- | :---: | :---: |
-| ![Real-time Admin Dashboard](https://ps.w.org/sitepulse/assets/screenshot-1.png) | ![Simple Performance Overview](https://ps.w.org/sitepulse/assets/screenshot-2.png) | ![Interactive Setup Wizard](https://ps.w.org/sitepulse/assets/screenshot-5.png) |
+| ![Real-time Admin Dashboard](https://ps.w.org/sitepulse/assets/screenshot-1.png) | ![Performance Overview](https://ps.w.org/sitepulse/assets/screenshot-2.png) | ![Interactive Setup Wizard](https://ps.w.org/sitepulse/assets/screenshot-5.png) |
 
 More views — including Plugin Activity, settings, and Page Analysis — are available in the [PluginTests report](https://plugintests.com/plugins/wporg/sitepulse/latest) and on [WordPress.org](https://wordpress.org/plugins/sitepulse/#screenshots).
 
@@ -38,16 +38,16 @@ More views — including Plugin Activity, settings, and Page Analysis — are av
 
 ### External Request Monitoring
 
-* Tracks every outbound HTTP/cURL call — payments, email, analytics, licensing — with response times.
+* Records slow outbound HTTP/cURL calls — payments, email, analytics, licensing — with response times.
 * Flags slow third-party services and shows exactly which endpoints are slow, including HTTP status codes.
 * Configurable slow-request threshold.
 
 ### Site Health & Stability
 
-* **Automatic fatal-error detection** with instant email notifications.
-* PHP error/warning/notice tracking with automatic cleanup and recovery-mode access.
+* **Automatic fatal-error detection** with an email to the address you set, at most once an hour.
+* A log of PHP fatal errors and warnings with automatic cleanup. WordPress's recovery mode keeps working.
 * Cron job management plus a non-blocking fallback runner for stale tasks.
-* Per-plugin memory and CPU usage tracking.
+* Per-plugin memory usage tracking.
 
 ### Smart Experience
 
@@ -55,11 +55,11 @@ More views — including Plugin Activity, settings, and Page Analysis — are av
 * **One guided dashboard** — a health score, a getting-started checklist and plain-English tips, in light or dark (saved per user), with hook-level detail under *Plugin Activity*.
 * **2-step onboarding wizard** that ends with a real check-up of your homepage.
 * **Admin bar widget** for quick metrics, page analysis and pausing monitoring from anywhere.
-* **Google PageSpeed Insights & AI diagnostics** as optional cloud features.
+* **Google PageSpeed Insights & AI diagnostics** as cloud features: on by default, and you can turn them off.
 
 ## Measured Footprint
 
-Independently verified by [PluginTests.com](https://plugintests.com/plugins/wporg/sitepulse/latest) on WordPress 7.0.2 / PHP 8.1.12:
+Independently verified by [PluginTests.com](https://plugintests.com/plugins/wporg/sitepulse/latest) on WordPress 7.0.2 / PHP 8.1.12. This run is from an earlier SitePulse release.
 
 | Metric | Result |
 | --- | --- |
@@ -108,27 +108,27 @@ The Performance Monitor, External Requests tracker, and Plugin Profiler can each
 
 ## Privacy First
 
-Core monitoring runs **100% locally** — hook timings, plugin profiling, HTTP tracking, and error logs never leave your installation.
+Local monitoring runs on your site: hook timings, plugin profiling, request tracking and error logs.
 
-Cloud features (PageSpeed reports, AI diagnostics) are **optional, off by default**, and connect to `api.sitepulse.me`. When enabled they send **only performance metrics**: plugin names/versions/slugs, hook execution times, memory usage, request URLs without query strings, response times, and your site domain. They **never send** names, emails, passwords, IPs, user content, database content, visitor data, or anything PII.
+Cloud features (PageSpeed, AI reports, vulnerability checks and remote management) use `api.sitepulse.me`. **Cloud Services is on by default** and can be turned off in the settings. The plugin sends technical data: the site address and name, the server's IP address, versions, speed data, slow external requests and error counts. While remote management is on, it also sends PHP fatal errors (the first line of the message, the file and the line). It does not send visitor data, content or passwords.
 
-You can preview exactly what would be sent before enabling anything, disable it all anytime, and the plugin keeps working fully locally without it. No data is sold or shared with third parties.
+You can turn Cloud Services off at any time in the settings. The local features keep working. No data is sold. `readme.txt` has the full list of what is sent and when.
 
 Full details: [sitepulse.me/privacy](https://sitepulse.me/privacy/)
 
 ## FAQ
 
 **Does SitePulse slow my site down?**
-No. It's built to be lightweight and runs asynchronously — see the measured footprint above. Profiling is optional and toggleable at any time.
+It adds a small amount of work, because it measures each page that WordPress builds — see the measured footprint above. Each tracker is optional, and you can pause monitoring from the toolbar at any time.
 
 **Does it work with WooCommerce or multisite?**
-Yes. SitePulse tracks any page or post type, including WooCommerce product pages and multisite environments.
+Yes. SitePulse works on any page or post type, also on WooCommerce pages. It also runs on a multisite network. A site of a network cannot connect to the SitePulse dashboard yet.
 
 **Is this a "Lite" version with limited features?**
 No. This is the full Core version — a complete, unlimited performance monitor. Core features are **free forever**.
 
 **What is SitePulse Pro?**
-The paid dashboard at [sitepulse.me](https://sitepulse.me/pricing/). It works with this free plugin, with nothing extra to install: get a connection key under **SitePulse → Settings → Remote Management** and add the site to your dashboard to manage all your sites in one place, with safe updates, backup monitoring, client reports and alerts. It comes with a 14-day trial, and the Founders plan needs no card.
+The paid dashboard at [sitepulse.me](https://sitepulse.me/pricing/). It works with this free plugin, so there is no second plugin to install. In WordPress, open **SitePulse → Settings → Remote Management**, get a connection key and add the site to the dashboard. Every plan has a 14-day trial, and a card or PayPal is required.
 
 ## Support
 
@@ -136,7 +136,7 @@ This is a developer's portal for SitePulse and should not be used for support. P
 
 ## Reporting bugs
 
-If you find an issue, [let us know here](https://github.com/frederickgzmn/sitepulse/issues/new)! Including the following makes bugs much easier to fix:
+If you find an issue, [let us know here](https://github.com/frederickgzmn/sitepulse-wordpress/issues/new)! Including the following makes bugs much easier to fix:
 
 * WordPress version, PHP version, and active plugin list
 * Steps to reproduce
@@ -146,10 +146,10 @@ If you find an issue, [let us know here](https://github.com/frederickgzmn/sitepu
 
 Anyone is welcome to contribute to SitePulse. There is no build step required — the assets ship pre-built.
 
-Within your WordPress installation, navigate to `wp-content/plugins` and clone the repository:
+Within your WordPress installation, navigate to `wp-content/plugins` and clone the repository. The folder name must be `sitepulse`, so that WordPress loads it like the released plugin:
 
 ```bash
-git clone https://github.com/frederickgzmn/sitepulse.git
+git clone https://github.com/frederickgzmn/sitepulse-wordpress.git sitepulse
 cd sitepulse
 ```
 
@@ -158,7 +158,7 @@ Then activate **SitePulse** from wp-admin. For a disposable test environment, th
 There are various ways you can contribute:
 
 * ⭐ [Leave a review](https://wordpress.org/plugins/sitepulse/reviews/) on WordPress.org
-* 🐛 [Raise an issue](https://github.com/frederickgzmn/sitepulse/issues) on GitHub
+* 🐛 [Raise an issue](https://github.com/frederickgzmn/sitepulse-wordpress/issues) on GitHub
 * 🔀 Send us a Pull Request with bug fixes and/or new features
 * 🌍 Translate SitePulse into your language ([instructions](https://developer.wordpress.org/plugins/internationalization/how-to-internationalize-your-plugin/))
 
@@ -166,12 +166,12 @@ There are various ways you can contribute:
 
 | | Minimum | Tested up to |
 | --- | --- | --- |
-| WordPress | 5.5 | 7.0 |
-| PHP | 7.4 | 8.1 |
+| WordPress | 5.5 | 7.1 |
+| PHP | 7.4 | 8.5, the newest version in the automatic tests |
 
 ## Development tests
 
-Install test dependencies with `composer install` and `npm ci`, then run `composer test` for PHP and `npm test` for JavaScript. Tests use an isolated WordPress harness and jsdom; they do not access the local site's database or external APIs. See [the testing guide](tests/README.md) for requirements, coverage, focused runs, and runtime-check limitations.
+Install test dependencies with `composer install` and `npm ci`, then run `composer test` for PHP and `npm test` for JavaScript. Tests use an isolated WordPress harness and jsdom; they do not access the local site's database or external APIs. See [the testing guide](docs/README.md) for requirements, coverage, focused runs, and runtime-check limitations, and [the development guide](docs/DEVELOPMENT.md) for the commands and the architecture.
 
 Run `XDEBUG_MODE=coverage composer test:coverage` (Xdebug 3 required) and `npm run test:coverage` to enforce 100% executable-line coverage. PHP templates, loader, and uninstall are included. Branch and function coverage are reported separately.
 

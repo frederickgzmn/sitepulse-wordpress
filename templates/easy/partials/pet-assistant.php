@@ -439,7 +439,7 @@ switch ( $dr_view ) {
 		} else {
 			$dr_page_recs[] = [
 				'icon' => '🔍',
-				'text' => __( 'No data yet. Average time to show data is 4-8 hours.', 'sitepulse' ),
+				'text' => __( 'No data yet. The first speed test can take some hours.', 'sitepulse' ),
 			];
 		}
 		break;

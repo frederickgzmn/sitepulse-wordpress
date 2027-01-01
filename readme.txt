@@ -12,17 +12,25 @@ Find and fix what slows your WordPress site. Real-time performance monitoring, p
 
 == Description ==
 
-**SitePulse** tells you **exactly what slows your site** and **what to do about it**, directly from your WordPress dashboard.
-Activate it, and within seconds you will see which plugins are heavy, which external calls are slow, and how to make your site faster.
+**SitePulse shows what slows your WordPress site and what to do about it.** Activate it, run the first check-up, and see which plugins, theme code and outside services use the most time.
 
-### 🚀 Key Features
+* **Find slow plugins:** see the time that each plugin adds to a page load, for the last 24 hours.
+* **Analyze any page:** enter the address of a product, a post or your shop and get clear findings.
+* **See slow external requests:** find the outside services that make your visitors wait.
+* **Catch PHP errors:** keep a log of recent errors and get an email after a fatal error.
+* **Get PageSpeed and AI reports:** optional cloud features. They are on by default, and you can turn them off in the settings.
+* **Check for known vulnerabilities:** compare WordPress, your active plugins and your theme with a public security database.
+* **One dashboard:** a health score, a checklist to get started and tips in plain words. Technical details are under Plugin Activity.
+
+These features are free. You do not need an account.
+
+### 🚀 Features in Detail
 
 **🚀Stop Guessing Why Your Site is Slow**
-- 🚀 **AI Diagnostic** – Get instant insights into what's slowing down your site with AI-powered diagnostics
-- ⚡ **Real-Time Performance Dashboard** – See live load-time metrics, Core Web Vitals, and performance trends at a glance
-- 📊 **Health Score System** – Get a composite health score based on load time, TTFB, error rates, plugin count, memory usage, and CPU utilization
+- 🚀 **AI Diagnostic** – Get an AI report on what slows your site down, with recommendations
+- ⚡ **Performance Dashboard** – See load-time figures for the last 24 hours, and Core Web Vitals from your PageSpeed report
+- 📊 **Health Score System** – Get one health score based on load time, plugin activity, external requests, memory usage, the number of plugins and errors
 - 🔎 **Page Analysis** – Paste any address (a product, post, archive, your shop or search results) and see exactly which plugins, theme code and external requests slow that page down, with plain-English fixes. Start it from the toolbar on any page with "Analyze this page".
-- 📈 **Trend Analysis** – Track performance metrics over time to spot issues before they become critical
 
 **🔍Identify Heavy Plugins Instantly**
 - 🔍 **Slow Plugin Profiler** – Instantly detect which plugins are bottlenecks and how much time they consume
@@ -31,39 +39,37 @@ Activate it, and within seconds you will see which plugins are heavy, which exte
 - 🏆 **Performance Rankings** – Sort plugins and hooks by execution time to focus on what matters most
 
 **API & External Service Monitoring**
-- 🌐 **API Request Tracker** – Monitor all external API calls (payments, analytics, social media, etc.) with response times
-- ⚠️ **Slow API Detection** – Get alerts when third-party services are slowing down your site
+- 🌐 **External Request Log** – Records slow external calls (payments, analytics, social media, etc.) with their response times
+- ⚠️ **Slow API Detection** – See when third-party services are slowing down your site
 - 📍 **URL & Response Code Tracking** – See exactly which endpoints are slow and their HTTP status codes
 
 **Site Health & Stability**
-- 🚨 **Automatic Fatal Error Detection** – Get instant email notifications when critical errors occur
-- 📋 **Comprehensive Error Logs** – Track all PHP errors, warnings, and notices with automatic cleanup
-- 🔄 **Recovery Mode Access** – Safe access to fix critical issues without being locked out of your site
-- 💾 **Error Statistics** – View error trends and identify recurring issues
+- 🚨 **Automatic Fatal Error Detection** – Get an email at the address you set when a fatal error occurs, at most once an hour
+- 📋 **Error Log** – Records PHP fatal errors (kept for two days) and warnings (kept for one hour), with automatic cleanup
+- 🔄 **Works with Recovery Mode** – SitePulse leaves WordPress's critical error page and recovery email in place, so you can still get back into a broken site
+- 💾 **Error Counts** – See how many fatal errors and warnings were logged recently
 
 **Server & Resource Management**
-- 💾 **Memory Usage Monitoring** – Track server memory consumption and identify memory hogs
-- ⚙️ **CPU & System Resource Tracking** – Monitor system resource usage in real-time
-- 🔧 **Cron Job Spam Prevention** – Automatically disable excessive scheduled tasks during high-traffic periods
-- 📊 **Plugin Count Analysis** – Get recommendations on how many plugins are optimal for your setup
+- 💾 **Memory Usage Monitoring** – See how much memory each page load uses and which plugins use the most
+- 🔧 **Pause Background Tasks** – Stop WP-Cron from starting on page loads, with one switch
+- 📊 **Plugin Count Score** – A score that goes down as the number of active plugins grows
 
 **Smart Features**
 - 🎨 **One guided dashboard** – A health score, a getting-started checklist and plain-English tips, in light or dark, with hook-level detail under Plugin Activity
-- 🧠 **AI-Powered Diagnostics** – Get AI recommendations for performance optimization (coming soon)
+- 🧠 **AI-Powered Diagnostics** – Get AI recommendations for performance optimization
 - 🎯 **Google PageSpeed Integration** – Built-in PageSpeed Insights reports with actionable recommendations
-- 📧 **Email Alerts** – Customizable alerts for critical errors with team member management
+- 📧 **Email Alerts** – One email address for fatal error alerts
 - ✅ **Smart Onboarding** – A two-step setup that ends with a real check-up of your homepage
 
 **Developer-Friendly**
 - 👨‍💻 **Advanced Profiler Data** – Hook-level metrics and detailed execution analysis for developers
-- 🔐 **Privacy-First Design** – Runs 100% locally with optional external features you control
+- 🔐 **Privacy You Control** – Monitoring runs on your site. Cloud features are on by default, and you can turn them off at any time
 - 📱 **Admin Bar Widget** – Quick access to performance metrics from anywhere in WordPress
 
 **Customization & Control**
 - 🎚️ **Toggle Features On/Off** – Enable or disable monitoring features as needed
 - ⏸️ **Pause Monitoring** – Stop measuring page loads from the toolbar without deactivating; settings and history are kept
-- 🔐 **Optional External API** – Use PageSpeed and AI features completely optional—disable anytime without affecting core monitoring
-- 📊 **Custom Reporting** – View detailed reports filtered by date, plugin, hook, or error type
+- 🔐 **Cloud Services Are Optional** – Turn off PageSpeed, AI reports and the other cloud features at any time; local monitoring keeps working
 - 🛡️ **Email Blocking** – Block outgoing emails during testing or prevent email spam
 
 **Security**
@@ -79,9 +85,10 @@ SitePulse Pro is the paid dashboard at sitepulse.me. It works with this free plu
 * **Safe updates:** a backup first, then one update at a time, each checked on key pages and rolled back when it breaks them.
 * **Backups:** schedules and recent backups from UpdraftPlus or BackWPup, with warnings for missing or overdue ones.
 * **One timeline per site:** updates, page speed and PHP fatal errors in one history.
-* **Client reports and alerts:** monthly reports, and alerts by email, Slack or webhook when an update or backup fails or a site slows down.
+* **Visual monitoring:** screenshots of your monitored pages, compared before and after a safe update.
+* **Client reports and alerts:** monthly reports, alerts in Slack and summaries by email.
 
-Start a 14-day trial. The Founders plan needs no card.
+Every plan starts with a 14-day trial. A card or PayPal is required, and you get a reminder before the first payment.
 
 👉 **[Start a SitePulse Pro trial](https://sitepulse.me/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=pro-trial)**
 
@@ -89,39 +96,43 @@ Start a 14-day trial. The Founders plan needs no card.
 
 == External Services & Data Privacy ==
 
-**SitePulse** uses an external service to provide enhanced features including PageSpeed analysis and AI-powered diagnostics.
+**SitePulse** measures your site locally. It also uses an external service, **api.sitepulse.me**, for its cloud features. These are controlled by one setting, **Cloud Services**. **Cloud Services is on by default**, and you can turn it off at any time under SitePulse → Settings. Local monitoring keeps working without it.
 
 ### 🔗 External Service Integration
 SitePulse communicates with **api.sitepulse.me** (operated by the plugin developer) to provide:
 - **PageSpeed Reports** – Google PageSpeed Insights analysis with performance scores, Core Web Vitals metrics, and page screenshots
 - **AI Diagnostic Reports** – AI-powered performance analysis and optimization recommendations
+- **Vulnerability Checks** – a comparison of WordPress, your active plugins and your theme with a database of known vulnerabilities
 - **Remote Management (optional)** – lets your SitePulse dashboard show this site's backups (UpdraftPlus or BackWPup) and its plugin, theme and WordPress updates, and start, cancel or set up its backups. It stays off until you turn it on for the site in your SitePulse dashboard, and you can block it in SitePulse's settings.
 
-### 📊 What Data is Collected?
-To provide these enhanced features, SitePulse sends **only performance-related metrics** to the external API:
-- Plugin names, versions, and slugs installed on your site
-- WordPress hook execution times and memory usage
-- API request URLs and response times
-- Site domain name
-- Performance statistics and load times
+### 📊 What Data is Sent?
+While Cloud Services is on, SitePulse sends **technical data about the site** to api.sitepulse.me:
+- The site address and the site name
+- The IP address of the server that hosts the site
+- The WordPress version, the active theme, and the names, versions and slugs of the active plugins
+- The time and memory that plugins and WordPress hooks used in the last 24 hours
+- Slow external requests: their full addresses and response times
+- Whether WP-Cron is late, and the number of errors in SitePulse's error log
+- The site's SitePulse license key, which identifies the site
 
-### 🔒 What Data is NOT Collected?
-SitePulse is designed with privacy in mind and **does NOT collect**:
-- ❌ Personal user data (names, emails, passwords, IP addresses)
-- ❌ User content (posts, pages, comments, custom data)
-- ❌ Database content or sensitive information
-- ❌ Customer or visitor information
-- ❌ Any personally identifiable information (PII)
+### 🔒 What Data is NOT Sent?
+SitePulse **does NOT send**:
+- ❌ Personal data of your users, customers or visitors (names, email addresses, passwords, visitors' IP addresses)
+- ❌ Content (posts, pages, comments, orders, custom data)
+- ❌ Database content, backup files or storage logins
+
+The server's own IP address is sent, as listed above. Please note: the text of an error message comes from the plugin or theme that caused the error. In rare cases, a plugin can write personal data in its own error message.
 
 ### 🪪 Registering the Site
 The first time Cloud Services run, the site registers with api.sitepulse.me and receives a license key. When the site registers without a key, with a key that api.sitepulse.me does not know for the site's address, or after api.sitepulse.me refused the key that signs the site's remote management requests (a new install, a reinstalled plugin, a restored or copied database, or a site that used the discontinued SitePulse Pro plugin), api.sitepulse.me opens the site's home address with `?sitepulse_registration_proof=1` to check that the request came from the site. The site answers with a one-time code for that registration alone, and with nothing else. The check needs a home page that the internet can open over HTTPS.
 
 ### 🔁 Remote Management
-While Cloud Services (PageSpeed & AI Reports) are on, the site checks in with api.sitepulse.me every hour, and every 5 minutes while remote management is on. A check-in sends the SitePulse and WordPress versions, which backup plugin is active, whether remote management is blocked on the site, how WP-Cron runs there: the address of wp-cron.php, whether WP-Cron is turned off and how long scheduled tasks have been waiting, and whether the site's own server can reach its wp-admin, as the plugin's hourly check found it: the HTTP status of wp-admin and the login page, how long they took, when it checked and, when they failed, why (a timeout, a connection error, an HTTP status or a PHP fatal error, with the first line of the error message, up to 200 characters).
+While Cloud Services are on, the site checks in with api.sitepulse.me every hour, and every 5 minutes while remote management is on. A check-in sends the SitePulse and WordPress versions, which backup plugin is active, whether remote management is blocked on the site, how WP-Cron runs there: the address of wp-cron.php, whether WP-Cron is turned off and how long scheduled tasks have been waiting, and whether the site's own server can reach its wp-admin, as the plugin's hourly check found it: the HTTP status of wp-admin and the login page, how long they took, when it checked and, when they failed, why (a timeout, a connection error, an HTTP status or a PHP fatal error, with the first line of the error message, up to 200 characters).
 
 Only while remote management is on, the site also sends:
 - Plugin and theme names, versions, whether they are active, their auto-update setting and available updates
-- WordPress, PHP and database versions and the site language
+- WordPress, PHP and database versions, the site language and time zone, and the free disk space
+- The names of other site management tools that are active on the site
 - Backup schedules, how many backups are kept, storage types, the result of the last backup and the dates and sizes of recent backups
 - Events when plugins, themes, translations or WordPress are updated, a plugin is activated or deactivated, the theme changes or a backup finishes
 - Page speed figures from SitePulse's profiler: once a day, the time plugins, themes and WordPress took per page load the day before (with the five slowest), and after each update, the updated item's time on the full day before and the full day after it
@@ -136,19 +147,25 @@ While remote management is on, the dashboard can also:
 
 Remote management runs in WP-Cron, which WordPress only runs when the site gets visitors unless a server cron job runs it. So while remote management is on, api.sitepulse.me requests the site's wp-cron.php, at most once a minute, when the dashboard has work waiting for the site or the site has stopped checking in. That request sends no data; with `?sitepulse_check_in=1` the site checks in during that run instead of at its next scheduled check-in.
 
-Requests are signed with the site's SitePulse license, or with a key the dashboard rotates for remote management; the license key itself is never sent. Remote management never sends backup files, passwords, storage credentials or site content, and SitePulse never installs code from api.sitepulse.me. Turn on "Block remote management" in SitePulse's settings to stop it on this site at any time, whatever the dashboard says.
+Requests are signed with the site's SitePulse license, or with a key the dashboard rotates for remote management; a remote management request never contains the license key itself. Remote management never sends backup files, passwords, storage credentials or site content, and SitePulse never installs code from api.sitepulse.me. Turn on "Block remote management" in SitePulse's settings to stop it on this site at any time, whatever the dashboard says.
+
+### 💬 Feedback When You Deactivate
+When you deactivate SitePulse, a window asks why. Only if you send an answer, it goes to api.sitepulse.me with the site address, your reason, comment and rating, and the SitePulse and WordPress versions. "Skip" sends nothing.
 
 ### ⏰ Data Transmission Schedule
-- You can view what data will be sent in the SitePulse dashboard before transmission
-- Transmission only occurs when enhanced features are enabled
+- Every 6 hours: the site report (the list under "What Data is Sent?")
+- Every hour: the check-in described under "Remote Management"
+- When you ask for an AI report: the data the report needs, with the known vulnerabilities and up to 20 slow external requests
+- When vulnerabilities are checked: the names and versions of WordPress, the active plugins and the theme
+- Nothing is sent while Cloud Services is off
 
 ### 🔐 Your Control & Privacy
-- All data transmission is for the purpose of providing PageSpeed and AI diagnostic features
-- You can disable these features at any time from the plugin settings
+- The data is used to show results, find known security problems, make reports and send the alerts you choose
+- You can turn Cloud Services off at any time from the plugin settings
 - The plugin continues to work locally without external features
-- No data is sold or shared with third parties
+- No data is sold
 
-**Service Terms**: By using SitePulse's enhanced features, you acknowledge that performance metrics are sent to api.sitepulse.me for analysis.
+**Service Terms**: By using SitePulse's cloud features, you acknowledge that the technical data above is sent to api.sitepulse.me for analysis.
 **Privacy**: For more information, visit: https://sitepulse.me/privacy/
 
 ---
@@ -161,7 +178,8 @@ You can instantly try SitePulse without installing anything using WordPress Play
 
 This opens a temporary WordPress environment in your browser with SitePulse pre-installed and activated.
 
-### Standard Installation1. Upload the `sitepulse` folder to `/wp-content/plugins/`
+### Standard Installation
+1. Upload the `sitepulse` folder to `/wp-content/plugins/`
 2. Activate **SitePulse** from the Plugins screen.
 3. Open the **SitePulse → Dashboard** menu to view metrics and configure options.
 4. (Optional) Set up scheduled checks using WP-Cron or your hosting panel’s cron jobs.
@@ -174,7 +192,7 @@ This opens a temporary WordPress environment in your browser with SitePulse pre-
 Yes! You can instantly try SitePulse using WordPress Playground — a browser-based WordPress environment. Click [Try SitePulse Demo](https://playground.wordpress.net/?plugin=sitepulse&login=yes&url=/wp-admin/admin.php?page=wpsp_sitepulse) to launch a temporary WordPress site with SitePulse pre-installed. No account or installation required.
 
 = Does SitePulse slow my site down? =
-No. SitePulse is built to be lightweight and runs asynchronously. Profiling is optional and can be toggled off anytime, or paused entirely from the SitePulse toolbar menu ("Pause monitoring") without deactivating the plugin.
+SitePulse adds a small amount of work, because it measures each page that WordPress builds. Each tracker is optional and can be switched off at any time, and you can pause all of them from the SitePulse toolbar menu ("Pause monitoring") without deactivating the plugin, and compare for yourself.
 
 = How do I find out why one specific page is slow? =
 Open the page on your site and choose **SitePulse → Analyze this page** in the toolbar, or go to **SitePulse → Page Analysis** and paste its address. SitePulse loads the page a few times as a logged-out visitor and shows how long WordPress needs to build it, how much of that time each plugin and your theme take, every external request the page makes, and what to do about it. It works for any front-end address: products, posts, pages, archives, your shop and search results.
@@ -189,10 +207,10 @@ The last 24 hours. Speed warnings, Plugin Activity, scores and AI diagnostics ar
 Yes. Choose **Pause monitoring** in the SitePulse toolbar menu (or "Pause instead of deactivating" when you deactivate). SitePulse stops measuring page loads, so it adds no profiling overhead, and keeps your settings and history. Choose **Resume monitoring** when you need it again.
 
 = Does SitePulse use external services? =
-Yes, but only for optional enhanced features. SitePulse can communicate with api.sitepulse.me to provide PageSpeed reports and AI diagnostics. The core monitoring features work 100% locally without any external connection. Only performance metrics (plugin names, load times, memory usage) are sent — never personal data or user content.
+Yes. SitePulse uses api.sitepulse.me for PageSpeed reports, AI diagnostics, vulnerability checks and remote management. One setting, Cloud Services, controls them. It is on by default, and you can turn it off at any time. Local monitoring works without any external connection.
 
-= What data does SitePulse send externally? =
-When enhanced features are enabled, SitePulse sends only performance-related data: plugin names/versions, hook execution times, memory usage, and API request metrics. NO personal information, user data, database content, or sensitive information is ever collected or transmitted.
+= What data does SitePulse send? =
+When Cloud Services is on, the plugin sends technical data to api.sitepulse.me: the site address and name, the server's IP address, WordPress, theme and plugin versions, speed data, slow external requests and error counts. It does not send visitor data, content or passwords. The setting is on by default, and you can turn it off at any time.
 
 = Can I see my backups and updates in the SitePulse dashboard? =
 Yes, with UpdraftPlus 1.26 or later or BackWPup 5 active. Turn remote management on for the site in your SitePulse dashboard to see its backup schedules, recent backups, plugins, themes and available updates, start or cancel a backup, apply backup settings you saved in the dashboard, and update plugins, themes and WordPress safely: after a backup, one at a time, with a rollback when an update breaks the site. You can block it from SitePulse's settings at any time. It is not available on multisite networks yet.
@@ -200,7 +218,7 @@ Yes, with UpdraftPlus 1.26 or later or BackWPup 5 active. Turn remote management
 The check after each update loads wp-admin from the site's own server, so SitePulse checks every hour that it can, and shows the result under Site Information and in the toolbar, with a Check now button. When it cannot (often a host that blocks a server's requests to itself, or a PHP fatal error), your SitePulse dashboard shows it too, since updates would stop until it is fixed.
 
 = Can it work with WooCommerce or multisite? =
-Yes. Page Analysis works on any front-end address, including WooCommerce product, shop, cart and category pages, and SitePulse runs on multisite environments.
+Yes. Page Analysis works on any front-end address, including WooCommerce product, shop, cart and category pages. SitePulse also runs on a multisite network, but a site of a network cannot connect to the SitePulse dashboard yet.
 
 = Is this a "Lite" version with limited features? =
 No. This is the Core version of SitePulse, a fully functional, unlimited performance monitor, and the features you see here will stay free forever. SitePulse Pro is the paid dashboard for managing many sites from one place.
@@ -209,16 +227,16 @@ No. This is the Core version of SitePulse, a fully functional, unlimited perform
 The SitePulse Pro plugin is discontinued: SitePulse Pro is now the dashboard at sitepulse.me, and it works with this plugin. Deactivate and delete SitePulse Pro and activate SitePulse. SitePulse registers the site again by itself with its next site report, within six hours. After that, choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard.
 
 = How do I start a SitePulse Pro trial? =
-Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=pro-trial), then choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard. The Founders plan needs no card.
+Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=pro-trial), then choose Get connection key under SitePulse Settings → Remote Management and add the site to your dashboard. Every plan asks for a card or PayPal to start its trial.
 
 ---
 
 == Screenshots ==
 1. Real-time Admin Dashboard – View load-time metrics, Core Web Vitals, and Google PageSpeed Insights reports at a glance
-2. Simple Performance Overview – Easily spot what's slowing your site down with a beginner-friendly dashboard view
-3. Advanced Settings & Controls – Customize monitoring features, manage error logs, and toggle services on/off for testing and optimization
+2. Performance Overview – Easily spot what's slowing your site down with a beginner-friendly dashboard view
+3. Settings & Controls – Customize monitoring features, manage error logs, and toggle services on/off for testing and optimization
 4. Page Analysis – See exactly which plugins, theme code and external requests slow down any page, with plain-English findings
-5. Interactive Setup Wizard – Step-by-step onboarding guide to configure monitoring preferences and get started instantly
+5. Interactive Setup Wizard – A short guided setup to configure monitoring preferences and get started
 6. Setup Wizard – Choose what SitePulse tracks; you can pause either tracker later.
 7. Plugin Activity – Hook-level metrics and detailed execution analysis for power users
 8. Onboarding ends with a real check-up of your homepage and clear next steps.
@@ -228,6 +246,13 @@ Start a 14-day trial at [sitepulse.me](https://sitepulse.me/pricing/?utm_source=
 ---
 
 == Changelog ==
+= 1.5.4 =
+* New: query logging (SAVEQUERIES) can be turned off again on the Dashboard, in the Database & Speed Checks card that turns it on. When SAVEQUERIES is set somewhere SitePulse cannot change (by your host, by another plugin, or by a line of wp-config.php written in another way), SitePulse now says so and leaves wp-config.php alone, instead of adding a second line.
+* Fixed: SitePulse sent no email for a fatal error that happened while WordPress was loading the plugins, which is what a broken plugin update usually causes. The email now goes to your Emergency Contact Email when the request has ended, at most once an hour as before. Pause Outgoing Emails still stops it, and WordPress's own critical error page and recovery email are not changed.
+* Fixed: External Requests logged a request as slow from half a second on. It now logs it from the limit itself: 1 second, or the value of WPSLOWHTTP_THRESHOLD. Requests between half a second and one second that are already in the log stay there until newer ones replace them; warnings stop naming them within a day.
+* Changed: the plugin's texts say what SitePulse does today. The message for remote management names Cloud Services, the setting's only name. The empty PageSpeed cards say that the first speed test can take some hours and that SitePulse then tests about once a month, not every 24 hours. The setup wizard says what the cloud switch sends. The SitePulse Pro banner and this readme no longer offer a Founders trial without a card: every plan asks for a card or PayPal.
+* Changed: this readme describes only what the plugin does today, and lists all the data that Cloud Services send, including the server's IP address and the site name.
+
 = 1.5.3 =
 * New: your SitePulse dashboard can install and activate a backup plugin, UpdraftPlus or BackWPup, on a connected site that has none. The plugin comes from WordPress.org through WordPress's own installer. SitePulse checks the site's pages before and after, and deactivates the plugin again when a page breaks. A copy that is installed but inactive is only activated, and an outdated copy is refused. A site that blocks remote management is left alone.
 * Changed: SitePulse now has one dashboard. The Advanced view (the classic dashboard) is retired: every SitePulse screen opens in the dashboard that was called the Simple view, and the switch between the two is gone. Hook timings are under Plugin Activity, outgoing requests under External Requests, and slow queries and autoloaded options on the Dashboard. If you had chosen the Advanced view, the dashboard tells you so once. Collected data is not changed.

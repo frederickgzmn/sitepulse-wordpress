@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="sp-empty" style="padding: 48px 20px;">
 			<div class="sp-empty-icon"><span class="dashicons dashicons-performance" style="font-size:48px;width:48px;height:48px;color:var(--sp-accent);"></span></div>
 			<p class="sp-empty-title"><?php echo esc_html__( 'No Speed Data Yet', 'sitepulse' ); ?></p>
-			<p class="sp-empty-desc"><?php echo esc_html__( 'Wait 4-8 hours for your first speed test result. The test is automatically performed every 24 hours.', 'sitepulse' ); ?></p>
+			<p class="sp-empty-desc"><?php echo esc_html__( 'The first speed test can take some hours. After that, SitePulse tests your site about once a month.', 'sitepulse' ); ?></p>
 		</div>
 	</div>
 </div>

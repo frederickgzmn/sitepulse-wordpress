@@ -98,7 +98,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 								<input type="checkbox" class="form-check-input" id="onboarding_external_api_enabled" checked>
 								<span class="form-check-label"><?php echo esc_html__( 'PageSpeed and AI reports', 'sitepulse' ); ?></span>
 							</label>
-							<p class="small text-muted"><?php echo esc_html__( 'Sends performance metrics (never content or personal data) to api.sitepulse.me for PageSpeed scores and AI recommendations.', 'sitepulse' ); ?></p>
+							<p class="small text-muted"><?php echo esc_html__( 'Sends technical data about this site to api.sitepulse.me for PageSpeed scores and AI recommendations. It never sends your content or your visitors\' data. In the settings, this switch is named Cloud Services.', 'sitepulse' ); ?></p>
 						</div>
 					</div>
 				</div>

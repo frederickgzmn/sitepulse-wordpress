@@ -795,7 +795,7 @@ final class RemoteManagementTest extends Sitepulse_Test_Case {
         $notManaged = 'Not managed yet. Get a connection key below and enter it in your SitePulse dashboard.';
         return array(
             'multisite' => array(static function () { Sitepulse_Test_WP::$multisite = true; }, 'unavailable', 'neutral', 'Remote management is not available on multisite networks yet.'),
-            'Cloud Services off' => array(static function () { update_option('sitepulse_settings', array('external_api_enabled' => false)); }, 'unavailable', 'neutral', 'Turn on PageSpeed & AI Reports (Cloud Services) to use remote management.'),
+            'Cloud Services off' => array(static function () { update_option('sitepulse_settings', array('external_api_enabled' => false)); }, 'unavailable', 'neutral', 'Turn on Cloud Services to use remote management.'),
             // Asking for a connection key registers the site.
             'no license yet' => array(static function () {}, 'off', 'neutral', $notManaged),
             'license removed' => array(static function () use ($active) { update_option(Sitepulse_Remote_Management::STATE_OPTION, $active + array('last_error' => 'http_403')); }, 'off', 'neutral', $notManaged),
