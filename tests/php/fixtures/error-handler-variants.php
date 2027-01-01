@@ -85,8 +85,14 @@ if ($input['mode'] === 'previous_handlers') {
         require $file;
     } elseif ($input['error'] === 'exception') {
         throw new Error('Call to undefined function sitepulse_removed_function()');
-    } elseif ($input['error'] === 'memory') {
-        str_repeat('x', 1 << 40);
+    } elseif ($input['error'] === 'last_error') {
+        // What SitePulse's shutdown function does after an error that waits, when PHP reports this message
+        // as the last error. Running out of memory for real does not work here: the command line of PHP
+        // 7.4 and 8.1 then ends at once, without calling any shutdown function.
+        Sitepulse_Error_Handler::handle_error(E_USER_ERROR, $input['message'], __FILE__, 10);
+        $send = Closure::bind(static function ($error) { self::send_deferred_notification($error); }, null, Sitepulse_Error_Handler::class);
+        $send(array('type' => E_ERROR, 'message' => $input['message'], 'file' => __FILE__, 'line' => 10));
+        exit(255);
     } elseif ($input['error'] === 'two_errors') {
         Sitepulse_Error_Handler::handle_error(E_USER_ERROR, 'First error of the request', __FILE__, 10);
         throw new Error('Second error of the request');

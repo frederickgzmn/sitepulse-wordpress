@@ -43,8 +43,8 @@ final class ErrorHandlerVariantsTest extends Sitepulse_Test_Case {
         $this->assertSame(1, $data['log']['total_count']); $this->assertSame('Uncaught Exception', $data['log']['errors'][0]['type']); $this->assertCount(1, $data['mail']);
     }
     /** A request that ends while WordPress loads the plugins, before it has defined wp_mail(). */
-    private function beforeWpMail($error, array $input = array(), array $ini = array()): array {
-        $result = sitepulse_test_subprocess($this, __DIR__ . '/fixtures/error-handler-variants.php', array('mode' => 'before_wp_mail', 'error' => $error, 'exclude_functions' => array('wp_mail')) + $input, $ini);
+    private function beforeWpMail($error, array $input = array()): array {
+        $result = sitepulse_test_subprocess($this, __DIR__ . '/fixtures/error-handler-variants.php', array('mode' => 'before_wp_mail', 'error' => $error, 'exclude_functions' => array('wp_mail')) + $input);
         $data = json_decode($result['output'], true); $this->assertIsArray($data, $result['output'] . $result['error']);
         return $data + array('status' => $result['status']);
     }
@@ -60,7 +60,7 @@ final class ErrorHandlerVariantsTest extends Sitepulse_Test_Case {
     public static function loadTimeFatals(): array { return array('a fatal error PHP reports at shutdown' => array('compile', 'Fatal Error', 'Compile Error'), 'an uncaught exception' => array('exception', 'PHP Exception', 'Uncaught Exception')); }
     /** @dataProvider heldBackNotifications */
     public function test_fatal_error_while_plugins_load_sends_nothing_when_it_must_not(array $input, $loads_wp_mail, $why, $error = 'compile'): void {
-        $data = $this->beforeWpMail($error, $input, 'memory' === $error ? array('memory_limit' => '256M') : array()); $this->assertSame(255, $data['status']);
+        $data = $this->beforeWpMail($error, $input); $this->assertSame(255, $data['status']);
         $this->assertSame(array(), $data['mail'], $why); $this->assertSame($loads_wp_mail, $data['wp_mail_loaded'], $why);
         $this->assertSame(1, $data['log']['total_count'], 'The error is in the log either way.'); $this->assertTrue($data['log']['errors'][0]['is_fatal']);
         $this->assertSame(1, count($data['log']['errors']), 'Nothing that happened while the email was prepared is logged as a new error.');
@@ -70,7 +70,9 @@ final class ErrorHandlerVariantsTest extends Sitepulse_Test_Case {
             'Pause Outgoing Emails is on' => array(array('paused' => true), true, 'Its hooks go in on init, which the request never reached: they are put in place before the email.'),
             'an email went out less than an hour ago' => array(array('cooldown' => true), false, 'Within the hourly limit nothing is loaded at all.'),
             'a page WordPress loads to test code' => array(array('scraping' => true), false, 'WordPress reports this error to the person who edits the code.'),
-            'PHP ran out of memory' => array(array(), false, 'Loading more code could fail the same way.', 'memory'),
+            'PHP reached the memory limit' => array(array('message' => 'Allowed memory size of 268435456 bytes exhausted (tried to allocate 20480 bytes)'), false, 'Loading more code could fail the same way.', 'last_error'),
+            'the server ran out of memory' => array(array('message' => 'Out of memory (allocated 2097152) (tried to allocate 20480 bytes)'), false, 'Loading more code could fail the same way.', 'last_error'),
+            'PHP reached the time limit' => array(array('message' => 'Maximum execution time of 30 seconds exceeded'), false, 'Loading more code could fail the same way.', 'last_error'),
             'the settings class did not load' => array(array('exclude_classes' => array('Sitepulse_Settings')), false, 'Without it SitePulse cannot tell whether outgoing email is paused.'),
             'pluggable.php cannot be read' => array(array('no_pluggable' => true), false, 'There is no wp_mail() to call.'),
             'sending throws on the half-loaded site' => array(array('mail_throws' => true), true, 'The exception stays inside the shutdown function.'),
